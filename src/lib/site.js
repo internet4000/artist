@@ -91,6 +91,8 @@ export function createSite(config, files) {
 		const playing = shown().includes('music') ? releases(locale).filter((r) => r.embed) : [];
 		return {
 			locale,
+			/** How dates are written: the language, or the region the config gives it (en-GB: 16 March 2026). */
+			dates: config.dates[locale] ?? locale,
 			defaultLocale,
 			locales: config.locales.map((code) => ({ code, name: languageNames[code] ?? code })),
 			url: config.url,

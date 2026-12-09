@@ -147,7 +147,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 							{ name: 'tagline', label: 'In one line', widget: 'string', required: false, i18n: true, hint: 'Under the name on the home page, and when the site is shared.' },
 							{ name: 'bio', label: 'Biography', widget: 'markdown', required: false, i18n: true },
 							...image('image', 'Photo'),
-							{ name: 'location', label: 'Based in', widget: 'string', required: false, hint: 'Like Berlin, Germany' },
+							{ name: 'location', label: 'Based in', widget: 'string', required: false, i18n: true, hint: 'Like Berlin, Germany' },
 							{ name: 'email', label: 'Contact e-mail', widget: 'string', required: false, hint: 'For bookings; shown on the contact page.' },
 							links('Profiles', 'Bandcamp, SoundCloud, YouTube, Spotify, Instagram…: their names are recognised from the address.'),
 							{

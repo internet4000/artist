@@ -21,7 +21,7 @@
 		<PlayButton {item} ui={where.ui} />
 	{/if}
 	<a href={link}>
-		<time datetime={release.date}>{longDate(release.date, where.locale)}</time>
+		<time datetime={release.date}>{longDate(release.date, where.dates)}</time>
 		{#if heading}<h3>{release.title}</h3>{:else}<strong>{release.title}</strong>{/if}
 	</a>
 	{#if withLinks.length}

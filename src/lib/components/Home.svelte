@@ -26,7 +26,7 @@
 			<a href={link}>
 				<span>{ui.latestRelease}</span>
 				<strong>{latest.title}</strong>
-				<small>{longDate(latest.date, data.locale)}</small>
+				<small>{longDate(latest.date, data.dates)}</small>
 			</a>
 		</artist-latest>
 	{/if}
@@ -36,7 +36,7 @@
 	<section>
 		<h2><a href={href(data, data.paths.dates)}>{ui.upcoming}</a></h2>
 		<ol data-events>
-			{#each data.upcoming as event (event.slug)}<EventRow {event} locale={data.locale} />{/each}
+			{#each data.upcoming as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}
 		</ol>
 	</section>
 {/if}

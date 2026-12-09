@@ -16,7 +16,7 @@
 	<a href={href(data, data.paths.music)} data-back><span aria-hidden="true">←</span><span>{ui.music}</span></a>
 	<p>{ui[release.kind]}</p>
 	<h1>{release.title}</h1>
-	<time datetime={release.date}>{longDate(release.date, data.locale)}</time>
+	<time datetime={release.date}>{longDate(release.date, data.dates)}</time>
 </header>
 
 <artist-actions aria-label={ui.listenOn}>
