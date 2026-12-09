@@ -89,7 +89,7 @@ async function sync() {
 // ---- import-bandcamp
 
 const unescape = (/** @type {string} */ s) => s.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
-const slugOf = (/** @type {string} */ s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugOf = (/** @type {string} */ s) => s.replace(/['’]/g, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const duration = (/** @type {number} */ seconds) => (seconds ? `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}` : '');
 const isoDate = (/** @type {string | undefined} */ s) => (s ? new Date(s).toISOString().slice(0, 10) : '');
 
