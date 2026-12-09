@@ -1,5 +1,6 @@
 // Bandcamp: its embedded player needs the release's number, not its address. `artist sync` reads it
 // from the release page once and keeps it in the entry (`player`: "album=123" or "track=123").
+// The compact player (120px, no tracklist): the release's page lists the tracks, and phones keep the page in view.
 const host = (/** @type {URL} */ url) => url.hostname.endsWith('.bandcamp.com') || url.hostname === 'bandcamp.com';
 
 /** @type {import('./index.js').Provider} */
@@ -11,7 +12,7 @@ export default {
 	embed: (url, entry) => {
 		const id = entry?.player?.match(/^(album|track)=(\d+)$/);
 		if (!id || !/^\/(album|track)\//.test(url.pathname)) return undefined;
-		return { src: `https://bandcamp.com/EmbeddedPlayer/${id[1]}=${id[2]}/size=large/bgcol=ffffff/linkcol=333333/artwork=small/tracklist=${id[1] === 'album'}/transparent=true/`, height: id[1] === 'album' ? 360 : 120 };
+		return { src: `https://bandcamp.com/EmbeddedPlayer/${id[1]}=${id[2]}/size=large/bgcol=ffffff/linkcol=333333/artwork=small/tracklist=false/transparent=true/`, height: 120 };
 	},
 };
 

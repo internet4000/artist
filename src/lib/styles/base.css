@@ -99,7 +99,7 @@ artist-player header p { flex: 1; margin: 0; min-width: 0; overflow: hidden; tex
 artist-player header a { font-weight: 600; }
 artist-player button { display: inline-grid; place-items: center; width: var(--touch); height: var(--touch); border: 0; border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); cursor: pointer; }
 artist-player button svg { stroke: currentColor; stroke-width: 2; fill: none; }
-artist-player iframe { width: 100%; border: 0; border-radius: var(--radius); background: var(--surface); }
+artist-player iframe { width: 100%; max-width: var(--audio-player); border: 0; border-radius: var(--radius); background: var(--surface); }
 artist-player[data-video] iframe { aspect-ratio: 16 / 9; max-width: var(--video-player); }
 
 @media (prefers-reduced-motion: no-preference) {
