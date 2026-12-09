@@ -1,0 +1,185 @@
+// Sveltia CMS, generated from the site's config: the same fields as src/lib/site.js reads.
+// Served at /admin/ (index.html) and /admin/config.js by two thin routes in the site.
+// Fields that are translated say `i18n: true`; the rest are written once, in the default language.
+import { keys, messages } from './i18n.js';
+
+/** Pinned: update by hand to a release at least a week old (supply chain). */
+export const SVELTIA = 'https://unpkg.com/@sveltia/cms@5.6.6/dist/sveltia-cms.js';
+
+const links = (/** @type {string} */ label, /** @type {string} */ hint) => ({
+	name: 'links',
+	label,
+	widget: 'list',
+	required: false,
+	hint,
+	field: { name: 'url', label: 'Address', widget: 'string', pattern: ['^https?://', 'An address that starts with https://'] },
+});
+const image = (/** @type {string} */ name, /** @type {string} */ label) => [
+	{ name, label, widget: 'image', required: false },
+	{ name: `${name}Alt`, label: 'What the image shows', widget: 'string', required: false, i18n: true, hint: 'For people who can’t see it.' },
+];
+const date = { name: 'date', label: 'Date', widget: 'datetime', time_format: false, format: 'YYYY-MM-DD' };
+
+/** The Sveltia config for a site. */
+export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ config) {
+	const { cms, locales, defaultLocale } = config;
+	const media = (/** @type {string} */ name) => ({ media_folder: `/static/media/${name}/{{filename}}`, public_folder: `/media/${name}/{{filename}}` });
+	const folder = (/** @type {string} */ name) => ({ folder: `src/content/${name}`, extension: 'json', format: 'json', create: true, i18n: true, editor: { preview: false } });
+	const en = messages('en');
+	return {
+		load_config_file: false,
+		backend: {
+			name: 'gitlab',
+			repo: cms.repo,
+			branch: cms.branch,
+			base_url: cms.host,
+			api_root: `${cms.host}/api/v4`,
+			auth_type: 'pkce',
+			app_id: cms.appId,
+		},
+		site_url: config.url,
+		media_folder: 'static/media',
+		public_folder: '/media',
+		slug: { encoding: 'ascii', clean_accents: true },
+		i18n: { structure: 'single_file', locales, default_locale: defaultLocale },
+		collections: [
+			{
+				name: 'releases',
+				label: 'Music',
+				label_singular: 'Release',
+				description: 'Albums, EPs and singles. Paste their addresses (Bandcamp, SoundCloud, Spotify, YouTube): the first one that can play is the player.',
+				...folder('releases'),
+				...media('releases'),
+				slug: '{{title}}',
+				identifier_field: 'title',
+				summary: '{{date | date(\'YYYY\')}} · {{title}}',
+				sortable_fields: { fields: ['date', 'title'], default: { field: 'date', direction: 'descending' } },
+				fields: [
+					{ name: 'title', label: 'Title', widget: 'string' },
+					date,
+					{ name: 'kind', label: 'Kind', widget: 'select', default: 'album', options: [{ label: 'Album', value: 'album' }, { label: 'EP', value: 'ep' }, { label: 'Single', value: 'single' }, { label: 'Track', value: 'track' }] },
+					...image('cover', 'Cover'),
+					links('Where to listen', 'Bandcamp, SoundCloud, Spotify, YouTube, Apple Music… The first one that can play in the page is the player.'),
+					{ name: 'about', label: 'About', widget: 'markdown', required: false, i18n: true, hint: 'Optional: credits, the story of the record.' },
+					{ name: 'tracks', label: 'Tracks', widget: 'list', required: false, summary: '{{fields.title}} {{fields.duration}}', fields: [{ name: 'title', label: 'Title', widget: 'string' }, { name: 'duration', label: 'Duration', widget: 'string', required: false, hint: 'Like 4:05' }] },
+					{ name: 'player', label: 'Bandcamp player', widget: 'hidden', required: false },
+				],
+			},
+			{
+				name: 'events',
+				label: 'Dates',
+				label_singular: 'Date',
+				description: 'Concerts and appearances. Past ones stay, listed under past dates.',
+				...folder('events'),
+				slug: '{{date}}-{{title}}',
+				identifier_field: 'title',
+				summary: '{{date | date(\'YYYY-MM-DD\')}} · {{title}} · {{city}}',
+				sortable_fields: { fields: ['date', 'title'], default: { field: 'date', direction: 'descending' } },
+				fields: [
+					date,
+					{ name: 'title', label: 'Event', widget: 'string', hint: 'As announced, like Fête de la musique' },
+					{ name: 'venue', label: 'Venue', widget: 'string', required: false },
+					{ name: 'city', label: 'City', widget: 'string', required: false },
+					{ name: 'country', label: 'Country', widget: 'string', required: false },
+					{ name: 'url', label: 'Link', widget: 'string', required: false, hint: 'Optional: tickets or the event’s page.' },
+				],
+			},
+			{
+				name: 'videos',
+				label: 'Videos',
+				label_singular: 'Video',
+				description: 'Videos to watch on the site: their YouTube address is enough.',
+				...folder('videos'),
+				...media('videos'),
+				slug: '{{title}}',
+				identifier_field: 'title',
+				sortable_fields: { fields: ['date', 'title'], default: { field: 'date', direction: 'descending' } },
+				fields: [
+					{ name: 'title', label: 'Title', widget: 'string', i18n: true },
+					{ name: 'url', label: 'Address', widget: 'string', pattern: ['^https?://', 'An address that starts with https://'], hint: 'The YouTube address of the video.' },
+					{ ...date, required: false, hint: 'Optional: the newest come first.' },
+					{ name: 'thumbnail', label: 'Thumbnail', widget: 'hidden', required: false },
+				],
+			},
+			{
+				name: 'pages',
+				label: 'Pages',
+				label_singular: 'Page',
+				description: 'Other pages: press kit, rider, workshops… Each one gets its own address and, if you want, a place in the menu.',
+				...folder('pages'),
+				...media('pages'),
+				slug: '{{title}}',
+				identifier_field: 'title',
+				fields: [
+					{ name: 'title', label: 'Title', widget: 'string', i18n: true },
+					{ name: 'body', label: 'Text', widget: 'markdown', i18n: true },
+					{ name: 'menu', label: 'In the menu', widget: 'boolean', default: true, required: false },
+					{ name: 'order', label: 'Position in the menu', widget: 'number', value_type: 'int', required: false, hint: 'Optional: smaller comes first.' },
+				],
+			},
+			{
+				name: 'settings',
+				label: 'Settings',
+				editor: { preview: false },
+				i18n: true,
+				...media('settings'),
+				files: [
+					{
+						name: 'site',
+						label: 'Artist',
+						file: 'src/content/settings/site.json',
+						fields: [
+							{ name: 'name', label: 'Name', widget: 'string' },
+							{ name: 'tagline', label: 'In one line', widget: 'string', required: false, i18n: true, hint: 'Under the name on the home page, and when the site is shared.' },
+							{ name: 'bio', label: 'Biography', widget: 'markdown', required: false, i18n: true },
+							...image('image', 'Photo'),
+							{ name: 'location', label: 'Based in', widget: 'string', required: false, hint: 'Like Berlin, Germany' },
+							{ name: 'email', label: 'Contact e-mail', widget: 'string', required: false, hint: 'For bookings; shown on the About page.' },
+							links('Profiles', 'Bandcamp, SoundCloud, YouTube, Spotify, Instagram…: their names are recognised from the address.'),
+							{
+								name: 'theme',
+								label: 'Colours',
+								widget: 'object',
+								required: false,
+								collapsed: true,
+								hint: 'Optional: empty, the site follows the visitor’s light or dark mode.',
+								fields: [
+									{ name: 'paper', label: 'Background', widget: 'color', required: false },
+									{ name: 'ink', label: 'Text', widget: 'color', required: false },
+									{ name: 'accent', label: 'Accent', widget: 'color', required: false, hint: 'Buttons and the player.' },
+								],
+							},
+						],
+					},
+					{
+						name: 'ui',
+						label: 'Interface words',
+						file: 'src/content/settings/ui.json',
+						fields: keys.map((key) => ({ name: key, label: en[key], widget: 'string', required: false, i18n: true, hint: 'Empty: the default wording.' })),
+					},
+				],
+			},
+		],
+	};
+}
+
+/** /admin/index.html: Sveltia, then the config; ?test=true edits a throwaway copy in the browser. */
+export const cmsPage = () => `<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex" />
+		<title>Edit the site</title>
+	</head>
+	<body>
+		<script>window.CMS_MANUAL_INIT = true;</script>
+		<script src="${SVELTIA}"></script>
+		<script type="module">
+			import config from './config.js';
+			if (new URLSearchParams(location.search).has('test')) config.backend = { name: 'test-repo' };
+			CMS.init({ config });
+		</script>
+	</body>
+</html>
+`;

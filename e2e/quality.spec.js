@@ -1,0 +1,12 @@
+import { qualityTests } from './quality.js';
+
+// savoir-faire's quality gate, on each kind of page.
+qualityTests([
+	{ name: 'home', path: '/' },
+	{ name: 'music', path: '/music/' },
+	{ name: 'release', path: '/music/first-light/' },
+	{ name: 'dates', path: '/dates/' },
+	{ name: 'about', path: '/fr/about/' },
+	{ name: 'page', path: '/press/' },
+	{ name: 'not found', path: '/not-found/' },
+]);

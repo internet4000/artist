@@ -1,0 +1,39 @@
+/* The few decisions; everything else is derived. An artist's colours (CMS) replace --paper, --ink, --accent. */
+:root {
+	color-scheme: light dark;
+	--paper: light-dark(#fbfaf7, #121212);
+	--ink: light-dark(#161616, #eeeeea);
+	--accent: light-dark(#b3361f, #ff8a6e);
+
+	--muted: color-mix(in srgb, var(--ink) 62%, var(--paper));
+	--rule: color-mix(in srgb, var(--ink) 14%, transparent);
+	--surface: color-mix(in srgb, var(--ink) 5%, var(--paper));
+	--on-accent: var(--paper);
+
+	--font: system-ui, sans-serif;
+	--font-display: var(--font);
+	--text-s: 0.875rem;
+	--text-m: 1.125rem;
+	--text-l: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
+	--text-xl: clamp(2.4rem, 1.6rem + 4vw, 4.5rem);
+	--leading: 1.55;
+
+	--space-xs: 0.25rem;
+	--space-s: 0.5rem;
+	--space-m: 1rem;
+	--space-l: 2rem;
+	--space-xl: 4rem;
+	--gutter: clamp(1rem, 4vw, 3rem);
+
+	--measure: 68ch;
+	--card: 14rem;
+	--cover-large: 28rem;
+	--video-player: 24rem;
+	--radius: 0.5rem;
+	--radius-l: 1rem;
+	--radius-pill: 999px;
+	--touch: 2.75rem;
+	--shadow: 0 0.5rem 2rem color-mix(in srgb, var(--ink) 18%, transparent);
+	--duration: 150ms;
+	--layer-player: 10;
+}

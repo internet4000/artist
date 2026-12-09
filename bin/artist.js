@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+// The `artist` command, run from a site's folder. No dependencies: Node 22 or Bun.
+//
+//   artist build                   sync, then build the site (vite build), then write 404.html
+//   artist sync                    what the player and the cards need, fetched once and kept in the content:
+//                                  Bandcamp releases' player numbers, YouTube videos' thumbnails
+//   artist import-bandcamp <url>   every release of a Bandcamp page, as entries in src/content/releases
+//
+// Fetching is polite: one request at a time, a pause between them, a name that says who asks.
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { playerOf } from '../src/lib/providers/bandcamp.js';
+import { youtubeId } from '../src/lib/providers/youtube.js';
+
+const CONTENT = 'src/content';
+const MEDIA = 'static/media';
+const AGENT = 'hwww-artist (+https://gitlab.com/hwww/artist)';
+const PAUSE = 1000;
+
+const sleep = (/** @type {number} */ ms) => new Promise((done) => setTimeout(done, ms));
+const say = (/** @type {string} */ line) => console.log(`artist: ${line}`);
+
+async function get(/** @type {string} */ url) {
+	await sleep(PAUSE);
+	const response = await fetch(url, { headers: { 'user-agent': AGENT } });
+	if (!response.ok) throw new Error(`${url}: ${response.status}`);
+	return response;
+}
+
+async function siteConfig() {
+	const file = path.resolve('artist.config.js');
+	if (!fs.existsSync(file)) throw new Error('No artist.config.js here: run this from the site’s folder.');
+	return (await import(pathToFileURL(file).href)).default;
+}
+
+const readJson = (/** @type {string} */ file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+const writeJson = (/** @type {string} */ file, /** @type {unknown} */ data) => {
+	fs.mkdirSync(path.dirname(file), { recursive: true });
+	fs.writeFileSync(file, `${JSON.stringify(data, null, '\t')}\n`);
+};
+const entries = (/** @type {string} */ folder) =>
+	fs.existsSync(`${CONTENT}/${folder}`) ? fs.readdirSync(`${CONTENT}/${folder}`).filter((f) => f.endsWith('.json')).map((f) => `${CONTENT}/${folder}/${f}`) : [];
+
+// ---- sync
+
+async function sync() {
+	const { defaultLocale } = await siteConfig();
+	let changed = 0;
+	for (const file of entries('releases')) {
+		const data = readJson(file);
+		const fields = data[defaultLocale] ?? data;
+		const bandcamp = (fields.links ?? []).find((/** @type {string} */ u) => /bandcamp\.com\/(album|track)\//.test(u));
+		if (!bandcamp || fields.player) continue;
+		try {
+			fields.player = playerOf(await (await get(bandcamp)).text());
+			if (fields.player) {
+				writeJson(file, data);
+				changed++;
+				say(`${path.basename(file)}: Bandcamp player ${fields.player}`);
+			}
+		} catch (e) {
+			say(`${path.basename(file)}: Bandcamp didn’t answer (${/** @type {Error} */ (e).message}); it will only be linked.`);
+		}
+	}
+	for (const file of entries('videos')) {
+		const data = readJson(file);
+		const fields = data[defaultLocale] ?? data;
+		const id = youtubeId(fields.url ?? '');
+		const slug = path.basename(file, '.json');
+		const target = `${MEDIA}/videos/${slug}/youtube.jpg`;
+		if (!id || (fields.thumbnail && fs.existsSync(`static${fields.thumbnail}`))) continue;
+		try {
+			const image = Buffer.from(await (await get(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)).arrayBuffer());
+			fs.mkdirSync(path.dirname(target), { recursive: true });
+			fs.writeFileSync(target, image);
+			fields.thumbnail = `/media/videos/${slug}/youtube.jpg`;
+			writeJson(file, data);
+			changed++;
+			say(`${slug}: thumbnail`);
+		} catch (e) {
+			say(`${slug}: no thumbnail (${/** @type {Error} */ (e).message}).`);
+		}
+	}
+	say(changed ? `${changed} entries completed.` : 'nothing to fetch.');
+}
+
+// ---- import-bandcamp
+
+const unescape = (/** @type {string} */ s) => s.replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+const slugOf = (/** @type {string} */ s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const duration = (/** @type {number} */ seconds) => (seconds ? `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}` : '');
+const isoDate = (/** @type {string | undefined} */ s) => (s ? new Date(s).toISOString().slice(0, 10) : '');
+
+async function importBandcamp(/** @type {string | undefined} */ address) {
+	if (!address) throw new Error('Which Bandcamp page? artist import-bandcamp https://name.bandcamp.com');
+	const { defaultLocale } = await siteConfig();
+	const origin = new URL(address).origin;
+	const music = await (await get(`${origin}/music`)).text();
+	const paths = [...new Set([...music.matchAll(/href="(\/(?:album|track)\/[^"?#]+)"/g)].map((m) => m[1]))];
+	if (!paths.length) throw new Error(`No releases found on ${origin}/music.`);
+	say(`${paths.length} releases on ${origin}.`);
+	for (const releasePath of paths) {
+		const url = `${origin}${releasePath}`;
+		const html = await (await get(url)).text();
+		const tralbum = html.match(/data-tralbum="([^"]+)"/)?.[1];
+		if (!tralbum) {
+			say(`${url}: not read (no release data).`);
+			continue;
+		}
+		const t = JSON.parse(unescape(tralbum));
+		const title = t.current?.title ?? releasePath.split('/').pop();
+		const slug = slugOf(title) || slugOf(releasePath.split('/').pop() ?? 'release');
+		const file = `${CONTENT}/releases/${slug}.json`;
+		if (fs.existsSync(file)) {
+			say(`${slug}: already there, left as it is.`);
+			continue;
+		}
+		const ogImage = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+		let cover = '';
+		if (ogImage) {
+			const image = Buffer.from(await (await get(ogImage.replace(/_\d+\.jpg$/, '_16.jpg'))).arrayBuffer());
+			cover = `/media/releases/${slug}/cover.jpg`;
+			fs.mkdirSync(`${MEDIA}/releases/${slug}`, { recursive: true });
+			fs.writeFileSync(`static${cover}`, image);
+		}
+		const tracks = (t.trackinfo ?? []).map((/** @type {{ title: string, duration: number }} */ x) => ({ title: x.title, duration: duration(x.duration) }));
+		const about = [t.current?.about, t.current?.credits].filter(Boolean).join('\n\n').trim();
+		writeJson(file, {
+			[defaultLocale]: {
+				title,
+				date: isoDate(t.current?.release_date ?? t.album_release_date),
+				kind: t.item_type === 'track' ? 'single' : 'album',
+				cover,
+				coverAlt: '',
+				links: [url],
+				...(about ? { about } : {}),
+				tracks: t.item_type === 'track' ? [] : tracks,
+				player: playerOf(html) ?? '',
+			},
+		});
+		say(`${slug}: imported.`);
+	}
+}
+
+// ---- build
+
+function build() {
+	const vite = spawnSync('vite', ['build'], { stdio: 'inherit' });
+	if (vite.status !== 0) process.exit(vite.status ?? 1);
+	// GitLab Pages serves 404.html for addresses that don't exist.
+	fs.copyFileSync('build/not-found/index.html', 'build/404.html');
+	say('built in build/.');
+}
+
+const [command, ...args] = process.argv.slice(2);
+const commands = /** @type {Record<string, () => unknown>} */ ({
+	sync,
+	'import-bandcamp': () => importBandcamp(args[0]),
+	build: async () => {
+		await sync();
+		build();
+	},
+});
+if (!command || !(command in commands)) {
+	console.log('Usage: artist build | artist sync | artist import-bandcamp https://name.bandcamp.com');
+	process.exit(command ? 1 : 0);
+}
+try {
+	await commands[command]();
+} catch (e) {
+	console.error(`artist: ${/** @type {Error} */ (e).message}`);
+	process.exit(1);
+}

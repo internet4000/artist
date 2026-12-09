@@ -1,0 +1,17 @@
+{
+	"en": {
+		"title": "First Light",
+		"date": "2026-03-20",
+		"kind": "album",
+		"cover": "",
+		"coverAlt": "",
+		"links": ["https://soundcloud.com/example/sets/first-light", "https://example.org/first-light"],
+		"about": "An example album: its tracks, its story, and where to listen.",
+		"tracks": [
+			{ "title": "Morning", "duration": "3:41" },
+			{ "title": "Noon", "duration": "4:05" },
+			{ "title": "Evening", "duration": "5:12" }
+		]
+	},
+	"fr": { "about": "Un album d’exemple : ses morceaux, son histoire, et où l’écouter." }
+}

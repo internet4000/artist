@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test';
+
+// No provider is contacted in the tests: their players are answered with an empty page.
+test.beforeEach(async ({ page }) => {
+	await page.route(/bandcamp\.com|soundcloud\.com|spotify\.com|youtube/, (route) => route.fulfill({ body: '<!doctype html><title>player</title>' }));
+});
+
+test('a release plays, and keeps playing on the next page', async ({ page }) => {
+	const requests = [];
+	page.on('request', (r) => requests.push(r.url()));
+	await page.goto('/music/first-light/');
+	expect(requests.filter((u) => /soundcloud|bandcamp/.test(u))).toEqual([]);
+	await page.getByRole('button', { name: 'Play' }).first().click();
+	const player = page.getByRole('region', { name: 'Player' });
+	await expect(player.locator('iframe')).toHaveAttribute('src', /w\.soundcloud\.com\/player/);
+	await page.getByRole('link', { name: 'Dates' }).click();
+	await expect(page).toHaveURL(/\/dates\/$/);
+	await expect(player.locator('iframe')).toBeVisible();
+	await player.getByRole('button', { name: 'Close the player' }).click();
+	await expect(player).toHaveCount(0);
+});
+
+test('each page is in each language, and links to the others', async ({ page }) => {
+	await page.goto('/fr/music/first-light/');
+	await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+	await expect(page.getByText('Un album d’exemple')).toBeVisible();
+	await page.getByRole('link', { name: 'de', exact: true }).click();
+	await expect(page).toHaveURL(/\/de\/music\/first-light\/$/);
+	await expect(page.getByRole('link', { name: 'Musik' }).first()).toBeVisible();
+	await expect(page.locator('link[rel=alternate][hreflang=es]')).toHaveAttribute('href', /\/es\/music\/first-light\/$/);
+});
+
+// GitLab Pages answers an unknown address with 404.html, a copy of /not-found/ (artist build).
+test('the not-found page says so, and leads home', async ({ page }) => {
+	await page.goto('/not-found/');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page doesn’t exist.');
+	await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+	await page.getByRole('link', { name: 'Back to the home page' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Example Artist');
+});
+
+test('the CMS and the files for robots are there', async ({ request }) => {
+	const config = await (await request.get('/admin/config.js')).text();
+	expect(config).toContain('"repo": "hwww/artist"');
+	expect(config).toContain('"locales": [');
+	expect(await (await request.get('/sitemap.xml')).text()).toContain('hreflang="de"');
+	expect(await (await request.get('/llms.txt')).text()).toContain('# Example Artist');
+});

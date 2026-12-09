@@ -1,0 +1,49 @@
+// The Vite plugin a site uses instead of configuring SvelteKit itself: static pages for every entry,
+// the address prefix GitLab Pages needs, a Content Security Policy, and the players' hosts.
+// vite.config.ts: `plugins: [artist(config)]`.
+import fs from 'node:fs';
+import path from 'node:path';
+import { sveltekit } from '@sveltejs/kit/vite';
+import adapter from '@sveltejs/adapter-static';
+import { createSite } from './site.js';
+
+/** The content files, read from disk the way import.meta.glob gives them to the site. */
+export function readContent(root = 'src/content') {
+	if (!fs.existsSync(root)) return {};
+	return Object.fromEntries(
+		fs
+			.globSync(`${root}/**/*.json`)
+			.map((file) => [`./content/${path.relative(root, file).split(path.sep).join('/')}`, JSON.parse(fs.readFileSync(file, 'utf8'))]),
+	);
+}
+
+/** The hosts embeds load from, once someone presses play. */
+export const PLAYERS = ['https://bandcamp.com', 'https://w.soundcloud.com', 'https://www.youtube-nocookie.com', 'https://open.spotify.com'];
+
+/** @param {import('./config.js').ArtistConfig} config */
+export function artist(config) {
+	const site = createSite(config, readContent());
+	const base = /** @type {'' | `/${string}`} */ (process.env.BASE_PATH?.replace(/\/$/, '') ?? '');
+	return sveltekit({
+		adapter: adapter({ fallback: '404.html', strict: true }),
+		paths: { base, relative: false },
+		csp: /** @type {any} */ ({
+			mode: 'hash',
+			directives: {
+				'default-src': ['self'],
+				'script-src': ['self'],
+				'style-src': ['self', 'unsafe-inline'],
+				'img-src': ['self', 'data:'],
+				'frame-src': PLAYERS,
+				'object-src': ['none'],
+				'base-uri': ['self'],
+				'form-action': ['self'],
+			},
+		}),
+		prerender: {
+			crawl: false,
+			entries: /** @type {`/${string}`[]} */ ([...site.entries(), '/sitemap.xml', '/robots.txt', '/llms.txt', '/admin/index.html', '/admin/config.js']),
+			handleUnseenRoutes: 'ignore',
+		},
+	});
+}
