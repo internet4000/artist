@@ -6,13 +6,14 @@ It's a package: each artist's site installs it, holds only its own content, and 
 
 ## What a site gets
 
-- **Home**: the artist, the latest release ready to play, the other releases, the next dates, videos.
-- **Music**: every release with its cover; each release has its page with play, where else to listen, tracks and story.
-- **A player that keeps playing** while visitors move around the site. It plays the first address of a release that can be embedded: Bandcamp, SoundCloud, Spotify or YouTube.
-- **Dates** (upcoming and past), **Videos**, **About** (biography, profiles, contact), and **free pages** (press kit, rider…), each in the menu if wanted.
-- **Languages**: English, Spanish, French and German interface out of the box; any other can be added and translated in the CMS. The first language lives at `/`, the others at `/es/`, `/fr/`…
+- **A frame**: the name and the menu on top, the page in a pane that scrolls, the player bar and a footer with the languages and the profiles' icons.
+- **Home**: who (where, what, genres), the latest release ready to play, the next dates.
+- **Music**: releases grouped by kind (albums, EPs, singles, tracks, mixes), as rows; each release has its page with play, where else to listen, tracks (with their own links), label and story.
+- **A player that keeps playing** while visitors move around the site, with a queue of every release that can play, previous, next and shuffle. It plays the first address of a release that can be embedded: Bandcamp, SoundCloud, Spotify or YouTube; SoundCloud, YouTube and Spotify show their time and are controlled from the bar.
+- **Dates** (upcoming, or where to follow them; past ones; pages for organisers such as a rider), **Videos**, **About**, **Contact** (profiles, booking), and **free pages**, each in the menu, on the dates or contact page, or only at their address. A section without content stays out of the menu until it has some.
+- **Languages**: English, Spanish, French, German and Romanian interface out of the box; any other can be added and translated in the CMS. The first language lives at `/`, the others at `/es/`, `/fr/`…
 - **For search engines and agents**: canonical and hreflang links, sitemap.xml, robots.txt, llms.txt.
-- **The CMS** at `/admin/`, generated from the site's languages: Music, Dates, Videos, Pages, Settings (the artist, their profiles, colours, and every interface word).
+- **The CMS** at `/admin/`, generated from the site's languages: Music, Dates, Videos, Pages, Settings (the artist, their profiles, colours, each page's introduction, and every interface word). Its preview pane shows the entry as the site will: the same components, in the site's frame and theme.
 
 ## Make a site
 
@@ -38,11 +39,32 @@ It's a package: each artist's site installs it, holds only its own content, and 
    	url: 'https://name.gitlab.io',
    	locales: ['en', 'es', 'fr', 'de'], // the first one is at /
    	cms: { repo: 'name/name.gitlab.io', appId: '…' },
+   	// Optional:
+   	sections: ['home', 'music', 'dates', 'about', 'contact'], // the menu, in order (default: music, videos, dates, about, contact)
+   	paths: { dates: 'events' }, // another address for a section
+   	next: true, // each page ends with a link to the next one
    });
    ```
 
 5. Content: `bunx artist import-bandcamp https://name.bandcamp.com` brings every release (title, date, cover, tracks, credits, player); the rest is written in the CMS.
 6. The CMS signs in with GitLab: in GitLab, *Edit profile › Applications › Add new application*, name it after the site, redirect URI `https://name.gitlab.io/admin/`, **not** confidential, scope `api`. Put its *Application ID* in `cms.appId`. Editors need Developer access to the project. `/admin/?test=true` opens the CMS on a throwaway copy, without signing in.
+
+## Make it look like the artist
+
+Colours (background, text, accent) are content: *Settings › Artist › Colours*. Anything else goes in `src/theme.js` (optional), which the layout and the CMS preview both use:
+
+```js
+import './theme.css'; // fonts, tokens (--link, --font-display…), any rule: it wins over the package's (layered) CSS
+import Garden from './Garden.svelte';
+
+/** @type {import('@hwww/artist/theme').Theme} */
+export default {
+	Background: Garden, // drawn behind the frame
+	icons: { residentadvisor: '<svg viewBox="0 0 24 24">…</svg>' }, // icons Simple Icons doesn't have
+};
+```
+
+and in `src/routes/[[lang=locale]]/+layout.svelte`: `import theme from '../../theme.js'` and `<Layout {data} {theme}>`.
 
 ## Update
 
@@ -58,18 +80,19 @@ Files in `src/content/`, one JSON per entry, written by the CMS. Translated fiel
 
 | Folder | One file per | Fields |
 | --- | --- | --- |
-| `releases/` | album, EP, single | title, date, kind, cover, coverAlt*, links (addresses, the first playable one is the player), about*, tracks, player (Bandcamp's number, filled by `artist sync`) |
-| `events/` | date | date, title, venue, city, country, url |
+| `releases/` | album, EP, single, track, mix | title, date, kind, label, cover, coverAlt*, links (addresses, the first playable one is the player), about*, tracks { title, duration, links }, player (Bandcamp's number, filled by `artist sync`) |
+| `events/` | date | date, title*, venue, city, country, url |
 | `videos/` | video | title*, url (YouTube), date, thumbnail (filled by `artist sync`) |
-| `pages/` | page at `/<file name>/` | title*, body*, menu, order |
-| `settings/site.json` | | name, tagline*, bio*, image, imageAlt*, location, email, links, theme { paper, ink, accent } |
+| `pages/` | page at `/<file name>/` | title*, body*, place (menu, dates, contact, none), order |
+| `settings/site.json` | | name, role*, genres, tagline*, bio*, image, imageAlt*, location, email, links, theme { paper, ink, accent } |
+| `settings/sections.json` | | for home, music, videos, dates, about, contact: { intro*, description* } |
 | `settings/ui.json` | | any interface word*, to change the default wording |
 
 `*`: translated. Images live in `static/media/<folder>/<entry>/`.
 
 ## Commands (in a site)
 
-- `artist build`: `artist sync`, the static build in `build/`, and `404.html`.
+- `artist build`: `artist sync`, the static build in `build/`, `404.html`, and the CMS preview (`build/admin/preview.js`).
 - `artist sync`: fetches what the pages need from Bandcamp and YouTube, once, and writes it into the content: Bandcamp's player number for a release that has only its address, a YouTube video's thumbnail (kept on the site, so visitors don't load it from YouTube).
 - `artist import-bandcamp <url>`: every release of a Bandcamp page; existing files are left alone.
 

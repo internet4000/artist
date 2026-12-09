@@ -21,10 +21,12 @@
 ## Rules that are easy to get wrong
 
 - **The site's files are an interface.** A site keeps thin copies of `src/routes/**`, `src/site.js`, `src/params.js`, `src/hooks.server.js`, `vite.config.js`. Changing what they must contain is a major version; prefer doing it inside the package (`site.page()` decides views; a new view needs no new route).
-- **Schema and CMS together**: `src/lib/site.js` reads the fields that `src/lib/cms.js` edits. Change both, and the README's content table.
-- **Players load on play only**: providers (`src/lib/providers/`) return an embed; nothing is contacted before a press of Play. Bandcamp needs its number (`player`), fetched once by `artist sync`.
-- **Every interface word** is a key in the four `messages/*.json` (same keys in each); the CMS lists them from `en.json`.
-- Classless: elements and `artist-*` elements; CSS values in `styles/tokens.css`; a site's colours come from the CMS (`Theme.svelte`).
+- **Schema and CMS together**: `src/lib/content.js` reads the fields that `src/lib/cms.js` edits. Change both, and the README's content table. content.js stays pure (no SvelteKit, no Node): the CMS preview runs it in the browser.
+- **The preview is the site**: `src/lib/preview/` builds the same components for Sveltia's preview pane, with shims for `$app/paths` and `$app/state`. A component may use only those two from `$app`; the e2e test opens the CMS and fails on any warning.
+- **Players load on play only**: providers (`src/lib/providers/`) return an embed; `controllers.js` loads SoundCloud's, YouTube's and Spotify's scripts at the first Play of theirs, never before (the e2e test checks). Bandcamp needs its number (`player`), fetched once by `artist sync`.
+- **Every interface word** is a key in the five `messages/*.json` (same keys in each); the CMS lists them from `en.json`.
+- Classless: elements, `data-*` and `artist-*` elements; CSS values in `styles/tokens.css`, all CSS in `@layer artist.*` so a site's own CSS wins; a site's colours come from the CMS (`Theme.svelte`), the rest from its optional `src/theme.js`. Custom elements here are light DOM (not shadow DOM): the site's stylesheet must reach into them, in the preview too.
+- The layout comes from nina gaia's site (ninagaia.gitlab.io); she uses the package, so a change to it is a change to her site: look at both.
 - Versions stay pinned to what's at least a week old (`bunfig.toml`); `@playwright/test` matches the CI image.
 
 Shared practices: `~/src/hwww/savoir` (savoir-faire skill).

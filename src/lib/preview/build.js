@@ -1,6 +1,7 @@
 // The CMS preview's build (a Vite config), run by `artist build` in the site's folder, after the site's:
 // build/admin/preview.js and preview.css, the site's components and theme, with the layout of each
 // language as built (the menu, the words, the latest release), for the entries to be shown in.
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defineConfig } from 'vite';
@@ -14,7 +15,8 @@ export default defineConfig(async () => {
 	const config = (await import(pathToFileURL(path.resolve('artist.config.js')).href)).default;
 	const site = createSite(config, readContent());
 	const layouts = Object.fromEntries(Object.entries(site.preview()).map(([locale, layout]) => [locale, { ...layout, home: site.page(locale, '') }]));
-	const theme = path.resolve('src/theme.js');
+	const own = path.resolve('src/theme.js');
+	const theme = fs.existsSync(own) ? own : path.join(here, 'no-theme.js');
 	return /** @type {import('vite').UserConfig} */ ({
 		configFile: false,
 		plugins: [svelte({ configFile: false, compilerOptions: { css: 'external' } })],
