@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The `artist` command, run from a site's folder. No dependencies: Node 22 or Bun.
 //
-//   artist build                   sync, then build the site (vite build), then write 404.html
+//   artist build                   sync, then build the site (vite build), 404.html and the CMS preview
 //   artist sync                    what the player and the cards need, fetched once and kept in the content:
 //                                  Bandcamp releases' player numbers, YouTube videos' thumbnails
 //   artist import-bandcamp <url>   every release of a Bandcamp page, as entries in src/content/releases
@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { playerOf } from '../src/lib/providers/bandcamp.js';
 import { youtubeId } from '../src/lib/providers/youtube.js';
 
@@ -151,6 +151,12 @@ function build() {
 	if (vite.status !== 0) process.exit(vite.status ?? 1);
 	// GitLab Pages serves 404.html for addresses that don't exist.
 	fs.copyFileSync('build/not-found/index.html', 'build/404.html');
+	// The CMS preview: the same components, for Sveltia's preview pane.
+	const preview = spawnSync('vite', ['build', '--config', fileURLToPath(new URL('../src/lib/preview/build.js', import.meta.url))], { stdio: 'inherit' });
+	if (preview.status !== 0) process.exit(preview.status ?? 1);
+	// vite preview serves SvelteKit's output, not build/: the preview goes there too.
+	fs.mkdirSync('.svelte-kit/output/client/admin', { recursive: true });
+	for (const file of ['preview.js', 'preview.css']) fs.copyFileSync(`build/admin/${file}`, `.svelte-kit/output/client/admin/${file}`);
 	say('built in build/.');
 }
 

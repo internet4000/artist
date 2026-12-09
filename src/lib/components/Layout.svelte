@@ -11,11 +11,11 @@
 	import Icon from './Icon.svelte';
 	import Theme from './Theme.svelte';
 
-	/** @type {{ data: import('../site.js').LayoutData, theme?: import('../theme.js').Theme, children: import('svelte').Snippet }} */
-	let { data, theme = {}, children } = $props();
+	/** @type {{ data: import('../site.js').LayoutData, theme?: import('../theme.js').Theme, path?: string, children: import('svelte').Snippet }} */
+	let { data, theme = {}, path: given, children } = $props();
 	setContext('artist:icons', () => theme.icons ?? {});
 
-	const path = $derived(/** @type {string} */ (page.data.path ?? ''));
+	const path = $derived(given ?? /** @type {string} */ (page.data.path ?? ''));
 	const current = (/** @type {string} */ item) => (item === '' ? path === '' : path === item || path.startsWith(`${item}/`));
 	const Background = $derived(theme.Background);
 	const { artist, ui } = $derived(data);

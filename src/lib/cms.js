@@ -4,7 +4,7 @@
 import { keys, messages } from './i18n.js';
 
 /** Pinned: update by hand to a release at least a week old (supply chain). */
-export const SVELTIA = 'https://unpkg.com/@sveltia/cms@5.6.6/dist/sveltia-cms.js';
+export const SVELTIA = 'https://unpkg.com/@sveltia/cms@5.1.0/dist/sveltia-cms.js';
 
 const links = (/** @type {string} */ label, /** @type {string} */ hint) => ({
 	name: 'links',
@@ -24,7 +24,7 @@ const date = { name: 'date', label: 'Date', widget: 'datetime', time_format: fal
 export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ config) {
 	const { cms, locales, defaultLocale } = config;
 	const media = (/** @type {string} */ name) => ({ media_folder: `/static/media/${name}/{{filename}}`, public_folder: `/media/${name}/{{filename}}` });
-	const folder = (/** @type {string} */ name) => ({ folder: `src/content/${name}`, extension: 'json', format: 'json', create: true, i18n: true, editor: { preview: false } });
+	const folder = (/** @type {string} */ name) => ({ folder: `src/content/${name}`, extension: 'json', format: 'json', create: true, i18n: true });
 	const en = messages('en');
 	return {
 		load_config_file: false,
@@ -63,7 +63,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 					{ name: 'label', label: 'Record label', widget: 'string', required: false, hint: 'Optional.' },
 						{ name: 'about', label: 'About', widget: 'markdown', required: false, i18n: true, hint: 'Optional: credits, the story of the record.' },
 					{ name: 'tracks', label: 'Tracks', widget: 'list', required: false, summary: '{{fields.title}} {{fields.duration}}', fields: [{ name: 'title', label: 'Title', widget: 'string' }, { name: 'duration', label: 'Duration', widget: 'string', required: false, hint: 'Optional, like 4:05' }, links('Where to listen to this track', 'Optional: when the tracks are sold or streamed one by one (Beatport, Spotify…).')] },
-					{ name: 'player', label: 'Bandcamp player', widget: 'hidden', required: false },
+					{ name: 'player', label: 'Bandcamp player', widget: 'hidden' },
 				],
 			},
 			{
@@ -78,7 +78,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 				sortable_fields: { fields: ['date', 'title'], default: { field: 'date', direction: 'descending' } },
 				fields: [
 					date,
-					{ name: 'title', label: 'Event', widget: 'string', hint: 'As announced, like Fête de la musique' },
+					{ name: 'title', label: 'Event', widget: 'string', i18n: true, hint: 'As announced, like Fête de la musique' },
 					{ name: 'venue', label: 'Venue', widget: 'string', required: false },
 					{ name: 'city', label: 'City', widget: 'string', required: false },
 					{ name: 'country', label: 'Country', widget: 'string', required: false },
@@ -99,7 +99,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 					{ name: 'title', label: 'Title', widget: 'string', i18n: true },
 					{ name: 'url', label: 'Address', widget: 'string', pattern: ['^https?://', 'An address that starts with https://'], hint: 'The YouTube address of the video.' },
 					{ ...date, required: false, hint: 'Optional: the newest come first.' },
-					{ name: 'thumbnail', label: 'Thumbnail', widget: 'hidden', required: false },
+					{ name: 'thumbnail', label: 'Thumbnail', widget: 'hidden' },
 				],
 			},
 			{
@@ -132,7 +132,6 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 			{
 				name: 'settings',
 				label: 'Settings',
-				editor: { preview: false },
 				i18n: true,
 				...media('settings'),
 				files: [
@@ -140,6 +139,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 						name: 'site',
 						label: 'Artist',
 						file: 'src/content/settings/site.json',
+							i18n: true,
 						fields: [
 							{ name: 'name', label: 'Name', widget: 'string' },
 							{ name: 'role', label: 'What you do', widget: 'string', required: false, i18n: true, hint: 'Optional, like DJ & producer, or Band.' },
@@ -167,9 +167,10 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 					},
 					{
 						name: 'sections',
-						label: 'Pages’ introductions',
+						label: 'Pages’ introductions (optional)',
 						file: 'src/content/settings/sections.json',
-						description: 'A sentence under each page’s title, and the description search engines show. All optional.',
+							i18n: true,
+							editor: { preview: false },
 						fields: /** @type {const} */ (['home', 'music', 'videos', 'dates', 'about', 'contact']).map((section) => ({
 							name: section,
 							label: en[section],
@@ -186,6 +187,8 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 						name: 'ui',
 						label: 'Interface words',
 						file: 'src/content/settings/ui.json',
+							i18n: true,
+							editor: { preview: false },
 						fields: keys.map((key) => ({ name: key, label: en[key], widget: 'string', required: false, i18n: true, hint: 'Empty: the default wording.' })),
 					},
 				],
@@ -209,6 +212,8 @@ export const cmsPage = () => `<!doctype html>
 		<script type="module">
 			import config from './config.js';
 			if (new URLSearchParams(location.search).has('test')) config.backend = { name: 'test-repo' };
+			// The preview: the site's own pages, with the entry being edited (built by artist build).
+			await import('./preview.js').catch(() => console.info('No preview: run artist build.'));
 			CMS.init({ config });
 		</script>
 	</body>

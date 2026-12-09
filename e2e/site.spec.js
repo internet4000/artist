@@ -67,3 +67,19 @@ test('the CMS and the files for robots are there', async ({ request }) => {
 	expect(await (await request.get('/sitemap.xml')).text()).toContain('hreflang="de"');
 	expect(await (await request.get('/llms.txt')).text()).toContain('# Example Artist');
 });
+
+// Sveltia is loaded from unpkg; the test edits a throwaway copy, in the browser.
+test('the CMS opens without errors, and previews an entry as the site shows it', async ({ page }) => {
+	/** @type {string[]} */
+	const problems = [];
+	page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/new version|sandbox/.test(m.text()) && problems.push(m.text()));
+	page.on('pageerror', (e) => problems.push(e.message));
+	await page.goto('/admin/?test=true');
+	await page.getByRole('button', { name: 'Work with Test Repository' }).click();
+	await page.goto('/admin/?test=true#/collections/releases/new');
+	await page.getByRole('textbox', { name: 'Title' }).fill('Night Songs');
+	const preview = page.frameLocator('iframe.preview');
+	await expect(preview.getByRole('heading', { level: 1 })).toHaveText('Night Songs');
+	await expect(preview.getByRole('link', { name: 'Dates' })).toBeVisible();
+	expect(problems).toEqual([]);
+});
