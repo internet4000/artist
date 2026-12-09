@@ -125,7 +125,8 @@
 
 	/* Rows: on a line through the middle, which thickens under the pointer; their parts sit on the paper. */
 	:is([data-releases], [data-events]) { display: grid; gap: 1.1rem; list-style: none; }
-	:is([data-releases] > li, [data-events] > li > *, artist-latest) {
+	/* :where(), so each kind of row's own rules (columns, gaps) win. */
+	:where([data-releases] > li, [data-events] > li > *, artist-latest) {
 		--line: var(--rule); --line-size: 1px;
 		display: grid; gap: 0.2rem; align-items: center; text-decoration: none;
 		background: linear-gradient(var(--line), var(--line)) center / 100% var(--line-size) no-repeat; transition: background-size var(--duration) ease;
@@ -168,7 +169,7 @@
 	artist-home hgroup { display: grid; gap: 0.85rem; }
 	artist-home hgroup > p:first-child { color: var(--muted); font-size: 0.85rem; font-style: italic; font-weight: 600; }
 	artist-home hgroup > p:last-child:not(:first-child) { color: var(--muted); font-size: clamp(0.85rem, 2.6vw, 0.95rem); }
-	main artist-latest { grid-template-columns: var(--touch) minmax(0, 1fr); gap: 0.2rem 1.1rem; align-self: end; }
+	artist-latest { grid-template-columns: var(--touch) minmax(0, 1fr); gap: 0.2rem 1.1rem; align-self: end; }
 	artist-latest a > span { color: var(--muted); font-size: 0.85rem; font-style: italic; }
 	artist-latest a > strong { font-size: clamp(1rem, 3.6vw, 1.2rem); font-weight: 600; }
 	artist-latest a > small { font-size: 0.85rem; }
