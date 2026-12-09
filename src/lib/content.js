@@ -1,0 +1,97 @@
+// One content file → what a page shows. Pure functions: the build uses them for every page, and the
+// CMS preview uses the same ones on the entry being edited, so the preview is the page.
+// Nothing here may import SvelteKit or Node.
+import { marked } from 'marked';
+import { link, playable } from './providers/index.js';
+import { youtubeId } from './providers/youtube.js';
+
+/** @typedef {Record<string, any>} Data */
+
+export const KINDS = /** @type {const} */ (['album', 'ep', 'single', 'track', 'mix']);
+/** @typedef {typeof KINDS[number]} Kind */
+
+/** A file's fields in one language: the default language's, with the translated ones on top. */
+export function localize(/** @type {Data} */ file, /** @type {string} */ locale, /** @type {string} */ defaultLocale) {
+	if (!file || typeof file !== 'object' || !(defaultLocale in file)) return file ?? {};
+	const own = Object.fromEntries(Object.entries(file[locale] ?? {}).filter(([, v]) => v !== '' && v !== null && v !== undefined));
+	return { ...file[defaultLocale], ...own };
+}
+
+export const html = (/** @type {string | undefined} */ markdown) => (markdown ? /** @type {string} */ (marked.parse(markdown, { async: false })) : '');
+export const plain = (/** @type {string} */ value) => value.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const day = (/** @type {unknown} */ value) => (value ? String(value).slice(0, 10) : '');
+const list = (/** @type {unknown} */ value) => (Array.isArray(value) ? value.filter((v) => typeof v === 'string' && v.trim()) : []);
+
+/** Settings › Artist. */
+export function artistOf(/** @type {Data} */ s) {
+	return {
+		name: s.name ?? 'Artist',
+		role: s.role ?? '',
+		genres: list(s.genres),
+		location: s.location ?? '',
+		tagline: s.tagline ?? '',
+		bio: html(s.bio),
+		image: s.image ?? '',
+		imageAlt: s.imageAlt ?? '',
+		email: s.email ?? '',
+		links: list(s.links).map((url) => link(url)),
+		theme: s.theme ?? {},
+	};
+}
+
+/** Settings › Sections: each section's intro and description, all optional. */
+export function sectionsOf(/** @type {Data} */ s) {
+	/** @type {Record<string, { intro: string, description: string }>} */
+	const out = {};
+	for (const name of ['home', 'music', 'videos', 'dates', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '' };
+	return out;
+}
+
+/** A release: album, EP, single, track or mix. */
+export function releaseOf(/** @type {string} */ slug, /** @type {Data} */ r) {
+	const addresses = list(r.links);
+	return {
+		slug,
+		title: r.title ?? slug,
+		date: day(r.date),
+		kind: /** @type {Kind} */ (KINDS.includes(r.kind) ? r.kind : 'album'),
+		label: r.label ?? '',
+		cover: r.cover ?? '',
+		coverAlt: r.coverAlt ?? '',
+		about: html(r.about),
+		tracks: (Array.isArray(r.tracks) ? r.tracks : []).map((/** @type {Data} */ t) => ({ title: t.title ?? '', duration: t.duration ?? '', links: list(t.links).map((url) => link(url)) })),
+		links: addresses.map((url) => link(url, r)),
+		embed: playable(addresses, r),
+	};
+}
+
+export function videoOf(/** @type {string} */ slug, /** @type {Data} */ v) {
+	return { slug, title: v.title ?? slug, date: day(v.date), url: v.url ?? '', thumbnail: v.thumbnail ?? '', embed: playable([v.url ?? '']), youtube: youtubeId(v.url ?? '') };
+}
+
+export function eventOf(/** @type {string} */ slug, /** @type {Data} */ e) {
+	return { slug, title: e.title ?? '', date: day(e.date), venue: e.venue ?? '', city: e.city ?? '', country: e.country ?? '', url: e.url ?? '' };
+}
+
+/** A free page. `place`: in the menu, on the dates page (for organisers), on the contact page, or only at its address. */
+export function pageOf(/** @type {string} */ slug, /** @type {Data} */ p) {
+	const place = ['menu', 'dates', 'contact', 'none'].includes(p.place) ? p.place : p.menu === false ? 'none' : 'menu';
+	return { slug, title: p.title ?? slug, body: html(p.body), place: /** @type {'menu' | 'dates' | 'contact' | 'none'} */ (place), order: Number(p.order ?? 100) };
+}
+
+/** Newest first. */
+export const byDate = (/** @type {{ date: string }} */ a, /** @type {{ date: string }} */ b) => b.date.localeCompare(a.date);
+
+/** Releases in groups of one kind, the group with the newest release first. */
+export function groups(/** @type {ReturnType<typeof releaseOf>[]} */ releases) {
+	/** @type {Map<Kind, ReturnType<typeof releaseOf>[]>} */
+	const byKind = new Map();
+	for (const r of [...releases].sort(byDate)) byKind.set(r.kind, [...(byKind.get(r.kind) ?? []), r]);
+	return [...byKind].map(([kind, items]) => ({ kind, items }));
+}
+
+/** @typedef {ReturnType<typeof artistOf>} Artist */
+/** @typedef {ReturnType<typeof releaseOf>} Release */
+/** @typedef {ReturnType<typeof videoOf>} Video */
+/** @typedef {ReturnType<typeof eventOf>} Event */
+/** @typedef {ReturnType<typeof pageOf>} FreePage */

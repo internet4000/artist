@@ -1,61 +1,42 @@
 <script>
-	// Home: the artist, the latest release ready to play, then the music, the next dates and videos.
-	import { href, media } from '../links.js';
-	import ReleaseCard from './ReleaseCard.svelte';
-	import EventList from './EventList.svelte';
-	import VideoCard from './VideoCard.svelte';
+	// Home: who (where, what, the genres), the intro, the latest release ready to play, the next dates.
+	import { href, longDate } from '../links.js';
 	import PlayButton from './PlayButton.svelte';
+	import EventRow from './EventRow.svelte';
 
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'home' }> }} */
 	let { data } = $props();
-	const { site, ui } = $derived(data);
-	const latest = $derived(data.releases[0]);
+	const { artist, ui, latest } = $derived(data);
+	const eyebrow = $derived([artist.location, artist.role].filter(Boolean));
+	const link = $derived(latest ? href(data, `${data.paths.music}/${latest.slug}`) : '');
 </script>
 
-<header>
-	{#if site.image}<img src={media(site.image)} alt={site.imageAlt} />{/if}
-	<hgroup>
-		<h1>{site.name}</h1>
-		{#if site.tagline}<p>{site.tagline}</p>{/if}
-		{#if site.location}<p><small>{site.location}</small></p>{/if}
-	</hgroup>
+<artist-home>
+	<header>
+		<hgroup>
+			{#if eyebrow.length}<p>{eyebrow.join(' · ')}</p>{/if}
+			<h1>{artist.name}</h1>
+			{#if artist.genres.length}<p>{artist.genres.join(' · ')}</p>{/if}
+		</hgroup>
+		{#if artist.tagline || data.text.intro}<p>{artist.tagline || data.text.intro}</p>{/if}
+	</header>
 	{#if latest}
 		<artist-latest>
-			{#if latest.cover}<img src={media(latest.cover)} alt={latest.coverAlt} width="600" height="600" />{/if}
-			<div>
-				<p><small>{ui.latestRelease}</small></p>
-				<h2><a href={href(data, `music/${latest.slug}`)}>{latest.title}</a></h2>
-				<p>{ui[latest.kind]} · {latest.date.slice(0, 4)}</p>
-				{#if latest.embed}
-					<PlayButton item={{ title: latest.title, href: href(data, `music/${latest.slug}`), embed: latest.embed }} label={ui.play} playing={ui.nowPlaying} />
-				{/if}
-			</div>
+			{#if latest.embed}<PlayButton item={{ slug: latest.slug, title: latest.title, kind: latest.kind, href: link, embed: latest.embed }} {ui} />{/if}
+			<a href={link}>
+				<span>{ui.latestRelease}</span>
+				<strong>{latest.title}</strong>
+				<small>{longDate(latest.date, data.locale)}</small>
+			</a>
 		</artist-latest>
 	{/if}
-</header>
-
-{#if data.releases.length > 1}
-	<section>
-		<h2><a href={href(data, 'music')}>{ui.music}</a></h2>
-		<artist-cards>
-			{#each data.releases.slice(1) as release (release.slug)}<ReleaseCard {release} where={data} />{/each}
-		</artist-cards>
-		<p><a href={href(data, 'music')}>{ui.allMusic}</a></p>
-	</section>
-{/if}
+</artist-home>
 
 {#if data.upcoming.length}
 	<section>
-		<h2><a href={href(data, 'dates')}>{ui.upcoming}</a></h2>
-		<EventList events={data.upcoming} where={data} />
-	</section>
-{/if}
-
-{#if data.videos.length}
-	<section>
-		<h2><a href={href(data, 'videos')}>{ui.videos}</a></h2>
-		<artist-cards>
-			{#each data.videos as video (video.slug)}<VideoCard {video} where={data} />{/each}
-		</artist-cards>
+		<h2><a href={href(data, data.paths.dates)}>{ui.upcoming}</a></h2>
+		<ol data-events>
+			{#each data.upcoming as event (event.slug)}<EventRow {event} locale={data.locale} />{/each}
+		</ol>
 	</section>
 {/if}

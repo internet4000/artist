@@ -1,15 +1,12 @@
 <script>
-	// Plays an entry in the site's player; pressed again while it plays, it closes the player.
-	import { player, play, stop } from '../player.svelte.js';
+	// Plays an entry in the site's player; pressed while it plays, it pauses.
+	import { isCurrent, isPlaying, toggle } from '../player.svelte.js';
 
-	/** @type {{ item: import('../player.svelte.js').Playing, label: string, playing: string }} */
-	let { item, label, playing } = $props();
-	const on = $derived(player.current?.embed.src === item.embed.src);
+	/** @type {{ item: import('../player.svelte.js').Playing, ui: import('../i18n.js').Messages }} */
+	let { item, ui } = $props();
+	const on = $derived(isPlaying(item));
 </script>
 
-<button type="button" aria-pressed={on} onclick={() => (on ? stop() : play(item))} data-play>
-	<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-		{#if on}<rect x="6" y="5" width="4" height="14" /><rect x="14" y="5" width="4" height="14" />{:else}<path d="M7 4.5v15l12-7.5z" />{/if}
-	</svg>
-	<span>{on ? playing : label}</span>
+<button type="button" onclick={() => toggle(item)} aria-label="{on ? ui.pause : ui.play}: {item.title}" aria-pressed={on} data-play data-current={isCurrent(item) ? '' : undefined}>
+	<svg viewBox="0 0 24 24" aria-hidden="true">{#if on}<path d="M7 5h4v14H7zM14 5h4v14h-4z" />{:else}<path d="m8 5 11 7-11 7z" />{/if}</svg>
 </button>

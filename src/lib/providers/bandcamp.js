@@ -12,7 +12,7 @@ export default {
 	embed: (url, entry) => {
 		const id = entry?.player?.match(/^(album|track)=(\d+)$/);
 		if (!id || !/^\/(album|track)\//.test(url.pathname)) return undefined;
-		return { src: `https://bandcamp.com/EmbeddedPlayer/${id[1]}=${id[2]}/size=large/bgcol=ffffff/linkcol=333333/artwork=small/tracklist=false/transparent=true/`, height: 120 };
+		return { src: `https://bandcamp.com/EmbeddedPlayer/${id[1]}=${id[2]}/size=large/bgcol=ffffff/linkcol=333333/artwork=small/tracklist=false/transparent=true/`, height: 120, provider: 'bandcamp' };
 	},
 };
 

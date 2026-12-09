@@ -7,6 +7,6 @@ export default {
 	embed: (url) => {
 		const [kind, id] = url.pathname.replace(/^\/intl-[\w-]+/, '').split('/').filter(Boolean);
 		if (!['album', 'track', 'playlist', 'artist', 'episode', 'show'].includes(kind) || !id) return undefined;
-		return { src: `https://open.spotify.com/embed/${kind}/${id}`, height: kind === 'track' ? 152 : 352 };
+		return { src: `https://open.spotify.com/embed/${kind}/${id}`, height: kind === 'track' ? 152 : 352, provider: 'spotify' };
 	},
 };

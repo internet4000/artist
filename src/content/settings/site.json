@@ -5,9 +5,25 @@
 		"bio": "This is the demo site of **@hwww/artist**. Everything here is example content: replace it in the CMS, at /admin/.",
 		"location": "Somewhere, Earth",
 		"email": "hello@example.org",
-		"links": ["https://example.bandcamp.com", "https://soundcloud.com/example", "https://www.youtube.com/@example"]
+		"links": [
+			"https://example.bandcamp.com",
+			"https://soundcloud.com/example",
+			"https://www.youtube.com/@example"
+		],
+		"role": "Songwriter & band",
+		"genres": [
+			"Folk",
+			"Indie"
+		]
 	},
-	"es": { "tagline": "La demo de @hwww/artist: un sitio para músicos" },
-	"fr": { "tagline": "La démo de @hwww/artist : un site pour musiciens" },
-	"de": { "tagline": "Die Demo von @hwww/artist: eine Website für Musiker" }
+	"es": {
+		"tagline": "La demo de @hwww/artist: un sitio para músicos"
+	},
+	"fr": {
+		"tagline": "La démo de @hwww/artist : un site pour musiciens",
+		"role": "Autrice-compositrice & groupe"
+	},
+	"de": {
+		"tagline": "Die Demo von @hwww/artist: eine Website für Musiker"
+	}
 }

@@ -1,14 +1,13 @@
 <script>
-	// Profiles and listening links, each named after its place (Bandcamp, Spotify…) with its handle.
-	/** @type {{ links: { url: string, name: string, handle?: string, provider: string }[], label?: string }} */
+	// Profiles and listening links, each with its place's icon and name.
+	import Icon from './Icon.svelte';
+
+	/** @type {{ links: { url: string, name: string, provider: string }[], label?: string }} */
 	let { links, label } = $props();
 </script>
 
-<artist-links>
-	{#if label}<p>{label}</p>{/if}
-	<ul>
-		{#each links as l (l.url)}
-			<li><a href={l.url} rel="me noopener" data-provider={l.provider}>{l.name}{#if l.handle}<small> {l.handle}</small>{/if}</a></li>
-		{/each}
-	</ul>
-</artist-links>
+<ul aria-label={label} data-links>
+	{#each links as l (l.url)}
+		<li><a href={l.url} rel="noopener"><Icon provider={l.provider} /><span>{l.name}</span></a></li>
+	{/each}
+</ul>

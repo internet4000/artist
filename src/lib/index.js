@@ -7,3 +7,5 @@ export { link, playable, providers } from './providers/index.js';
 export { default as Layout } from './components/Layout.svelte';
 export { default as Page } from './components/Page.svelte';
 export { default as ErrorPage } from './components/Error.svelte';
+export { localize, artistOf, releaseOf, videoOf, eventOf, pageOf, KINDS } from './content.js';
+export { icons } from './icons.js';

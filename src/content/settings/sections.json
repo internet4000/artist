@@ -1,0 +1,18 @@
+{
+	"en": {
+		"music": {
+			"intro": "Records and songs, to play here or wherever you listen."
+		},
+		"dates": {
+			"intro": "Where to hear it live."
+		}
+	},
+	"fr": {
+		"music": {
+			"intro": "Disques et chansons, à écouter ici ou là où vous écoutez."
+		},
+		"dates": {
+			"intro": "Où l’entendre en concert."
+		}
+	}
+}

@@ -1,9 +1,9 @@
 <script>
+	import PageHead from './PageHead.svelte';
+
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'page' }> }} */
 	let { data } = $props();
 </script>
 
-<article>
-	<h1>{data.page.title}</h1>
-	{@html data.page.body}
-</article>
+<PageHead title={data.page.title} />
+<div data-prose>{@html data.page.body}</div>

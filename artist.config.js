@@ -4,5 +4,6 @@ import { defineArtist } from '@hwww/artist/config';
 export default defineArtist({
 	url: 'https://hwww.gitlab.io/artist',
 	locales: ['en', 'es', 'fr', 'de'],
+	next: true,
 	cms: { repo: 'hwww/artist' },
 });

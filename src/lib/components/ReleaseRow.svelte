@@ -1,0 +1,40 @@
+<script>
+	// A release in a list: play, date and title; with its cover, its tracks' links and label when it has them.
+	import { href, media, longDate } from '../links.js';
+	import PlayButton from './PlayButton.svelte';
+	import Icon from './Icon.svelte';
+
+	/** @type {{ release: import('../site.js').Release, where: import('../site.js').LayoutData, heading?: boolean }} */
+	let { release, where, heading = false } = $props();
+	const link = $derived(href(where, `${where.paths.music}/${release.slug}`));
+	const item = $derived(release.embed ? { slug: release.slug, title: release.title, kind: release.kind, href: link, embed: release.embed } : null);
+	const withLinks = $derived(release.tracks.filter((t) => t.links.length));
+</script>
+
+<li data-cover={release.cover ? '' : undefined}>
+	{#if release.cover}
+		<artist-cover>
+			<img src={media(release.cover)} alt={release.coverAlt} width="600" height="600" loading="lazy" decoding="async" />
+			{#if item}<PlayButton {item} ui={where.ui} />{/if}
+		</artist-cover>
+	{:else if item}
+		<PlayButton {item} ui={where.ui} />
+	{/if}
+	<a href={link}>
+		<time datetime={release.date}>{longDate(release.date, where.locale)}</time>
+		{#if heading}<h3>{release.title}</h3>{:else}<strong>{release.title}</strong>{/if}
+	</a>
+	{#if withLinks.length}
+		<div aria-label={where.ui.tracklist} data-tracks>
+			{#each withLinks as track, i (i)}
+				<div>
+					<span>{track.title}</span>
+					<p aria-label={where.ui.listenOn}>
+						{#each track.links as l (l.url)}<a href={l.url} rel="noopener"><Icon provider={l.provider} />{l.name}</a>{/each}
+					</p>
+				</div>
+			{/each}
+		</div>
+	{/if}
+	{#if release.label}<small>{where.ui.label}: {release.label}</small>{/if}
+</li>

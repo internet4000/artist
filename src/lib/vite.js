@@ -6,6 +6,7 @@ import path from 'node:path';
 import { sveltekit } from '@sveltejs/kit/vite';
 import adapter from '@sveltejs/adapter-static';
 import { createSite } from './site.js';
+import { SCRIPTS } from './controllers.js';
 
 /** The content files, read from disk the way import.meta.glob gives them to the site. */
 export function readContent(root = 'src/content') {
@@ -18,7 +19,7 @@ export function readContent(root = 'src/content') {
 }
 
 /** The hosts embeds load from, once someone presses play. */
-export const PLAYERS = ['https://bandcamp.com', 'https://w.soundcloud.com', 'https://www.youtube-nocookie.com', 'https://open.spotify.com'];
+export const PLAYERS = ['https://bandcamp.com', 'https://w.soundcloud.com', 'https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://open.spotify.com'];
 
 /** @param {import('./config.js').ArtistConfig} config */
 export function artist(config) {
@@ -31,9 +32,11 @@ export function artist(config) {
 			mode: 'hash',
 			directives: {
 				'default-src': ['self'],
-				'script-src': ['self'],
+				// The players' remote controls (SoundCloud, YouTube, Spotify), loaded at the first Play.
+				'script-src': ['self', ...SCRIPTS],
 				'style-src': ['self', 'unsafe-inline'],
 				'img-src': ['self', 'data:'],
+				'connect-src': ['self'],
 				'frame-src': PLAYERS,
 				'object-src': ['none'],
 				'base-uri': ['self'],

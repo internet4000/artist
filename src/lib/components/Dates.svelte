@@ -1,18 +1,45 @@
 <script>
-	import EventList from './EventList.svelte';
+	// Dates: what's coming (or where to hear about it), what's past, and the pages for organisers.
+	import { href } from '../links.js';
+	import PageHead from './PageHead.svelte';
+	import EventRow from './EventRow.svelte';
+	import Links from './Links.svelte';
 
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'dates' }> }} */
 	let { data } = $props();
+	const { ui } = $derived(data);
 </script>
 
-<header><h1>{data.ui.dates}</h1></header>
-<section>
-	<h2>{data.ui.upcoming}</h2>
-	{#if data.upcoming.length}<EventList events={data.upcoming} where={data} />{:else}<p>{data.ui.noUpcoming}</p>{/if}
-</section>
+<PageHead title={ui.dates} intro={data.text.intro} />
+
+{#if data.upcoming.length}
+	<section>
+		<h2>{ui.upcoming}</h2>
+		<ol data-events>{#each data.upcoming as event (event.slug)}<EventRow {event} locale={data.locale} />{/each}</ol>
+	</section>
+{:else}
+	<artist-empty>
+		<h2>{ui.noUpcoming}</h2>
+		<p>{ui.noUpcomingText}</p>
+		{#if data.artist.links.length}
+			<p>{ui.followDates}</p>
+			<Links links={data.artist.links} />
+		{/if}
+	</artist-empty>
+{/if}
+
 {#if data.past.length}
 	<section>
-		<h2>{data.ui.past}</h2>
-		<EventList events={data.past} where={data} />
+		<h2>{ui.past}</h2>
+		<ol data-events>{#each data.past as event (event.slug)}<EventRow {event} locale={data.locale} />{/each}</ol>
+	</section>
+{/if}
+
+{#if data.pages.length}
+	<section>
+		<h2>{ui.forOrganisers}</h2>
+		<ul data-links>
+			{#each data.pages as p (p.slug)}<li><a href={href(data, p.slug)}>{p.title}</a></li>{/each}
+		</ul>
 	</section>
 {/if}

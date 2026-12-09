@@ -1,33 +1,54 @@
 import { expect, test } from '@playwright/test';
 
-// No provider is contacted in the tests: their players are answered with an empty page.
+// No provider is contacted in the tests: their players are answered with an empty page, and
+// SoundCloud's remote control with a fake one that plays at once.
+const FAKE_SOUNDCLOUD = `window.SC = { Widget: Object.assign(() => {
+	const on = {};
+	return { bind: (e, f) => { on[e] = f; if (e === 'ready') setTimeout(f); }, getDuration: (f) => f(240000),
+		play: () => { on.play?.(); on.progress?.({ currentPosition: 1000 }); }, pause: () => on.pause?.() };
+}, { Events: { READY: 'ready', PLAY: 'play', PAUSE: 'pause', FINISH: 'finish', PLAY_PROGRESS: 'progress' } }) };`;
+
 test.beforeEach(async ({ page }) => {
-	await page.route(/bandcamp\.com|soundcloud\.com|spotify\.com|youtube/, (route) => route.fulfill({ body: '<!doctype html><title>player</title>' }));
+	await page.route(/bandcamp\.com|soundcloud\.com|spotify\.com|youtube/, (route) =>
+		route.request().url().endsWith('/player/api.js')
+			? route.fulfill({ body: FAKE_SOUNDCLOUD, contentType: 'text/javascript' })
+			: route.fulfill({ body: '<!doctype html><title>player</title>' }),
+	);
 });
 
-test('a release plays, and keeps playing on the next page', async ({ page }) => {
+test('nothing loads from a provider before Play; then it plays, and keeps playing on the next page', async ({ page }) => {
+	/** @type {string[]} */
 	const requests = [];
 	page.on('request', (r) => requests.push(r.url()));
 	await page.goto('/music/first-light/');
-	expect(requests.filter((u) => /soundcloud|bandcamp/.test(u))).toEqual([]);
-	await page.getByRole('button', { name: 'Play' }).first().click();
-	const player = page.getByRole('region', { name: 'Player' });
-	await expect(player.locator('iframe')).toHaveAttribute('src', /w\.soundcloud\.com\/player/);
+	await page.goto('/');
+	expect(requests.filter((u) => /soundcloud|bandcamp|spotify|youtube/.test(u))).toEqual([]);
+	await page.goto('/music/first-light/');
+	await page.getByRole('button', { name: 'Play: First Light' }).click();
+	const bar = page.getByRole('region', { name: 'Player' });
+	await expect(bar.getByRole('button', { name: 'Pause' })).toHaveAttribute('aria-pressed', 'true');
+	await expect(bar).toContainText('0:01 / 4:00');
+	await expect(page.locator('artist-embed iframe')).toHaveAttribute('src', /w\.soundcloud\.com\/player/);
 	await page.getByRole('link', { name: 'Dates' }).click();
 	await expect(page).toHaveURL(/\/dates\/$/);
-	await expect(player.locator('iframe')).toBeVisible();
-	await player.getByRole('button', { name: 'Close the player' }).click();
-	await expect(player).toHaveCount(0);
+	await expect(bar.getByRole('button', { name: 'Pause' })).toBeVisible();
+	await bar.getByRole('button', { name: 'Open player' }).click();
+	const dialog = page.getByRole('dialog', { name: 'Example Artist - First Light' });
+	await expect(dialog.getByRole('heading', { name: 'Queue' })).toBeVisible();
+	await dialog.getByRole('button', { name: 'Close player' }).click();
+	await expect(dialog).toBeHidden();
 });
 
 test('each page is in each language, and links to the others', async ({ page }) => {
 	await page.goto('/fr/music/first-light/');
 	await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
 	await expect(page.getByText('Un album d’exemple')).toBeVisible();
-	await page.getByRole('link', { name: 'de', exact: true }).click();
+	await page.getByRole('link', { name: 'Deutsch' }).click();
 	await expect(page).toHaveURL(/\/de\/music\/first-light\/$/);
 	await expect(page.getByRole('link', { name: 'Musik' }).first()).toBeVisible();
 	await expect(page.locator('link[rel=alternate][hreflang=es]')).toHaveAttribute('href', /\/es\/music\/first-light\/$/);
+	await page.getByRole('link', { name: 'Musik' }).first().click();
+	await expect(page.getByRole('navigation', { name: 'Weiter' })).toContainText('Example Artist live erleben');
 });
 
 // GitLab Pages answers an unknown address with 404.html, a copy of /not-found/ (artist build).

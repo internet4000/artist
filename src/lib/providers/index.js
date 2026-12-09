@@ -8,7 +8,7 @@ import youtube from './youtube.js';
 import spotify from './spotify.js';
 import others from './others.js';
 
-/** @typedef {{ src: string, height: number, video?: boolean }} Embed */
+/** @typedef {{ src: string, height: number, video?: boolean, provider: string }} Embed */
 /** @typedef {{ id: string, name: string, match: (url: URL) => boolean, handle?: (url: URL) => string | undefined, embed?: (url: URL, entry?: { player?: string }) => Embed | undefined }} Provider */
 
 /** @type {Provider[]} */

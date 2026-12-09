@@ -14,6 +14,7 @@ export default [
 	site('bluesky', 'Bluesky', /^bsky\.app$/, (url) => url.pathname.match(/^\/profile\/([^/]+)/)?.[1]),
 	site('mastodon', 'Mastodon', /^(mastodon\.\w+|[\w.-]+\.social)$/, (url) => first(url)?.startsWith('@') ? `${first(url)}@${url.hostname}` : undefined),
 	site('linkedin', 'LinkedIn', /(^|\.)linkedin\.com$/),
-	site('residentadvisor', 'Resident Advisor', /(^|\.)ra\.co$/),
+	site('residentadvisor', 'Resident Advisor', /(^|\.)ra\.co$/, (url) => url.pathname.match(/^\/dj\/([^/]+)/)?.[1]),
+	site('beatport', 'Beatport', /(^|\.)beatport\.com$/),
 	site('discogs', 'Discogs', /(^|\.)discogs\.com$/),
 ];

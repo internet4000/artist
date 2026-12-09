@@ -5,9 +5,9 @@
 	import NotFound from './NotFound.svelte';
 
 	const data = $derived(
-		/** @type {import('../site.js').LayoutData} */ (page.data.ui ? page.data : { ui: messages('en'), locale: 'en', defaultLocale: 'en', site: { name: '' } }),
+		/** @type {import('../site.js').LayoutData} */ (page.data.ui ? page.data : { ui: messages('en'), locale: 'en', defaultLocale: 'en', artist: { name: '' } }),
 	);
 </script>
 
-<svelte:head><title>{page.status}{data.site.name ? ` · ${data.site.name}` : ''}</title></svelte:head>
+<svelte:head><title>{page.status}{data.artist.name ? ` · ${data.artist.name}` : ''}</title></svelte:head>
 <NotFound {data} message={page.status === 404 ? undefined : page.error?.message} />

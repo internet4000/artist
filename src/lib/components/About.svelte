@@ -1,32 +1,15 @@
 <script>
-	// About: the photo, the biography, the profiles, and how to write.
+	// About: the biography, beside the photo when there is one.
 	import { media } from '../links.js';
-	import Links from './Links.svelte';
+	import PageHead from './PageHead.svelte';
 
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'about' }> }} */
 	let { data } = $props();
-	const { site, ui } = $derived(data);
+	const { artist } = $derived(data);
 </script>
 
+<PageHead title={data.ui.about} intro={data.text.intro} />
 <artist-about>
-	{#if site.image}<img src={media(site.image)} alt={site.imageAlt} />{/if}
-	<div>
-		<header>
-			<h1>{site.name}</h1>
-			{#if site.location}<p>{site.location}</p>{/if}
-		</header>
-		{#if site.bio}<section>{@html site.bio}</section>{/if}
-		{#if site.email}
-			<section>
-				<h2>{ui.writeTo}</h2>
-				<p><a href="mailto:{site.email}">{site.email}</a></p>
-			</section>
-		{/if}
-		{#if site.links.length}
-			<section>
-				<h2>{ui.elsewhere}</h2>
-				<Links links={site.links} />
-			</section>
-		{/if}
-	</div>
+	{#if artist.image}<img src={media(artist.image)} alt={artist.imageAlt} />{/if}
+	{#if artist.bio}<div data-prose>{@html artist.bio}</div>{/if}
 </artist-about>

@@ -1,40 +1,55 @@
-/* The few decisions; everything else is derived. An artist's colours (CMS) replace --paper, --ink, --accent. */
-:root {
-	color-scheme: light dark;
-	--paper: light-dark(#fbfaf7, #121212);
-	--ink: light-dark(#161616, #eeeeea);
-	--accent: light-dark(#b3361f, #ff8a6e);
+/* The few decisions; everything else is derived. The artist's colours (CMS) replace --paper, --ink and
+   --accent; a site's theme.css can change any of these. Layered, so a site's unlayered CSS always wins. */
+@layer artist.tokens {
+	:root {
+		color-scheme: light dark;
+		--paper: light-dark(#f6f1e8, #0d0c0c);
+		--ink: light-dark(#101010, #f8f2e9);
+		--accent: light-dark(#b3361f, #ff8a6e);
+		/* Links: the ink by default; a site may give them their own colour (nina gaia: magenta). */
+		--link: var(--ink);
+		/* Text on an ink-filled surface (the current tab, a pressed button). */
+		--on-ink: var(--paper);
 
-	--muted: color-mix(in srgb, var(--ink) 62%, var(--paper));
-	--rule: color-mix(in srgb, var(--ink) 14%, transparent);
-	--surface: color-mix(in srgb, var(--ink) 5%, var(--paper));
-	--on-accent: var(--paper);
+		--muted: color-mix(in srgb, var(--ink) 64%, var(--paper));
+		--rule: color-mix(in srgb, var(--ink) 22%, transparent);
+		--rule-strong: color-mix(in srgb, var(--ink) 72%, transparent);
+		--chrome: color-mix(in srgb, var(--paper) 70%, transparent);
+		--chrome-border: color-mix(in srgb, var(--ink) 12%, transparent);
+		--panel: color-mix(in srgb, var(--paper) 80%, transparent);
+		--elevation: 0 0.6rem 2rem color-mix(in srgb, #101010 16%, transparent);
+		--blur: blur(20px) saturate(160%);
 
-	--font: system-ui, sans-serif;
-	--font-display: var(--font);
-	--text-s: 0.875rem;
-	--text-m: 1.125rem;
-	--text-l: clamp(1.4rem, 1.1rem + 1.2vw, 2rem);
-	--text-xl: clamp(2.4rem, 1.6rem + 4vw, 4.5rem);
-	--leading: 1.55;
+		--font: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+		--font-display: ui-serif, Georgia, 'Times New Roman', serif;
+		--text-xs: 0.8rem;
+		--text-s: 0.875rem;
+		--text-m: 1rem;
+		--text-l: clamp(1.05rem, 3.4vw, 1.25rem);
+		--text-section: clamp(1.75rem, 6vw, 2.75rem);
+		--text-xl: clamp(2.75rem, 14vw, 5.75rem);
+		--leading: 1.45;
 
-	--space-xs: 0.25rem;
-	--space-s: 0.5rem;
-	--space-m: 1rem;
-	--space-l: 2rem;
-	--space-xl: 4rem;
-	--gutter: clamp(1rem, 4vw, 3rem);
+		--space-xs: 0.25rem;
+		--space-s: 0.5rem;
+		--space-m: 1rem;
+		--space-l: clamp(1.5rem, 5vw, 2.5rem);
+		--space-xl: clamp(2rem, 6vw, 4.5rem);
+		--frame-gap: clamp(0.35rem, 1.2vw, 0.75rem);
+		--gutter: clamp(1rem, 4vw, 4rem);
+		--page-max: 100rem;
+		--measure: 38rem;
+		--date: clamp(8.5rem, 14vw, 10rem);
+		--cover: clamp(4.5rem, 7vw, 6rem);
+		--touch: 2.75rem;
 
-	--measure: 68ch;
-	--card: clamp(9rem, 28vw, 14rem);
-	--cover-large: 28rem;
-	--video-player: 24rem;
-	--audio-player: 44rem;
-	--radius: 0.5rem;
-	--radius-l: 1rem;
-	--radius-pill: 999px;
-	--touch: 2.75rem;
-	--shadow: 0 0.5rem 2rem color-mix(in srgb, var(--ink) 18%, transparent);
-	--duration: 150ms;
-	--layer-player: 10;
+		--radius-s: 0.75rem;
+		--radius: 1rem;
+		--radius-l: 1.25rem;
+		--radius-frame: 1.6rem;
+		--duration: 160ms;
+		--layer-frame: 3;
+		--layer-chrome: 10;
+		--layer-skip: 30;
+	}
 }

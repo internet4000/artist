@@ -23,8 +23,8 @@ export default {
 	embed: (url) => {
 		const id = videoId(url);
 		const list = url.searchParams.get('list');
-		if (id) return { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`, height: 0, video: true };
-		if (list) return { src: `https://www.youtube-nocookie.com/embed/videoseries?list=${list}&autoplay=1&rel=0`, height: 0, video: true };
+		if (id) return { src: `https://www.youtube-nocookie.com/embed/${id}?enablejsapi=1&rel=0`, height: 0, video: true, provider: 'youtube' };
+		if (list) return { src: `https://www.youtube-nocookie.com/embed/videoseries?list=${list}&enablejsapi=1&rel=0`, height: 0, video: true, provider: 'youtube' };
 		return undefined;
 	},
 };

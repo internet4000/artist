@@ -5,12 +5,13 @@ import en from './messages/en.json' with { type: 'json' };
 import es from './messages/es.json' with { type: 'json' };
 import fr from './messages/fr.json' with { type: 'json' };
 import de from './messages/de.json' with { type: 'json' };
+import ro from './messages/ro.json' with { type: 'json' };
 
 /** @typedef {keyof typeof en} Key */
 /** @typedef {Record<Key, string>} Messages */
 
 /** @type {Record<string, Messages>} */
-export const builtIn = { en, es, fr, de };
+export const builtIn = { en, es, fr, de, ro };
 
 /** Language names, each in its own language. */
 /** @type {Record<string, string>} */
