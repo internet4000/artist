@@ -36,7 +36,8 @@
 		</nav>
 	</header>
 
-	<main id="content" tabindex="-1">
+	<!-- Focusable: the pane scrolls, and a keyboard must be able to scroll it even without links. -->
+	<main id="content" tabindex="0">
 		{@render children()}
 	</main>
 
