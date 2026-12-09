@@ -5,6 +5,7 @@
 		"allowJs": true,
 		"checkJs": true,
 		"resolveJsonModule": true,
-		"strict": true
+		"strict": true,
+		"maxNodeModuleJsDepth": 2
 	}
 }

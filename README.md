@@ -16,7 +16,7 @@ It's a package: each artist's site installs it, holds only its own content, and 
 
 ## Make a site
 
-1. Create a GitLab project named `<group>.gitlab.io` (the site will be at `https://<group>.gitlab.io/`), and copy into it, from this repository: `src/routes/`, `src/app.html`, `src/hooks.server.js`, `src/params.js`, `src/site.js`, `static/favicon.svg`, `vite.config.js`, `tsconfig.json`, `.gitignore`, and the `.gitlab-ci.yml` of [ketupec.gitlab.io](https://gitlab.com/ketupec/ketupec.gitlab.io) (it has no publish job).
+1. Create a GitLab project named `<group>.gitlab.io` (the site will be at `https://<group>.gitlab.io/`), and copy into it, from this repository: `src/routes/`, `src/app.html`, `src/hooks.server.js`, `src/params.js`, `src/site.js`, `static/favicon.svg`, `vite.config.js`, `tsconfig.json` (its `maxNodeModuleJsDepth` lets TypeScript read the package, which is JavaScript with JSDoc), `.gitignore`, and the `.gitlab-ci.yml` of [ketupec.gitlab.io](https://gitlab.com/ketupec/ketupec.gitlab.io) (it has no publish job).
 2. Tell Bun where the package is, in `bunfig.toml`:
 
    ```toml
