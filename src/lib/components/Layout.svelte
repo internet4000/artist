@@ -36,7 +36,8 @@
 		</nav>
 	</header>
 
-	<!-- Focusable: the pane scrolls, and a keyboard must be able to scroll it even without links. -->
+	<!-- Focusable: the pane scrolls, and a keyboard must be able to scroll it even without links (axe: scrollable-region-focusable). -->
+	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<main id="content" tabindex="0">
 		{@render children()}
 	</main>
