@@ -80,7 +80,9 @@ export function createSite(config, files) {
 
 	/** The layout's data: the artist, the menu, the words, the languages, and the player's queue. */
 	function layout(/** @type {string} */ locale) {
-		const ui = messages(locale, localize(file('settings/ui'), locale, defaultLocale));
+		// A word changed in one language stays in that language: the others keep their own wording.
+		const words = file('settings/ui');
+		const ui = messages(locale, defaultLocale in words ? (words[locale] ?? {}) : words);
 		const label = /** @type {Record<Section, string>} */ ({ home: ui.home, music: ui.music, videos: ui.videos, dates: ui.dates, about: ui.about, contact: ui.contact });
 		const nav = [
 			...shown().map((name) => ({ section: name, path: at(name), label: label[name] })),

@@ -149,7 +149,7 @@
 	[data-tracks] > div { display: grid; gap: 0.3rem; }
 	[data-tracks] span { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 	:is([data-tracks], [data-tracklist]) p { display: flex; flex-wrap: wrap; gap: 0.4rem 1.15rem; }
-	:is([data-tracks], [data-tracklist]) p a { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.95rem; font-weight: 600; }
+	:is([data-tracks], [data-tracklist]) p a { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 1.5rem; font-size: 0.95rem; font-weight: 600; }
 
 	@container page (min-width: 48rem) {
 		[data-releases] > li:not([data-cover]) > a, [data-events] > li > * { grid-template-columns: var(--date) minmax(0, 1fr); gap: 0.25rem clamp(0.75rem, 2vw, 1.5rem); }
