@@ -4,7 +4,7 @@
 	// can play). Nothing is loaded from a provider before the first press of Play.
 	import { onMount } from 'svelte';
 	import { player, attach, toggle, step, clock, isCurrent } from '../player.svelte.js';
-	import { controllerFor } from '../controllers.js';
+	import { controllerFor, plain, providerNames } from '../controllers.js';
 
 	/** @type {{ ui: import('../i18n.js').Messages, queue: import('../player.svelte.js').Playing[], name: string }} */
 	let { ui, queue, name } = $props();
@@ -28,29 +28,41 @@
 		player.status = 'loading';
 		player.position = 0;
 		player.duration = 0;
+		/** @type {import('../controllers.js').Events} */
+		const events = {
+			state: (status) => {
+				if (ticket === loading) player.status = status;
+			},
+			time: (position, duration) => {
+				if (ticket !== loading) return;
+				player.position = position;
+				player.duration = duration;
+			},
+			end: () => {
+				if (ticket === loading) step(1);
+			},
+		};
 		const { create, remote } = controllerFor(item.embed);
+		player.remote = remote;
 		// A player without remote control is played from its own button, and a video is watched: show them.
 		if (!remote || item.embed.video) open();
 		try {
-			const made = await create(mount, item.embed, {
-				state: (status) => {
-					if (ticket === loading) player.status = status;
-				},
-				time: (position, duration) => {
-					if (ticket !== loading) return;
-					player.position = position;
-					player.duration = duration;
-				},
-				end: () => {
-					if (ticket === loading) step(1);
-				},
-			});
+			const made = await create(mount, item.embed, events);
 			if (ticket !== loading) return made.destroy();
 			controller = made;
 			if (remote) made.play();
 			else player.status = 'shown';
 		} catch {
-			if (ticket === loading) player.status = 'failed';
+			// The remote control didn't load (blocked, offline, too slow): the provider's own player, shown.
+			if (ticket !== loading) return;
+			player.remote = false;
+			try {
+				controller = await plain(mount, item.embed, events);
+				player.status = 'shown';
+				open();
+			} catch {
+				player.status = 'failed';
+			}
 		}
 	}
 
@@ -61,7 +73,8 @@
 
 	onMount(() => {
 		if (!player.queue.length) player.queue = queue;
-		return attach({ load, play: () => controller?.play(), pause: () => controller?.pause() });
+		// Without remote control, the bar's button shows the provider's player, which plays from its own button.
+		return attach({ load, play: () => (player.remote ? controller?.play() : open()), pause: () => controller?.pause() });
 	});
 
 	const playing = $derived(player.status === 'playing');
@@ -80,8 +93,10 @@
 		<button type="button" onclick={open} data-summary>
 			<strong>{title}</strong>
 			<small>
-				{kind(current.kind)} · {clock(player.position)} / <span aria-label="{ui.duration}: {duration}">{duration}</span>{#if player.status === 'failed'}
-					· {ui.unavailable}{/if}
+				{kind(current.kind)} ·
+				{#if player.status === 'failed'}{ui.unavailable}
+				{:else if player.current && !player.remote}{ui.listenOn} {providerNames[player.current.embed.provider] ?? player.current.embed.provider}
+				{:else}{clock(player.position)} / <span aria-label="{ui.duration}: {duration}">{duration}</span>{/if}
 			</small>
 		</button>
 		<button type="button" onclick={open} aria-label={ui.openPlayer} data-open>

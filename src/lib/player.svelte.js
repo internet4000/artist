@@ -4,10 +4,12 @@
 /** @typedef {{ slug: string, title: string, kind?: string, href?: string, embed: import('./providers/index.js').Embed }} Playing */
 
 export const player = $state(
-	/** @type {{ queue: Playing[], current: Playing | null, status: 'idle' | 'loading' | 'playing' | 'paused' | 'shown' | 'failed', position: number, duration: number, shuffle: boolean, open: boolean }} */ ({
+	/** @type {{ queue: Playing[], current: Playing | null, status: 'idle' | 'loading' | 'playing' | 'paused' | 'shown' | 'failed', remote: boolean, position: number, duration: number, shuffle: boolean, open: boolean }} */ ({
 		queue: [],
 		current: null,
 		status: 'idle',
+		// Whether the bar can play and pause it (SoundCloud, YouTube, Spotify), or only show it (Bandcamp).
+		remote: true,
 		position: 0,
 		duration: 0,
 		shuffle: false,

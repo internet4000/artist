@@ -105,43 +105,95 @@ async function youtube(mount, embed, events) {
 	};
 }
 
-/** @type {Promise<any> | undefined} */
-let spotifyApi;
+/** Spotify: its player frame answers messages (the protocol of Spotify's iframe API, whose script runs
+ *  through eval, which the site's Content Security Policy forbids: so no script, the messages only).
+ *  It says `ready`, we acknowledge; then play, pause, resume; it reports `playback_update` (ms). */
 /** @type {Create} */
 async function spotify(mount, embed, events) {
-	const w = /** @type {any} */ (window);
-	spotifyApi ??= new Promise((done) => {
-		w.onSpotifyIframeApiReady = done;
-		script('https://open.spotify.com/embed/iframe-api/v1');
-	});
-	const api = await spotifyApi;
-	const [kind, id] = new URL(embed.src).pathname.replace('/embed/', '').split('/');
-	const target = document.createElement('div');
-	mount.replaceChildren(target);
-	const controller = await new Promise((done) => api.createController(target, { uri: `spotify:${kind}:${id}`, height: embed.height, width: '100%' }, done));
+	const iframe = frame(mount, embed.src, embed.height, 'Spotify');
+	const send = (/** @type {Record<string, unknown>} */ message) => iframe.contentWindow?.postMessage(message, 'https://open.spotify.com');
 	let was = true;
-	controller.addListener('playback_update', (/** @type {{ data: { isPaused: boolean, position: number, duration: number } }} */ e) => {
-		const { isPaused, position, duration } = e.data;
-		if (isPaused !== was) events.state(isPaused ? 'paused' : 'playing');
-		was = isPaused;
-		events.time(position / 1000, duration / 1000);
-		if (isPaused && duration > 0 && position >= duration) events.end();
-	});
-	return { play: () => controller.resume(), pause: () => controller.pause(), destroy: () => (controller.destroy(), mount.replaceChildren()) };
+	let ended = false;
+	/** @type {(value?: unknown) => void} */
+	let ready = () => {};
+	const isReady = new Promise((done) => (ready = done));
+	const listen = (/** @type {MessageEvent} */ e) => {
+		if (e.source !== iframe.contentWindow || e.origin !== 'https://open.spotify.com') return;
+		if (e.data?.type === 'ready') {
+			send({ command: 'load_complete_ack' });
+			ready();
+		}
+		if (e.data?.type === 'playback_update') {
+			const { isPaused, position, duration } = e.data.payload ?? {};
+			if (isPaused !== was) events.state(isPaused ? 'paused' : 'playing');
+			was = isPaused;
+			events.time(position / 1000, duration / 1000);
+			// The end: paused at the last second, once.
+			if (isPaused && duration > 0 && position >= duration - 1000 && !ended) {
+				ended = true;
+				events.end();
+			}
+			if (!isPaused) ended = false;
+		}
+	};
+	window.addEventListener('message', listen);
+	await isReady;
+	let started = false;
+	return {
+		// play starts the release from its beginning; resume continues it.
+		play: () => {
+			send({ command: started ? 'resume' : 'play' });
+			started = true;
+		},
+		pause: () => send({ command: 'pause' }),
+		destroy: () => {
+			window.removeEventListener('message', listen);
+			mount.replaceChildren();
+		},
+	};
 }
 
-/** Bandcamp, and any player without remote control: shown, played from its own button. */
+/** Bandcamp, and any player without remote control: shown, played from its own button.
+ *  Bandcamp says nothing to the page (one message, "playerinited"), but a press inside its player moves
+ *  the focus into it: that's taken as Play. Pausing reloads it, which stops it (from the start next time). */
 /** @type {Create} */
-async function plain(mount, embed) {
-	frame(mount, embed.src, embed.height, embed.provider);
-	return { play: () => {}, pause: () => {}, destroy: () => mount.replaceChildren() };
+export async function plain(mount, embed, events) {
+	const iframe = frame(mount, embed.src, embed.height, embed.provider);
+	const pressed = () => {
+		if (document.activeElement === iframe) events.state('playing');
+	};
+	window.addEventListener('blur', pressed);
+	return {
+		play: () => {},
+		pause: () => {
+			iframe.src = embed.src;
+			events.state('paused');
+		},
+		destroy: () => {
+			window.removeEventListener('blur', pressed);
+			mount.replaceChildren();
+		},
+	};
 }
 
 /** @type {Record<string, Create>} */
 const controllers = { soundcloud, youtube, spotify };
 
-/** The controller for an embed: a remote one when its provider has a script, the plain player otherwise. */
-export const controllerFor = (/** @type {import('./providers/index.js').Embed} */ embed) => ({ create: controllers[embed.provider] ?? plain, remote: embed.provider in controllers });
+/** How long a remote control may take to load before the plain player is shown instead. */
+const PATIENCE = 10000;
 
-/** The hosts these scripts and players come from, for the Content Security Policy. */
-export const SCRIPTS = ['https://w.soundcloud.com', 'https://www.youtube.com', 'https://open.spotify.com'];
+/** The controller for an embed: a remote one when its provider has a script, the plain player otherwise. */
+export const controllerFor = (/** @type {import('./providers/index.js').Embed} */ embed) => {
+	const remote = controllers[embed.provider];
+	if (!remote) return { create: plain, remote: false };
+	/** @type {Create} */
+	const create = (mount, e, events) =>
+		Promise.race([remote(mount, e, events), new Promise((_, fail) => setTimeout(() => fail(new Error(`${e.provider} didn’t answer`)), PATIENCE))]);
+	return { create, remote: true };
+};
+
+/** A provider's name, as the bar says it: Listen on Bandcamp. */
+export const providerNames = /** @type {Record<string, string>} */ ({ bandcamp: 'Bandcamp', soundcloud: 'SoundCloud', spotify: 'Spotify', youtube: 'YouTube' });
+
+/** The hosts the remote controls' scripts come from, for the Content Security Policy (Spotify needs none). */
+export const SCRIPTS = ['https://w.soundcloud.com', 'https://www.youtube.com'];
