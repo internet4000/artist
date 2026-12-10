@@ -20,7 +20,7 @@
 </header>
 
 <artist-actions aria-label={ui.listenOn}>
-	{#if release.embed}<PlayButton item={{ slug: release.slug, title: release.title, kind: release.kind, href: here, embed: release.embed }} {ui} />{/if}
+	{#if release.embed}<PlayButton item={{ slug: release.slug, title: release.title, kind: release.kind, href: here, cover: release.cover, embed: release.embed }} {ui} />{/if}
 	{#each release.links as l (l.url)}
 		<a href={l.url} rel="noopener"><span>{ui.listenOn}</span> <Icon provider={l.provider} /><strong>{l.name}</strong> <span aria-hidden="true">↗</span></a>
 	{/each}

@@ -22,7 +22,7 @@
 	</header>
 	{#if latest}
 		<artist-latest>
-			{#if latest.embed}<PlayButton item={{ slug: latest.slug, title: latest.title, kind: latest.kind, href: link, embed: latest.embed }} {ui} />{/if}
+			{#if latest.embed}<PlayButton item={{ slug: latest.slug, title: latest.title, kind: latest.kind, href: link, cover: latest.cover, embed: latest.embed }} {ui} />{/if}
 			<a href={link}>
 				<span>{ui.latestRelease}</span>
 				<strong>{latest.title}</strong>

@@ -103,7 +103,7 @@ export function createSite(config, files) {
 			nav,
 			next: config.next,
 			paths: { music: at('music'), videos: at('videos'), dates: at('dates'), about: at('about'), contact: at('contact') },
-			queue: playing.map((r) => ({ slug: r.slug, title: r.title, kind: r.kind, embed: /** @type {NonNullable<typeof r.embed>} */ (r.embed) })),
+			queue: playing.map((r) => ({ slug: r.slug, title: r.title, kind: r.kind, cover: r.cover, embed: /** @type {NonNullable<typeof r.embed>} */ (r.embed) })),
 		};
 	}
 

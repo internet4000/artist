@@ -1,7 +1,7 @@
 // The player's state, shared by every page: it keeps playing while visitors move around the site.
 // Play buttons call play(); the Player component (the bar at the bottom) does the work.
 
-/** @typedef {{ slug: string, title: string, kind?: string, href?: string, embed: import('./providers/index.js').Embed }} Playing */
+/** @typedef {{ slug: string, title: string, kind?: string, href?: string, cover?: string, embed: import('./providers/index.js').Embed }} Playing */
 
 export const player = $state(
 	/** @type {{ queue: Playing[], current: Playing | null, status: 'idle' | 'loading' | 'playing' | 'paused' | 'shown' | 'failed', remote: boolean, position: number, duration: number, shuffle: boolean, open: boolean }} */ ({

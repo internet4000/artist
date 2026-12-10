@@ -7,7 +7,7 @@
 	/** @type {{ release: import('../site.js').Release, where: import('../site.js').LayoutData, heading?: boolean }} */
 	let { release, where, heading = false } = $props();
 	const link = $derived(href(where, `${where.paths.music}/${release.slug}`));
-	const item = $derived(release.embed ? { slug: release.slug, title: release.title, kind: release.kind, href: link, embed: release.embed } : null);
+	const item = $derived(release.embed ? { slug: release.slug, title: release.title, kind: release.kind, href: link, cover: release.cover, embed: release.embed } : null);
 	const withLinks = $derived(release.tracks.filter((t) => t.links.length));
 </script>
 
