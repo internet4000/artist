@@ -90,7 +90,8 @@ export function createSite(config, files) {
 				.filter((p) => p.place === 'menu')
 				.map((p) => ({ section: /** @type {const} */ ('page'), path: p.slug, label: p.title })),
 		];
-		const playing = shown().includes('music') ? releases(locale).filter((r) => r.embed) : [];
+		// In the music page's order: its groups (albums, singles…), newest first in each.
+		const playing = shown().includes('music') ? groups(releases(locale)).flatMap((g) => g.items).filter((r) => r.embed) : [];
 		return {
 			locale,
 			/** How dates are written: the language, or the region the config gives it (en-GB: 16 March 2026). */

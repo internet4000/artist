@@ -32,11 +32,19 @@ test('nothing loads from a provider before Play; then it plays, and keeps playin
 	await page.getByRole('link', { name: 'Dates' }).click();
 	await expect(page).toHaveURL(/\/dates\/$/);
 	await expect(bar.getByRole('button', { name: 'Pause' })).toBeVisible();
+	// It opens upward, inside the bar: the page stays above it, uncovered.
+	const main = page.locator('main');
+	const before = await main.boundingBox();
 	await bar.getByRole('button', { name: 'Open player' }).click();
-	const dialog = page.getByRole('dialog', { name: 'Example Artist - First Light' });
-	await expect(dialog.getByRole('heading', { name: 'Queue' })).toBeVisible();
-	await dialog.getByRole('button', { name: 'Close player' }).click();
-	await expect(dialog).toBeHidden();
+	const queue = bar.getByRole('region', { name: 'Queue' });
+	await expect(queue.getByRole('heading', { name: 'Albums' })).toBeVisible();
+	await expect(queue.getByRole('listitem').filter({ hasText: 'First Light' })).toHaveAttribute('aria-current', 'true');
+	const after = await main.boundingBox();
+	expect(after?.height).toBeLessThan(before?.height ?? 0);
+	expect((after?.y ?? 0) + (after?.height ?? 0)).toBeLessThanOrEqual((await bar.boundingBox())?.y ?? 0);
+	await page.keyboard.press('Escape');
+	await expect(queue).toBeHidden();
+	await expect(bar.getByRole('button', { name: 'Open player' })).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('each page is in each language, and links to the others', async ({ page }) => {
