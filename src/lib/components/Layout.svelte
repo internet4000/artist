@@ -6,6 +6,7 @@
 	import { setContext } from 'svelte';
 	import '../styles/tokens.css';
 	import '../styles/base.css';
+	import '../styles/motion.css';
 	import { href } from '../links.js';
 	import Player from './Player.svelte';
 	import Icon from './Icon.svelte';
@@ -19,7 +20,24 @@
 	const current = (/** @type {string} */ item) => (item === '' ? path === '' : path === item || path.startsWith(`${item}/`));
 	const Background = $derived(theme.Background);
 	const { artist, ui } = $derived(data);
+
+	// The pane scrolls, not the window, so the browser doesn't do this: a page opens at its top, and
+	// the Back button returns to where it was.
+	/** @type {HTMLElement | undefined} */
+	let pane = $state();
+	/** @type {Map<string, number>} */
+	const left = new Map();
+	let back = false;
+	$effect(() => {
+		// Read first, whatever `back` is: the effect runs when it changes.
+		const before = left.get(path) ?? 0;
+		const top = back ? before : 0;
+		back = false;
+		if (pane) pane.scrollTop = top;
+	});
 </script>
+
+<svelte:window onpopstate={() => (back = true)} onclickcapture={() => (back = false)} />
 
 <Theme theme={artist.theme} />
 
@@ -38,8 +56,9 @@
 
 	<!-- Focusable: the pane scrolls, and a keyboard must be able to scroll it even without links (axe: scrollable-region-focusable). -->
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<main id="content" tabindex="0">
-		{@render children()}
+	<main id="content" tabindex="0" bind:this={pane} onscroll={() => pane && left.set(path, pane.scrollTop)}>
+		<!-- Each page is made anew, also from one release to another, so its entrance plays (motion.css). -->
+		{#key path}{@render children()}{/key}
 	</main>
 
 	<Player {ui} queue={data.queue} name={artist.name} />

@@ -63,6 +63,11 @@
 		--radius: 0.5rem;
 		--radius-l: 0.6rem;
 		--duration: 160ms;
+		/* A page's parts entering, one after the other; and a site's background changing from page to page. */
+		--enter: 480ms;
+		--stagger: 45ms;
+		--veil-duration: 1200ms;
+		--ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 		--layer-frame: 3;
 		--layer-chrome: 10;
 		--layer-skip: 30;

@@ -141,3 +141,27 @@ test('the music page ends with the profiles that play as a whole, in the same pl
 	await profile.click();
 	await expect(page.locator('artist-embed iframe')).toHaveAttribute('src', /spotify|soundcloud/);
 });
+
+test('a page opens at its top, and Back returns to where it was', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 500 });
+	await page.goto('/music/');
+	const scrolled = () => page.locator('main').evaluate((m) => m.scrollTop);
+	await page.locator('main').evaluate((m) => m.scrollTo(0, 200));
+	await page.locator('[data-releases] > li > a').last().evaluate((/** @type {HTMLElement} */ a) => a.click());
+	await expect(page).toHaveURL(/\/music\/.+/);
+	await expect.poll(scrolled).toBe(0);
+	await page.goBack();
+	await expect.poll(scrolled).toBe(200);
+});
+
+test.describe('with motion', () => {
+	test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+	test('a page’s parts enter, then everything is there and still', async ({ page }) => {
+		await page.goto('/');
+		await page.getByRole('link', { name: 'Music', exact: true }).click();
+		await expect(page).toHaveURL(/\/music\/$/);
+		await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+		const hidden = await page.locator('artist-frame *').evaluateAll((all) => all.filter((e) => getComputedStyle(e).opacity !== '1' || getComputedStyle(e).translate !== 'none').map((e) => e.outerHTML.slice(0, 120)));
+		expect(hidden).toEqual([]);
+	});
+});

@@ -208,11 +208,11 @@
 	[data-releases] > li { grid-template-columns: var(--touch) minmax(0, 1fr); gap: 0.2rem 1.1rem; }
 	[data-releases] > li[data-cover] { grid-template-columns: var(--cover) minmax(0, 1fr); }
 	[data-releases] > li[data-cover] > :is([data-tracks], small) { grid-column: 2; }
-	artist-cover { display: grid; place-items: center; width: 100%; }
+	artist-cover { display: grid; place-items: center; width: 100%; overflow: hidden; border-radius: var(--radius-s); }
 	artist-cover > * { grid-area: 1 / 1; }
 	artist-cover img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-s); }
 	/* In a card, which rounds its own corners, the cover goes to the edges. */
-	:is([data-view='slides'], artist-latest) artist-cover img { border-radius: 0; }
+	:is([data-view='slides'], artist-latest) :is(artist-cover, artist-cover img) { border-radius: 0; }
 	/* The title, and the date at the other end; under it on phones. */
 	@container page (min-width: 32rem) {
 		[data-releases] > li > a { grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem clamp(0.75rem, 2vw, 1.5rem); }
@@ -272,6 +272,9 @@
 	/* Home: who, then the latest release; the way on at the bottom. */
 	artist-home { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); flex: 1 0 auto; gap: var(--space-l); align-content: center; align-items: end; }
 	artist-home > header { position: relative; display: grid; gap: 0.85rem; padding-bottom: clamp(1.25rem, 3vw, 2rem); border-bottom: 1px solid var(--hr); }
+	/* The name fits its column on one line (names of up to nine letters or so). */
+	artist-home hgroup { container-type: inline-size; width: 100%; }
+	artist-home hgroup > h1 { font-size: clamp(2.25rem, min(14vw, 19cqi), 5.75rem); }
 	artist-home hgroup { display: grid; gap: 0.85rem; }
 	artist-home hgroup > p { color: var(--muted); font-size: clamp(0.85rem, 2.6vw, 0.95rem); }
 	artist-latest { grid-template-columns: var(--touch) minmax(0, 1fr); gap: 0.2rem 1.1rem; align-self: end; }

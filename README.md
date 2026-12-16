@@ -13,6 +13,7 @@ It's a package: each artist's site installs it, holds only its own content, and 
 - **Dates** (upcoming, or where to follow them; past ones; pages for organisers such as a rider), **Videos**, **About**, **Contact** (profiles, booking), and **free pages**, each in the menu, on the dates or contact page, or only at their address. A section without content stays out of the menu until it has some.
 - **Languages**: English, Spanish, French, German and Romanian interface out of the box; any other can be added and translated in the CMS. The first language lives at `/`, the others at `/es/`, `/fr/`…
 - **For search engines and agents**: canonical and hreflang links, sitemap.xml, robots.txt, llms.txt.
+- **Small movements**: the frame closes around the page at the first load, each page's parts rise into place, a site's background changes colour from page to page; none of it for visitors who ask for less motion (`--enter`, `--stagger`, `--veil-duration`).
 - **Light images**: artists upload photos as they are; the build makes each in several widths (WebP), so a phone downloads a small one, and a blurred stand-in shows until it's there. What's on screen first loads first, the rest when scrolled to.
 - **The CMS** at `/admin/`, generated from the site's languages: Music, Dates, Videos, Pages, Settings (the artist, their profiles, colours, each page's introduction, and every interface word). Its preview pane shows the entry as the site will: the same components, in the site's frame and theme.
 
