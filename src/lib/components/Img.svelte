@@ -1,7 +1,7 @@
 <script>
 	// An image of the site: the browser picks the width it needs (`sizes`: how wide it's shown), its space is
-	// kept, and a blurred stand-in shows until it's there. Loaded when scrolled to, or at once (`eager`)
-	// for what is on screen first. An image it has no widths of (an outside address, one just added in the
+	// kept, and a blurred stand-in shows until it's there, then it sharpens (motion.css). Loaded when scrolled
+	// to, or at once (`eager`) for what is on screen first. An image it has no widths of (an outside address, one just added in the
 	// CMS) is shown as it is.
 	import images from 'virtual:artist-images';
 	import { media } from '../links.js';
@@ -10,6 +10,7 @@
 	let { src, alt = '', sizes, eager = false } = $props();
 	const url = $derived(media(src));
 	const image = $derived(url.endsWith(src) ? images[src] : undefined);
+	let arrived = $state(false);
 </script>
 
 <img
@@ -22,5 +23,7 @@
 	loading={eager ? 'eager' : 'lazy'}
 	fetchpriority={eager ? 'high' : undefined}
 	decoding="async"
+	onload={() => (arrived = !eager)}
+	data-arrived={arrived ? '' : undefined}
 	style:background={image?.blur ? `url(${image.blur}) center / cover no-repeat` : undefined}
 />
