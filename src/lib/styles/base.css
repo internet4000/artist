@@ -156,11 +156,11 @@
 	/* A page's head: the title, the intro, a rule with a square. */
 	main > header { position: relative; display: grid; gap: 0.85rem; padding-bottom: clamp(1.25rem, 3vw, 2rem); border-bottom: 1px solid var(--hr); }
 	main > header::after, artist-home > header::after { content: ''; position: absolute; bottom: -0.25rem; left: 0; width: 0.45rem; height: 0.45rem; background: var(--hr-mark); }
-	/* A section of the menu: the menu says where you are, so its title is for screen readers only, and
-	   the head is there only for the intro or the views. */
-	main > header[data-section]:not(:has(> p, > nav)), main > header[data-section] > h1 { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-	main > header[data-section]:has(> nav) { padding: 0; border: 0; margin-bottom: calc(var(--space-m) - var(--space-xl)); }
-	main > header[data-section]:has(> nav)::after { content: none; }
+	/* A section of the menu: a small title, as the menu already says where you are. */
+	header[data-section] { display: grid; gap: 0.5rem; }
+	header[data-section]:not(:has(> p)), artist-about header[data-section] { padding: 0; border: 0; }
+	header[data-section]:not(:has(> p))::after { content: none; }
+	main > header[data-section]:not(:has(> p)) { margin-bottom: calc(var(--space-m) - var(--space-xl)); }
 	main > header > p, artist-home > header > p { max-width: var(--measure); color: var(--muted); font-size: clamp(1rem, 3.2vw, 1.25rem); line-height: 1.6; }
 	main > header > p:has(+ h1) { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.04em; }
 	main > header > time { color: var(--muted); }
@@ -170,8 +170,8 @@
 	nav[data-views] a { display: inline-grid; place-items: center; min-height: var(--touch); padding-inline: 0.9rem; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
 	nav[data-views] a:is(:hover, :focus-visible, [aria-current]) { background: var(--ink); color: var(--on-ink); }
 	@container page (min-width: 48rem) {
-		main > header:has(> nav[data-views]) { grid-template-columns: minmax(0, 1fr) auto; }
-		main > header > nav[data-views] { grid-area: 1 / 2; align-self: end; justify-self: end; }
+		main > header:has(> nav[data-views]) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+		main > header > nav[data-views] { grid-area: 1 / 2; align-self: center; justify-self: end; }
 	}
 
 	/* Sections: a small label that stays while its list scrolls. It sticks to the pane's
@@ -292,6 +292,7 @@
 	artist-release header { display: grid; gap: var(--space-s); }
 	artist-release header > p { color: var(--muted); font-size: var(--text-s); font-weight: 600; }
 	artist-release h1, main > header > h1 { font-size: clamp(1.75rem, 4cqi, 2.75rem); line-height: 1.1; }
+	header[data-section] > h1 { font-size: 1.5rem; line-height: 1.2; letter-spacing: 0; }
 	@container page (min-width: 48rem) {
 		artist-release:has(> img) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
 		artist-release > img { position: sticky; top: 0; max-height: 66dvh; width: auto; max-width: 100%; justify-self: end; }
@@ -308,11 +309,14 @@
 	/* About is one screen: the photo fills the left half to its edges, the text is on the right (it scrolls
 	   there if it must). On phones, and without a photo, one after the other. */
 	artist-about [data-prose] p:first-child { font-weight: 600; }
+	artist-about > div { display: grid; gap: var(--space-m); }
+	artist-about header[data-section] > p { color: var(--muted); }
 	main:has(> artist-about > img) {
 		padding: 0; gap: 0; scrollbar-gutter: auto;
-		& > header:has(> p), & > [data-next] { margin: var(--gutter); }
+		& > [data-next] { margin: var(--gutter); }
 		& > artist-about { display: grid; }
-		& [data-prose] { max-width: none; padding: clamp(1.5rem, 4vw, 3.5rem); }
+		& > artist-about > div { padding: clamp(1.5rem, 4vw, 3.5rem); }
+		& [data-prose] { max-width: none; }
 	}
 	artist-about > img { width: 100%; }
 	@media (min-width: 48rem) {
@@ -320,7 +324,7 @@
 			overflow: hidden;
 			& > artist-about { flex: 1; min-height: 0; grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); }
 			& img { height: 100%; object-fit: cover; }
-			& [data-prose] { height: 100%; align-content: safe center; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--muted) transparent; scrollbar-width: thin; }
+			& > artist-about > div { height: 100%; align-content: safe center; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--muted) transparent; scrollbar-width: thin; }
 			& [data-prose] p { font-size: clamp(1rem, 1.3vw, 1.2rem); }
 		}
 	}

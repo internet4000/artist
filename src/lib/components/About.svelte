@@ -8,8 +8,10 @@
 	const { artist } = $derived(data);
 </script>
 
-<PageHead section title={data.ui.about} intro={data.text.intro} />
 <artist-about>
 	{#if artist.image}<img src={media(artist.image)} alt={artist.imageAlt} />{/if}
-	{#if artist.bio}<div data-prose>{@html artist.bio}</div>{/if}
+	<div>
+		<PageHead section title={data.ui.about} intro={data.text.intro} />
+		{#if artist.bio}<div data-prose>{@html artist.bio}</div>{/if}
+	</div>
 </artist-about>

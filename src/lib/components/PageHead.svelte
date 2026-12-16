@@ -1,6 +1,6 @@
 <script>
 	// The top of a page: its title, and its intro from Settings › Sections. A section of the menu
-	// (section) doesn't show its title: the menu already does.
+	// (section) has a small one: the menu already says it.
 	/** @type {{ title: string, intro?: string, section?: boolean, children?: import('svelte').Snippet, after?: import('svelte').Snippet }} */
 	let { title, intro = '', section = false, children, after } = $props();
 </script>
