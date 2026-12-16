@@ -95,6 +95,37 @@ test('a section’s title sticks to the top of the pane, with no row above it', 
 });
 
 // GitLab Pages answers an unknown address with 404.html, a copy of /not-found/ (artist build).
+/** @param {import('@playwright/test').Page} page */
+const things = async (page) => JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? '{}')['@graph'].map((/** @type {any} */ t) => t['@type']);
+
+test('each page says what it is to search engines', async ({ page }) => {
+	await page.goto('/');
+	expect(await things(page)).toEqual(['WebSite', 'Person']);
+	await page.goto('/dates/');
+	expect(await things(page)).toEqual(['MusicEvent']);
+	await page.goto('/music/');
+	const seen = new Set();
+	for (const link of await page.locator('[data-releases] > li > a').evaluateAll((l) => l.map((a) => /** @type {HTMLAnchorElement} */ (a).href))) {
+		await page.goto(link);
+		expect((await things(page))[1]).toBe('BreadcrumbList');
+		const description = await page.locator('meta[name=description]').getAttribute('content');
+		expect(description?.length).toBeLessThanOrEqual(161);
+		expect(seen.has(description), `${link} has its own description`).toBe(false);
+		seen.add(description);
+	}
+});
+
+test('page data kept from before an update: the page loads again instead of failing', async ({ page }) => {
+	await page.goto('/');
+	await page.route('**/__data.json*', async (route) => {
+		const response = await route.fetch();
+		await route.fulfill({ response, body: (await response.text()).replaceAll('"groups":', '"before":') });
+	});
+	await page.getByRole('banner').getByRole('link', { name: 'Music' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Music');
+	await expect(page.locator('[data-releases]').first()).toBeVisible();
+});
+
 test('the not-found page says so, and leads home', async ({ page }) => {
 	await page.goto('/not-found/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page doesn’t exist.');

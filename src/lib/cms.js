@@ -18,6 +18,11 @@ const image = (/** @type {string} */ name, /** @type {string} */ label) => [
 	{ name, label, widget: 'image', required: false },
 	{ name: `${name}Alt`, label: 'What the image shows', widget: 'string', required: false, i18n: true, hint: 'For people who can’t see it.' },
 ];
+/** What search engines show. @param {string} otherwise */
+const search = (otherwise) => [
+	{ name: 'searchTitle', label: 'Title for search engines', widget: 'string', required: false, i18n: true, hint: 'Optional: what people would search for, like Drum workshop in Berlin. Your name is added.' },
+	{ name: 'description', label: 'Description for search engines', widget: 'string', required: false, i18n: true, hint: `Optional, one or two sentences: ${otherwise} is used otherwise.` },
+];
 const date = { name: 'date', label: 'Date', widget: 'datetime', time_format: false, format: 'YYYY-MM-DD' };
 
 /** The Sveltia config for a site. */
@@ -128,6 +133,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 						],
 					},
 					{ name: 'order', label: 'Position', widget: 'number', value_type: 'int', required: false, hint: 'Optional: smaller comes first.' },
+					...search('the start of the text'),
 				],
 			},
 			{
@@ -180,7 +186,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 							collapsed: true,
 							fields: [
 								{ name: 'intro', label: 'Introduction', widget: 'text', required: false, i18n: true },
-								{ name: 'description', label: 'For search engines', widget: 'string', required: false, i18n: true, hint: 'Optional: the introduction is used otherwise.' },
+								...search('the introduction'),
 							],
 						})),
 					},

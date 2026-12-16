@@ -22,9 +22,13 @@ export function readContent(root = 'src/content') {
 /** The hosts embeds load from, once someone presses play. */
 export const PLAYERS = ['https://bandcamp.com', 'https://w.soundcloud.com', 'https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://open.spotify.com'];
 
-/** @param {import('./config.js').ArtistConfig} config */
-export function artist(config) {
-	const site = createSite(config, readContent());
+/**
+ * @param {import('./config.js').ArtistConfig} config
+ * @param {{ paths?: () => string[], files?: string[] }} [own] What the site adds: its own pages (addresses in no
+ * language, the same as given to createSite), and files built by its own routes (`/rider.pdf`).
+ */
+export function artist(config, own = {}) {
+	const site = createSite(config, readContent(), own);
 	const base = /** @type {'' | `/${string}`} */ (process.env.BASE_PATH?.replace(/\/$/, '') ?? '');
 	const kit = sveltekit({
 		adapter: adapter({ fallback: '404.html', strict: true }),
@@ -46,7 +50,7 @@ export function artist(config) {
 		}),
 		prerender: {
 			crawl: false,
-			entries: /** @type {`/${string}`[]} */ ([...site.entries(), '/sitemap.xml', '/robots.txt', '/llms.txt', '/admin/index.html', '/admin/config.js']),
+			entries: /** @type {`/${string}`[]} */ ([...site.entries(), ...(own.files ?? []), '/sitemap.xml', '/robots.txt', '/llms.txt', '/admin/index.html', '/admin/config.js']),
 			handleUnseenRoutes: 'ignore',
 		},
 	});

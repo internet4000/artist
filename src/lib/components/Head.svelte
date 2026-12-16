@@ -1,0 +1,125 @@
+<script>
+	// A page's head: title, description, its other languages, how it looks when shared, and what it is in
+	// schema.org's words (a person, a video, a record, a concert), for search engines.
+	// A site's own page brings its own: `data.head`.
+	import { excerpt } from '../content.js';
+	import { href, media } from '../links.js';
+
+	/** @typedef {import('../site.js').Head} Head */
+	/** @typedef {{ view: 'custom', path: string, text: { intro: string, description: string, searchTitle?: string } }} Custom A page the site draws itself. */
+
+	/** @type {{ data: import('../site.js').LayoutData & (import('../site.js').PageData | Custom) & { head?: Head } }} */
+	let { data } = $props();
+	const { artist, ui } = $derived(data);
+
+	// data.url may end with the base path, which href() already adds.
+	const origin = $derived(new URL(data.url).origin);
+	const absolute = (/** @type {string} */ path, locale = data.locale) => `${origin}${href(data, path, locale)}`;
+	const file = (/** @type {string} */ src) => new URL(media(src), origin).href;
+
+	const summary = $derived([artist.role, artist.location].filter(Boolean).join(', '));
+
+	/** @type {Head} */
+	const own = $derived.by(() => {
+		switch (data.view) {
+			case 'release': {
+				const { title, kind, date, label, about, cover } = data.release;
+				const facts = [ui[kind], date.slice(0, 4), label].filter(Boolean).join(', ');
+				return { title, description: excerpt(`${title} (${facts}). ${about || [artist.name, summary].filter(Boolean).join(', ')}`), image: cover };
+			}
+			case 'music': return { title: ui.music };
+			case 'videos': return { title: ui.videos };
+			case 'dates': return { title: ui.dates };
+			case 'about': return { title: ui.about };
+			case 'contact': return { title: ui.contact };
+			case 'page': return { title: data.page.searchTitle || data.page.title, description: data.page.description || excerpt(data.page.body) };
+			case 'notfound': return { title: ui.notFound };
+			default: return {};
+		}
+	});
+	const name = $derived(data.head?.title || (data.view === 'release' ? '' : data.text.searchTitle) || own.title || '');
+	/** The artist's name ends every title, unless it is already in it. */
+	const title = $derived(
+		name ? (name.includes(artist.name) ? name : `${name} · ${artist.name}`) : [artist.name, artist.tagline || summary].filter(Boolean).join(' · '),
+	);
+	const description = $derived(data.head?.description || own.description || data.text.description || data.text.intro || artist.tagline || summary);
+	const image = $derived(data.head?.image || own.image || artist.image);
+
+	// ---- What the page is, in schema.org's words.
+
+	const me = $derived(`${absolute('', data.defaultLocale)}#artist`);
+	const person = $derived({
+		'@type': 'Person',
+		'@id': me,
+		name: artist.name,
+		url: absolute('', data.defaultLocale),
+		...(artist.image ? { image: file(artist.image) } : {}),
+		...(artist.role ? { jobTitle: artist.role } : {}),
+		...(artist.location ? { homeLocation: { '@type': 'Place', name: artist.location } } : {}),
+		...(artist.genres.length ? { knowsAbout: artist.genres } : {}),
+		sameAs: artist.links.map((l) => l.url),
+	});
+	const by = $derived({ '@type': 'Person', '@id': me, name: artist.name });
+	const trail = (/** @type {[string, string][]} */ ...steps) => ({
+		'@type': 'BreadcrumbList',
+		itemListElement: steps.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: absolute(path) })),
+	});
+
+	const things = $derived.by(() => {
+		const url = absolute(data.path);
+		switch (data.view) {
+			case 'home': return [{ '@type': 'WebSite', name: artist.name, url: absolute('', data.defaultLocale), inLanguage: data.locales.map((l) => l.code) }, person];
+			case 'about': return [{ '@type': 'ProfilePage', url, mainEntity: person }];
+			case 'release': {
+				const r = data.release;
+				const what = { name: r.title, url, description, ...(r.cover ? { image: file(r.cover) } : {}) };
+				const thing =
+					r.embed?.video && r.cover && r.date
+						? { '@type': 'VideoObject', ...what, thumbnailUrl: file(r.cover), uploadDate: `${r.date}T00:00:00Z`, embedUrl: r.embed.src.split('?')[0], contributor: by }
+						: { '@type': ['track', 'mix'].includes(r.kind) ? 'MusicRecording' : 'MusicAlbum', ...what, ...(r.date ? { datePublished: r.date } : {}), byArtist: by };
+				return [thing, trail([ui.music, data.paths.music], [r.title, data.path])];
+			}
+			case 'dates':
+				return data.upcoming
+					.filter((e) => e.venue || e.city)
+					.map((e) => ({
+						'@type': 'MusicEvent',
+						name: e.title || artist.name,
+						startDate: e.date,
+						url: e.url || url,
+						location: {
+							'@type': 'Place',
+							name: e.venue || e.city,
+							address: { '@type': 'PostalAddress', ...(e.city ? { addressLocality: e.city } : {}), ...(e.country ? { addressCountry: e.country } : {}) },
+						},
+						performer: by,
+						...(image ? { image: file(image) } : {}),
+					}));
+			default: return [];
+		}
+	});
+	const graph = $derived([...things, ...(data.head?.things ?? [])]);
+	const json = $derived(JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c'));
+</script>
+
+<svelte:head>
+	<title>{title}</title>
+	{#if description}<meta name="description" content={description} />{/if}
+	{#if data.view === 'notfound'}<meta name="robots" content="noindex" />{/if}
+	<link rel="canonical" href={absolute(data.path)} />
+	{#each data.locales as { code } (code)}
+		<link rel="alternate" hreflang={code} href={absolute(data.path, code)} />
+	{/each}
+	<link rel="alternate" hreflang="x-default" href={absolute(data.path, data.defaultLocale)} />
+	<meta property="og:type" content={data.view === 'about' ? 'profile' : 'website'} />
+	<meta property="og:title" content={title} />
+	<meta property="og:site_name" content={artist.name} />
+	<meta property="og:url" content={absolute(data.path)} />
+	<meta property="og:locale" content={data.locale} />
+	{#if description}<meta property="og:description" content={description} />{/if}
+	{#if image}
+		<meta property="og:image" content={file(image)} />
+		<meta name="twitter:card" content="summary_large_image" />
+	{/if}
+	{#if graph.length}{@html `<script type="application/ld+json">${json}</script>`}{/if}
+</svelte:head>

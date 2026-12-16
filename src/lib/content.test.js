@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { groups, localize, pageOf, releaseOf } from './content.js';
+import { excerpt, groups, localize, pageOf, releaseOf } from './content.js';
 
 describe('content', () => {
 	test('a translation fills only what it says, over the default language', () => {
@@ -19,4 +19,9 @@ describe('content', () => {
 		expect(pageOf('a', { menu: false }).place).toBe('none');
 		expect(pageOf('a', { place: 'dates' }).place).toBe('dates');
 	});
+});
+
+test('an excerpt ends at a word, and has no code in it', () => {
+	expect(excerpt('<p>Rock &amp; roll</p>\n<p>Two</p>')).toBe('Rock & roll Two');
+	expect(excerpt('<p>One two three, four</p>', 16)).toBe('One two three…');
 });

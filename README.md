@@ -82,6 +82,14 @@ The tokens are in [tokens.css](src/lib/styles/tokens.css). The ones that change 
 | `--veil` | what covers the background so the text stays readable |
 | `--chrome`, `--chrome-border` | the bars' surface, and the lines inside them |
 
+## Search engines
+
+Every page has a title, a description, its other languages, a picture for sharing and, where it applies, what it is in schema.org's words: the artist, a video, a record, a concert. `searchTitle` and `description` say it better than the menu's word ("Drum workshop in Berlin" rather than "Workshop").
+
+## A site's own pages
+
+`createSite(config, files, { paths })` and `artist(config, { paths, files })` add pages of your own (addresses in no language) to the build and the sitemap. The page's data may bring `head: { title, description, image, things }`, `things` being schema.org objects; a page the package doesn't draw has `view: 'custom'` and puts `<Head {data} />` first.
+
 ## Update
 
 `bun update @hwww/artist`, then `bun run build` and look at the site before pushing. Versions follow semver: a minor version never asks a site to change its files; a major one says what to change in its release notes.
@@ -99,9 +107,9 @@ Files in `src/content/`, one JSON per entry, written by the CMS. Translated fiel
 | `releases/` | album, EP, single, track, mix | title, date, kind, label, cover, coverAlt*, links (addresses, the first playable one is the player), about*, tracks { title, duration, links }, player (Bandcamp's number, filled by `artist sync`) |
 | `events/` | date | date, title*, venue, city, country, url |
 | `videos/` | video | title*, url (YouTube), date, thumbnail (filled by `artist sync`) |
-| `pages/` | page at `/<file name>/` | title*, body*, place (menu, dates, contact, footer, none), order |
+| `pages/` | page at `/<file name>/` | title*, body*, place (menu, dates, contact, footer, none), order, searchTitle*, description* |
 | `settings/site.json` | | name, role*, genres, tagline*, bio*, image, imageAlt*, location, email, links, theme { paper, ink, accent } |
-| `settings/sections.json` | | for home, music, videos, dates, about, contact: { intro*, description* } |
+| `settings/sections.json` | | for home, music, videos, dates, about, contact: { intro*, searchTitle*, description* } |
 | `settings/ui.json` | | any interface word*, to change the default wording |
 
 `*`: translated. Images live in `static/media/<folder>/<entry>/`.

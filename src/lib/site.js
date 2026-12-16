@@ -14,8 +14,9 @@ import { artistOf, byDate, eventOf, groups, localize, pageOf, plain, releaseOf, 
 /**
  * @param {ArtistConfig} config
  * @param {Record<string, unknown>} files The site's content: `import.meta.glob('./content/**\/*.json', { eager: true, import: 'default' })`.
+ * @param {{ paths?: () => string[] }} [own] The addresses of the site's own pages, in no language: for the sitemap and prerendering.
  */
-export function createSite(config, files) {
+export function createSite(config, files, own = {}) {
 	const { defaultLocale } = config;
 
 	/** The entries of a folder, each with its file name as slug. */
@@ -73,6 +74,7 @@ export function createSite(config, files) {
 			...(s.includes('music') ? releases(defaultLocale).map((r) => `${at('music')}/${r.slug}`) : []),
 			'not-found',
 			...pages(defaultLocale).map((p) => p.slug),
+			...(own.paths?.() ?? []),
 		];
 	}
 
@@ -138,9 +140,9 @@ export function createSite(config, files) {
 		if (clean === at('about')) return { view: /** @type {const} */ ('about'), path: clean, text: texts.about };
 		if (is('contact')) return { view: /** @type {const} */ ('contact'), path: clean, text: texts.contact, pages: pages(locale).filter((p) => p.place === 'contact') };
 		// Built once, then copied to 404.html (artist build), which GitLab Pages serves for unknown addresses.
-		if (clean === 'not-found') return { view: /** @type {const} */ ('notfound'), path: clean, text: { intro: '', description: '' } };
+		if (clean === 'not-found') return { view: /** @type {const} */ ('notfound'), path: clean, text: { intro: '', description: '', searchTitle: '' } };
 		const free = pages(locale).find((p) => p.slug === clean);
-		if (free) return { view: /** @type {const} */ ('page'), path: clean, text: { intro: '', description: '' }, page: free };
+		if (free) return { view: /** @type {const} */ ('page'), path: clean, text: { intro: '', description: '', searchTitle: '' }, page: free };
 		error(404, 'Not found');
 	}
 
@@ -188,6 +190,7 @@ export function createSite(config, files) {
 	return { config, layout, page, entries, paths, sitemap, llms, robots, preview, releases, videos, events, artist };
 }
 
+/** What a page may say of itself to search engines, over what the package says. @typedef {{ title?: string, description?: string, image?: string, things?: Record<string, unknown>[] }} Head */
 /** @typedef {ReturnType<typeof createSite>} Site */
 /** @typedef {ReturnType<Site['layout']>} LayoutData */
 /** @typedef {NonNullable<ReturnType<Site['page']>>} PageData */

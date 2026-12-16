@@ -1,6 +1,6 @@
 {
 	"name": "@hwww/artist",
-	"version": "0.6.0",
+	"version": "0.7.0",
 	"description": "A website for a musician or a band: releases that play in the page, dates, videos, pages, in several languages, edited in Sveltia CMS, static on GitLab Pages.",
 	"license": "GPL-3.0-only",
 	"type": "module",
@@ -15,6 +15,7 @@
 		"./vite": "./src/lib/vite.js",
 		"./providers": "./src/lib/providers/index.js",
 		"./content": "./src/lib/content.js",
+		"./site": "./src/lib/site.js",
 		"./theme": "./src/lib/theme.js",
 		"./Img.svelte": { "svelte": "./src/lib/components/Img.svelte", "default": "./src/lib/components/Img.svelte" },
 		"./styles/*": "./src/lib/styles/*",

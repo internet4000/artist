@@ -19,6 +19,13 @@ export function localize(/** @type {Data} */ file, /** @type {string} */ locale,
 
 export const html = (/** @type {string | undefined} */ markdown) => (markdown ? /** @type {string} */ (marked.parse(markdown, { async: false })) : '');
 export const plain = (/** @type {string} */ value) => value.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const CHARACTERS = /** @type {Record<string, string>} */ ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" });
+/** The start of a text, for search engines: its first words, up to about 160 characters. */
+export function excerpt(/** @type {string} */ value, length = 160) {
+	const text = plain(value.replace(/<\/(p|h\d|li)>/g, ' ')).replace(/&(?:amp|lt|gt|quot|#39);/g, (c) => CHARACTERS[c]);
+	if (text.length <= length) return text;
+	return `${text.slice(0, length).replace(/[\s,;:–-]+\S*$/, '')}…`;
+}
 const day = (/** @type {unknown} */ value) => (value ? String(value).slice(0, 10) : '');
 const list = (/** @type {unknown} */ value) => (Array.isArray(value) ? value.filter((v) => typeof v === 'string' && v.trim()) : []);
 
@@ -39,11 +46,11 @@ export function artistOf(/** @type {Data} */ s) {
 	};
 }
 
-/** Settings › Sections: each section's intro and description, all optional. */
+/** Settings › Sections: each section's intro, and its title and description for search engines, all optional. */
 export function sectionsOf(/** @type {Data} */ s) {
-	/** @type {Record<string, { intro: string, description: string }>} */
+	/** @type {Record<string, { intro: string, description: string, searchTitle: string }>} */
 	const out = {};
-	for (const name of ['home', 'music', 'videos', 'dates', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '' };
+	for (const name of ['home', 'music', 'videos', 'dates', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '', searchTitle: s[name]?.searchTitle ?? '' };
 	return out;
 }
 
@@ -76,7 +83,7 @@ export function eventOf(/** @type {string} */ slug, /** @type {Data} */ e) {
 /** A free page. `place`: in the menu, on the dates page (for organisers), on the contact page, in the footer (legal notice, privacy), or only at its address. */
 export function pageOf(/** @type {string} */ slug, /** @type {Data} */ p) {
 	const place = ['menu', 'dates', 'contact', 'footer', 'none'].includes(p.place) ? p.place : p.menu === false ? 'none' : 'menu';
-	return { slug, title: p.title ?? slug, body: html(p.body), place: /** @type {'menu' | 'dates' | 'contact' | 'footer' | 'none'} */ (place), order: Number(p.order ?? 100) };
+	return { slug, title: p.title ?? slug, body: html(p.body), searchTitle: p.searchTitle ?? '', description: p.description ?? '', place: /** @type {'menu' | 'dates' | 'contact' | 'footer' | 'none'} */ (place), order: Number(p.order ?? 100) };
 }
 
 /** Newest first. */
