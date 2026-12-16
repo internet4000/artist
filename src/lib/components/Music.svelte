@@ -1,6 +1,7 @@
 <script>
 	// Music: the releases in groups of one kind (albums, tracks, mixes…), newest group first; as a grid
-	// of covers, a list or a slideshow. It opens as a grid when at least half of them have a cover. The view is in the address (?view=grid), and remembered.
+	// of covers, a list or a slideshow. It opens as a grid when at least half of them have a cover. The view is in the address (?view=grid), and remembered,
+	// unless the site's config sets one (musicView).
 	import { page } from '$app/state';
 	import PageHead from './PageHead.svelte';
 	import PlayButton from './PlayButton.svelte';
@@ -18,10 +19,11 @@
 	const profiles = $derived(data.artist.links.filter((l) => l.embed));
 	/** @type {keyof typeof views | null} */
 	let chosen = $state(null);
-	const view = $derived(chosen ?? first);
+	const view = $derived(data.musicView ?? chosen ?? first);
 	const known = (/** @type {string | null} */ v) => (v && Object.hasOwn(views, v) ? /** @type {keyof typeof views} */ (v) : null);
 	// In an effect: the page is prerendered without a query. Storage may be blocked.
 	$effect(() => {
+		if (data.musicView) return;
 		const asked = known(page.url.searchParams.get('view'));
 		let kept = null;
 		try {
@@ -34,11 +36,11 @@
 
 <PageHead section title={data.ui.music} intro={data.text.intro}>
 	{#snippet after()}
-		<nav aria-label={data.ui.view} data-views data-sveltekit-replacestate data-sveltekit-noscroll data-sveltekit-keepfocus>
+		{#if !data.musicView}<nav aria-label={data.ui.view} data-views data-sveltekit-replacestate data-sveltekit-noscroll data-sveltekit-keepfocus>
 			{#each Object.entries(views) as [id, word] (id)}
 				<a href="?view={id}" aria-current={view === id ? 'true' : undefined}>{data.ui[word]}</a>
 			{/each}
-		</nav>
+		</nav>{/if}
 	{/snippet}
 </PageHead>
 {#each data.groups as group, g (group.kind)}

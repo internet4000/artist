@@ -11,6 +11,7 @@
  *   `home` puts the home page in the menu too.
  * @property {Partial<Record<Exclude<Section, 'home'>, string>>} [paths] Another address for a section: `{ dates: 'events' }`.
  * @property {boolean} [next] Ends each page with a link to the next one in the menu.
+ * @property {'grid' | 'list' | 'slides'} [musicView] The music page in this view only; without it, visitors choose.
  * @property {Record<string, string>} [dates] How a language writes dates, when its region matters: `{ en: 'en-GB' }` gives 16 March 2026.
  * @property {{ repo: string, branch?: string, appId?: string, host?: string }} [cms] Where Sveltia CMS saves:
  *   the GitLab project (group/project), its branch, the OAuth application's id, and the GitLab host (gitlab.com by default).
@@ -30,6 +31,7 @@ export function defineArtist(options) {
 		/** @type {Partial<Record<Exclude<Section, 'home'>, string>>} */
 		paths: options.paths ?? {},
 		next: options.next ?? false,
+		musicView: options.musicView ?? null,
 		/** @type {Record<string, string>} */
 		dates: options.dates ?? {},
 		cms: { branch: 'main', host: 'https://gitlab.com', appId: '', ...options.cms },
