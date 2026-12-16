@@ -165,3 +165,17 @@ test.describe('with motion', () => {
 		expect(hidden).toEqual([]);
 	});
 });
+
+test('two releases with the same address: each plays as itself, and next goes past them', async ({ page }) => {
+	await page.goto('/music/');
+	await page.getByRole('button', { name: 'Play: First Light' }).click();
+	const bar = page.getByRole('region', { name: 'Player' });
+	await bar.getByRole('button', { name: 'Open player' }).click();
+	const current = bar.getByRole('region', { name: 'Queue' }).locator('li[aria-current]');
+	await expect(current).toHaveText(/First Light/);
+	await expect(page.getByRole('button', { name: 'Play: Encore' })).toBeVisible();
+	for (const title of [/^\s*Encore/, /^\s*One Song\s*$/]) {
+		await bar.getByRole('button', { name: 'Next' }).click();
+		await expect(current).toHaveText(title);
+	}
+});

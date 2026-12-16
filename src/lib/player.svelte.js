@@ -27,7 +27,8 @@ export const attach = (/** @type {NonNullable<typeof engine>} */ e) => {
 	};
 };
 
-const same = (/** @type {Playing | null | undefined} */ a, /** @type {Playing | null | undefined} */ b) => Boolean(a && b && a.embed.src === b.embed.src);
+/** The entry and its address: two entries may share an address (a track, and the album it's played from). */
+const same = (/** @type {Playing | null | undefined} */ a, /** @type {Playing | null | undefined} */ b) => Boolean(a && b && a.slug === b.slug && a.embed.src === b.embed.src);
 export const isCurrent = (/** @type {Playing} */ item) => same(item, player.current);
 export const isPlaying = (/** @type {Playing} */ item) => isCurrent(item) && player.status === 'playing';
 

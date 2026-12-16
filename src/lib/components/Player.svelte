@@ -118,7 +118,7 @@
 					{#each grouped as group (group.kind + group.items[0].i)}
 						<h3>{kind(plural[group.kind] ?? group.kind)}</h3>
 						<ol>
-							{#each group.items as { item } (item.embed.src)}
+							{#each group.items as { item, i } (i)}
 								<li aria-current={isCurrent(item) ? 'true' : undefined}>
 									<button type="button" onclick={() => toggle(item)}>
 										{#if coverOf(item)}<Img src={coverOf(item)} sizes="2.5rem" />{:else}<span aria-hidden="true"></span>{/if}
