@@ -6,6 +6,7 @@
 	import PageHead from './PageHead.svelte';
 	import PlayButton from './PlayButton.svelte';
 	import ReleaseRow from './ReleaseRow.svelte';
+	import Slides from './Slides.svelte';
 
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'music' }> }} */
 	let { data } = $props();
@@ -19,6 +20,8 @@
 	const profiles = $derived(data.artist.links.filter((l) => l.embed));
 	/** @type {keyof typeof views | null} */
 	let chosen = $state(null);
+	/** @type {HTMLElement[]} */
+	const lists = $state([]);
 	const view = $derived(data.musicView ?? chosen ?? first);
 	const known = (/** @type {string | null} */ v) => (v && Object.hasOwn(views, v) ? /** @type {keyof typeof views} */ (v) : null);
 	// In an effect: the page is prerendered without a query. Storage may be blocked.
@@ -46,9 +49,10 @@
 {#each data.groups as group, g (group.kind)}
 	<section>
 		<h2>{data.ui[plural[group.kind]]}</h2>
-		<ol data-releases data-view={view}>
+		<ol data-releases data-view={view} bind:this={lists[g]}>
 			{#each group.items as release, i (release.slug)}<ReleaseRow {release} where={data} heading {view} eager={g === 0 && i < (view === 'slides' ? 1 : 4)} />{/each}
 		</ol>
+		{#if view === 'slides'}<Slides list={lists[g]} ui={data.ui} />{/if}
 	</section>
 {/each}
 {#if profiles.length}

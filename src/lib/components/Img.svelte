@@ -1,6 +1,6 @@
 <script>
 	// An image of the site: the browser picks the width it needs (`sizes`: how wide it's shown), its space is
-	// kept, and a blurred stand-in shows until it's there, then it sharpens (motion.css). Loaded when scrolled
+	// kept, and a blurred stand-in shows, a little smaller, until it's there; then it opens and sharpens (motion.css). Loaded when scrolled
 	// to, or at once (`eager`) for what is on screen first. An image it has no widths of (an outside address, one just added in the
 	// CMS) is shown as it is.
 	import images from 'virtual:artist-images';
@@ -10,14 +10,24 @@
 	let { src, alt = '', sizes, eager = false } = $props();
 	const url = $derived(media(src));
 	const image = $derived(url.endsWith(src) ? images[src] : undefined);
-	let arrived = $state(false);
-	/** Not `onload`: Svelte writes it in the page's HTML too, where the Content Security Policy refuses it. @param {HTMLImageElement} img */
+	let waiting = $state(false);
+	/** Waits until the photo is loaded and on screen, so its arrival is seen. Without JavaScript it's simply there. @param {HTMLImageElement} img */
 	const arrive = (img) => {
-		// Already there? Not `complete`: it's true for a lazy image that hasn't started.
-		if (eager || img.naturalWidth) return;
-		const done = () => (arrived = true);
-		img.addEventListener('load', done, { once: true });
-		return () => img.removeEventListener('load', done);
+		const { top, bottom } = img.getBoundingClientRect();
+		if (img.naturalWidth && top < innerHeight && bottom > 0) return;
+		waiting = true;
+		let gone = false;
+		const seen = new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) return;
+			seen.disconnect();
+			// Decoded first: the movement starts when the photo can be drawn. One that fails is shown as it is.
+			img.decode().catch(() => {}).then(() => gone || (waiting = false));
+		});
+		seen.observe(img);
+		return () => {
+			gone = true;
+			seen.disconnect();
+		};
 	};
 </script>
 
@@ -32,6 +42,6 @@
 	fetchpriority={eager ? 'high' : undefined}
 	decoding="async"
 	{@attach arrive}
-	data-arrived={arrived ? '' : undefined}
+	data-waiting={waiting ? '' : undefined}
 	style:background={image?.blur ? `url(${image.blur}) center / cover no-repeat` : undefined}
 />

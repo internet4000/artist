@@ -254,6 +254,8 @@
 	[data-releases][data-view='slides'] {
 		display: flex; gap: var(--space-m); min-width: 0; padding-bottom: var(--space-m); overflow: auto hidden; overscroll-behavior-x: contain;
 		scroll-snap-type: x mandatory; scrollbar-color: var(--muted) transparent; scrollbar-width: thin;
+		/* The slides go to both edges of the page, and stop where its text starts (main's own sides, below). */
+		padding-inline: var(--side); scroll-padding-inline: var(--side);
 		/* A part of the next slide shows, so it's clear there is one. */
 		& > li { --square: 100%; flex: 0 0 min(88%, 24rem); gap: 0; overflow: hidden; border: 1px solid var(--chrome-border); border-radius: var(--radius-l); background: var(--chrome); scroll-snap-align: start; scroll-snap-stop: always; }
 		& > li > artist-cover, & > li:not([data-cover])::before { flex: none; width: var(--square); border-radius: 0; }
@@ -273,6 +275,16 @@
 			& > small { grid-area: 2 / 2; padding: 0 var(--space-l) var(--space-m); }
 		}
 	}
+
+	main:has(> section > [data-view='slides']) {
+		--side: max(var(--gutter), (100% - var(--page-max)) / 2);
+		padding-inline: 0;
+		& > :not(section:has(> [data-view='slides'])), & > section > :is(h2, p[data-slides]) { margin-inline: var(--side); }
+	}
+	p[data-slides] { display: flex; gap: 0.6rem; }
+	p[data-slides] button { display: grid; place-items: center; width: var(--touch); height: var(--touch); border: 1px solid var(--rule-strong, currentColor); border-radius: var(--radius); background: none; color: inherit; font: inherit; cursor: pointer; }
+	p[data-slides] button:is(:hover, :focus-visible):not([aria-disabled='true']) { background: var(--highlight); color: var(--on-highlight); }
+	p[data-slides] button[aria-disabled='true'] { opacity: 0.35; cursor: default; }
 
 	/* Home: who, then the latest release; the way on at the bottom. */
 	artist-home { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); flex: 1 0 auto; gap: var(--space-l); align-content: center; align-items: end; }

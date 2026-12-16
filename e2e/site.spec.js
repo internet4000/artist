@@ -220,3 +220,27 @@ test('the legal pages are one tap away, on every page', async ({ page }) => {
 	await page.getByRole('contentinfo').getByRole('link', { name: 'Legal notice' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Legal notice');
 });
+
+test('the slideshow goes to the edges of the page, and moves with its buttons', async ({ page }) => {
+	for (const width of [390, 1280, 2200]) {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto('/music/?view=slides', { waitUntil: 'networkidle' });
+		const list = page.locator('[data-view=slides]').first();
+		const edges = await list.evaluate((l) => {
+			const main = /** @type {HTMLElement} */ (l.closest('main'));
+			const [a, b] = [l.getBoundingClientRect(), main.getBoundingClientRect()];
+			const title = /** @type {HTMLElement} */ (main.querySelector('section > h2')).getBoundingClientRect();
+			const slide = /** @type {HTMLElement} */ (l.firstElementChild).getBoundingClientRect();
+			return { left: a.left - b.left - main.clientLeft, right: b.left + main.clientLeft + main.clientWidth - a.right, text: slide.left - title.left };
+		});
+		for (const gap of Object.values(edges)) expect(Math.abs(gap), JSON.stringify({ width, ...edges })).toBeLessThanOrEqual(1);
+		expect(await page.locator('main').evaluate((m) => m.scrollWidth - m.clientWidth)).toBe(0);
+	}
+	await page.setViewportSize({ width: 390, height: 800 });
+	const section = page.locator('main > section').filter({ has: page.getByRole('button', { name: 'Next' }) }).first();
+	const list = section.locator('[data-view=slides]');
+	await section.getByRole('button', { name: 'Next' }).click();
+	await expect.poll(() => list.evaluate((l) => l.scrollLeft)).toBeGreaterThan(100);
+	await section.getByRole('button', { name: 'Previous' }).click();
+	await expect.poll(() => list.evaluate((l) => l.scrollLeft)).toBe(0);
+});
