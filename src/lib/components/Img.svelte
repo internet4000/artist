@@ -11,6 +11,14 @@
 	const url = $derived(media(src));
 	const image = $derived(url.endsWith(src) ? images[src] : undefined);
 	let arrived = $state(false);
+	/** Not `onload`: Svelte writes it in the page's HTML too, where the Content Security Policy refuses it. @param {HTMLImageElement} img */
+	const arrive = (img) => {
+		// Already there? Not `complete`: it's true for a lazy image that hasn't started.
+		if (eager || img.naturalWidth) return;
+		const done = () => (arrived = true);
+		img.addEventListener('load', done, { once: true });
+		return () => img.removeEventListener('load', done);
+	};
 </script>
 
 <img
@@ -23,7 +31,7 @@
 	loading={eager ? 'eager' : 'lazy'}
 	fetchpriority={eager ? 'high' : undefined}
 	decoding="async"
-	onload={() => (arrived = !eager)}
+	{@attach arrive}
 	data-arrived={arrived ? '' : undefined}
 	style:background={image?.blur ? `url(${image.blur}) center / cover no-repeat` : undefined}
 />
