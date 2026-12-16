@@ -1,6 +1,6 @@
 <script>
-	// Home: who (the name, the genres), the intro, the latest release ready to play, the next dates.
-	import { href, longDate } from '../links.js';
+	// Home: who (the name, the genres), the intro, the latest release ready to play (a card with its cover, or a row), the next dates.
+	import { href, longDate, media } from '../links.js';
 	import PlayButton from './PlayButton.svelte';
 	import EventRow from './EventRow.svelte';
 
@@ -9,6 +9,10 @@
 	const { artist, ui, latest } = $derived(data);
 	const link = $derived(latest ? href(data, `${data.paths.music}/${latest.slug}`) : '');
 </script>
+
+{#snippet play()}
+	{#if latest?.embed}<PlayButton item={{ slug: latest.slug, title: latest.title, kind: latest.kind, href: link, cover: latest.cover, embed: latest.embed }} {ui} />{/if}
+{/snippet}
 
 <artist-home>
 	<header>
@@ -19,8 +23,13 @@
 		{#if artist.tagline || data.text.intro}<p>{artist.tagline || data.text.intro}</p>{/if}
 	</header>
 	{#if latest}
-		<artist-latest>
-			{#if latest.embed}<PlayButton item={{ slug: latest.slug, title: latest.title, kind: latest.kind, href: link, cover: latest.cover, embed: latest.embed }} {ui} />{/if}
+		<artist-latest data-cover={latest.cover ? '' : undefined}>
+			{#if latest.cover}
+				<artist-cover>
+					<img src={media(latest.cover)} alt={latest.coverAlt} width="600" height="600" decoding="async" />
+					{@render play()}
+				</artist-cover>
+			{:else}{@render play()}{/if}
 			<a href={link}>
 				<span>{ui.latestRelease}</span>
 				<strong>{latest.title}</strong>
