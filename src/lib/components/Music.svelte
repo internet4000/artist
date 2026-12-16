@@ -1,18 +1,44 @@
 <script>
-	// Music: the releases in groups of one kind (albums, tracks, mixes…), newest group first.
+	// Music: the releases in groups of one kind (albums, tracks, mixes…), newest group first; as a list,
+	// a grid of covers or a slideshow. The view is in the address (?view=grid), and remembered.
+	import { page } from '$app/state';
 	import PageHead from './PageHead.svelte';
 	import ReleaseRow from './ReleaseRow.svelte';
 
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'music' }> }} */
 	let { data } = $props();
 	const plural = /** @type {const} */ ({ album: 'albums', ep: 'eps', single: 'singles', track: 'tracks', mix: 'mixes' });
+
+	const views = /** @type {const} */ ({ list: 'viewList', grid: 'viewGrid', slides: 'viewSlides' });
+	const KEY = 'artist:music-view';
+	/** @type {keyof typeof views} */
+	let view = $state('list');
+	const known = (/** @type {string | null} */ v) => (v && Object.hasOwn(views, v) ? /** @type {keyof typeof views} */ (v) : null);
+	// In an effect: the page is prerendered without a query, as a list. Storage may be blocked.
+	$effect(() => {
+		const asked = known(page.url.searchParams.get('view'));
+		let kept = null;
+		try {
+			if (asked) localStorage.setItem(KEY, asked);
+			else kept = known(localStorage.getItem(KEY));
+		} catch {}
+		view = asked ?? kept ?? 'list';
+	});
 </script>
 
-<PageHead title={data.ui.music} intro={data.text.intro} />
+<PageHead section title={data.ui.music} intro={data.text.intro}>
+	{#snippet after()}
+		<nav aria-label={data.ui.view} data-views data-sveltekit-replacestate data-sveltekit-noscroll data-sveltekit-keepfocus>
+			{#each Object.entries(views) as [id, word] (id)}
+				<a href="?view={id}" aria-current={view === id ? 'true' : undefined}>{data.ui[word]}</a>
+			{/each}
+		</nav>
+	{/snippet}
+</PageHead>
 {#each data.groups as group (group.kind)}
 	<section>
 		<h2>{data.ui[plural[group.kind]]}</h2>
-		<ol data-releases>
+		<ol data-releases data-view={view}>
 			{#each group.items as release (release.slug)}<ReleaseRow {release} where={data} heading />{/each}
 		</ol>
 	</section>

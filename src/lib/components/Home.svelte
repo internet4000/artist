@@ -1,5 +1,5 @@
 <script>
-	// Home: who (where, what, the genres), the intro, the latest release ready to play, the next dates.
+	// Home: who (the name, the genres), the intro, the latest release ready to play, the next dates.
 	import { href, longDate } from '../links.js';
 	import PlayButton from './PlayButton.svelte';
 	import EventRow from './EventRow.svelte';
@@ -7,14 +7,12 @@
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'home' }> }} */
 	let { data } = $props();
 	const { artist, ui, latest } = $derived(data);
-	const eyebrow = $derived([artist.location, artist.role].filter(Boolean));
 	const link = $derived(latest ? href(data, `${data.paths.music}/${latest.slug}`) : '');
 </script>
 
 <artist-home>
 	<header>
 		<hgroup>
-			{#if eyebrow.length}<p>{eyebrow.join(' · ')}</p>{/if}
 			<h1>{artist.name}</h1>
 			{#if artist.genres.length}<p>{artist.genres.join(' · ')}</p>{/if}
 		</hgroup>

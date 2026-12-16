@@ -9,8 +9,8 @@
 	body { height: 100dvh; overflow: hidden; }
 	body > div { display: contents; }
 	/* A veil over a site's background (theme.js), and the frame's outline. */
-	body::before { content: ''; position: fixed; z-index: 1; inset: 0; background: color-mix(in srgb, var(--panel) 84%, transparent); pointer-events: none; }
-	body::after { content: ''; position: fixed; z-index: 2; inset: calc(var(--frame-gap) / 2); border: 1px solid var(--chrome-border); border-radius: var(--radius-frame); pointer-events: none; }
+	body::before { content: ''; position: fixed; z-index: 1; inset: 0; background: var(--veil); pointer-events: none; }
+	body::after { content: ''; position: fixed; z-index: 2; inset: calc(var(--frame-gap) / 2); border: 1px solid var(--frame-line); border-radius: var(--radius-frame); mix-blend-mode: difference; pointer-events: none; }
 	img, svg { display: block; max-width: 100%; height: auto; }
 	a { color: var(--link); text-decoration-thickness: 0.08em; text-underline-offset: 0.2em; }
 	a:hover { color: var(--accent); }
@@ -30,8 +30,22 @@
 }
 
 @layer artist.frame {
-	artist-frame { position: relative; z-index: var(--layer-frame); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: var(--frame-gap); height: 100%; padding: var(--frame-gap); overflow: hidden; }
-	artist-frame > header, artist-player, artist-frame > footer { position: relative; z-index: var(--layer-chrome); border: 1px solid var(--chrome-border); border-radius: var(--radius-l); background: var(--chrome); box-shadow: var(--elevation); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
+	/* No z-index on the frame itself: its lines must blend with the background behind it. */
+	artist-frame { position: relative; display: grid; grid-template: 'header' auto 'main' minmax(0, 1fr) 'player' auto 'footer' auto / minmax(0, 1fr); gap: var(--frame-gap); height: 100%; padding: var(--frame-gap); overflow: hidden; }
+	artist-frame > header, artist-player, artist-frame > footer { position: relative; z-index: var(--layer-chrome); border: 1px solid transparent; border-radius: var(--radius-l); background: var(--chrome) padding-box; box-shadow: var(--elevation); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); }
+
+	artist-frame:not(:has(> artist-player)) { grid-template: 'header' auto 'main' minmax(0, 1fr) 'footer' auto / minmax(0, 1fr); }
+	artist-frame > header { grid-area: header; }
+	artist-frame > main { grid-area: main; }
+	artist-frame > artist-player { grid-area: player; }
+	artist-frame > footer { grid-area: footer; }
+	/* Their outlines: beside them, not in them, where they would only blend with their own box. */
+	artist-line { position: absolute; z-index: calc(var(--layer-chrome) + 1); inset: 0; border: 1px solid var(--frame-line); border-radius: var(--radius-l); mix-blend-mode: difference; pointer-events: none; }
+	artist-line[data-of='header'] { grid-area: header; }
+	artist-line[data-of='main'] { grid-area: main; border-radius: var(--radius-s); }
+	artist-line[data-of='player'] { grid-area: player; }
+	artist-line[data-of='footer'] { grid-area: footer; }
+	artist-frame:not(:has(> artist-player)) > artist-line[data-of='player'] { display: none; }
 
 	artist-frame > header { display: flex; flex-direction: column; overflow: hidden; }
 	[data-wordmark] { display: flex; align-items: center; justify-content: center; padding: 0.75rem clamp(1rem, 4vw, 1.75rem); font-family: var(--font-display); font-size: clamp(1.05rem, 4vw, 1.3rem); font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
@@ -46,7 +60,7 @@
 	}
 
 	/* The page: a pane that scrolls inside the frame, so the player and the menu stay. */
-	main { container: page / inline-size; display: flex; flex-direction: column; gap: var(--space-xl); min-height: 0; overflow: hidden auto; overscroll-behavior: contain; border: 1px solid var(--chrome-border); border-radius: var(--radius-s); padding: clamp(1.5rem, 5vw, 3.5rem) max(var(--gutter), (100% - var(--page-max)) / 2); scroll-padding-top: 4.5rem; scrollbar-color: var(--muted) transparent; scrollbar-gutter: stable; scrollbar-width: thin; }
+	main { --pane-top: clamp(1.5rem, 5vw, 3.5rem); container: page / inline-size; position: relative; z-index: var(--layer-frame); display: flex; flex-direction: column; gap: var(--space-xl); min-height: 0; overflow: hidden auto; overscroll-behavior: contain; border: 1px solid transparent; border-radius: var(--radius-s); padding: var(--pane-top) max(var(--gutter), (100% - var(--page-max)) / 2) clamp(1.5rem, 5vw, 3.5rem); scroll-padding-top: 4.5rem; scrollbar-color: var(--muted) transparent; scrollbar-gutter: stable; scrollbar-width: thin; }
 	main:focus { outline: none; }
 	main:focus-visible { outline: 0.2rem solid var(--ink); outline-offset: -0.2rem; }
 
@@ -64,7 +78,8 @@
 }
 
 @layer artist.player {
-	/* The bar, and the panel it opens upward into: the frame's row grows, the page above gets shorter. */
+	/* The bar, and the panel it opens into: upward (the frame's row grows, the page above gets shorter),
+	   or on wide screens to the right (the page gets narrower). Nothing covers the page. */
 	artist-player { display: grid; overflow: hidden; }
 	artist-player [data-bar] { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem; align-items: stretch; min-height: 3.5rem; }
 	artist-player[data-open] [data-bar] { border-top: 1px solid var(--chrome-border); }
@@ -90,6 +105,17 @@
 		[data-panel] { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); max-height: min(42dvh, 21rem); overflow: hidden; }
 		[data-panel] > section { overflow: auto; overscroll-behavior: contain; border-left: 1px solid var(--chrome-border); }
 	}
+	/* Wide screens: it opens to the right instead, a column beside the page, the bar at its foot. */
+	@media (min-width: 64rem) {
+		artist-frame:has(> artist-player[data-open]) {
+			grid-template: 'header header' auto 'main player' minmax(0, 1fr) 'footer footer' auto / minmax(0, 1fr) clamp(20rem, 28vw, 26rem);
+		}
+		artist-player[data-open] { grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+		artist-player[data-open] [data-panel] { grid-template: auto minmax(10rem, 1fr) / minmax(0, 1fr); max-height: none; overflow: auto; }
+		artist-player[data-open] [data-panel] > section { border-top: 1px solid var(--chrome-border); border-left: 0; }
+		artist-player[data-open] [data-summary] > span { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; }
+		[data-bar] > button[data-open] svg { rotate: -90deg; }
+	}
 	@media (prefers-reduced-motion: no-preference) {
 		[data-panel]:not([hidden]) { animation: artist-rise 0.18s ease-out; }
 	}
@@ -99,7 +125,7 @@
 	artist-embed:empty { display: none; }
 	artist-embed iframe { display: block; width: 100%; border: 0; border-radius: var(--radius-s); }
 	artist-embed[data-video] iframe { aspect-ratio: 16 / 9; height: auto; }
-	[data-panel] nav { display: flex; justify-content: center; gap: var(--space-m); }
+	[data-panel] nav { display: flex; align-items: center; justify-content: center; gap: var(--space-m); }
 	[data-panel] nav button { display: inline-grid; place-items: center; min-width: var(--touch); min-height: var(--touch); padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: var(--paper); color: var(--ink); cursor: pointer; }
 	[data-panel] nav button:is(:hover, :focus-visible), [data-panel] nav button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
 	[data-panel] nav button svg { width: 1.05rem; fill: currentColor; }
@@ -128,29 +154,44 @@
 
 @layer artist.pages {
 	/* A page's head: the title, the intro, a rule with a square. */
-	main > header { position: relative; display: grid; gap: 0.85rem; padding-bottom: clamp(1.25rem, 3vw, 2rem); border-bottom: 1px solid var(--chrome-border); }
-	main > header::after, artist-home > header::after { content: ''; position: absolute; bottom: -0.25rem; left: 0; width: 0.45rem; height: 0.45rem; background: var(--ink); }
+	main > header { position: relative; display: grid; gap: 0.85rem; padding-bottom: clamp(1.25rem, 3vw, 2rem); border-bottom: 1px solid var(--hr); }
+	main > header::after, artist-home > header::after { content: ''; position: absolute; bottom: -0.25rem; left: 0; width: 0.45rem; height: 0.45rem; background: var(--hr-mark); }
+	/* A section of the menu: the menu says where you are, so its title is for screen readers only, and
+	   the head is there only for the intro or the views. */
+	main > header[data-section]:not(:has(> p, > nav)), main > header[data-section] > h1 { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	main > header[data-section]:has(> nav) { padding: 0; border: 0; margin-bottom: calc(var(--space-m) - var(--space-xl)); }
+	main > header[data-section]:has(> nav)::after { content: none; }
 	main > header > p, artist-home > header > p { max-width: var(--measure); color: var(--muted); font-size: clamp(1rem, 3.2vw, 1.25rem); line-height: 1.6; }
 	main > header > p:has(+ h1) { font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.04em; }
 	main > header > time { color: var(--muted); }
 
-	/* Sections: a big label that stays while its list scrolls, a line to the edge. */
+	/* The views of a list (music: list, grid, slideshow), beside the title where there's room. */
+	nav[data-views] { display: inline-flex; width: fit-content; border: 1px solid var(--chrome-border); border-radius: 999px; overflow: hidden; background: var(--chrome); }
+	nav[data-views] a { display: inline-grid; place-items: center; min-height: var(--touch); padding-inline: 0.9rem; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+	nav[data-views] a:is(:hover, :focus-visible, [aria-current]) { background: var(--ink); color: var(--on-ink); }
+	@container page (min-width: 48rem) {
+		main > header:has(> nav[data-views]) { grid-template-columns: minmax(0, 1fr) auto; }
+		main > header > nav[data-views] { grid-area: 1 / 2; align-self: end; justify-self: end; }
+	}
+
+	/* Sections: a small label that stays while its list scrolls. It sticks to the pane's
+	   edge, not to its padding, where the rows would show above it. (The paper is a gradient: Chromium paints a
+	   sticky element's plain colour a second time, lower, over a site's background.) */
 	main > section, main > artist-contact > section, artist-release section { display: grid; gap: 0.85rem; align-content: start; min-width: 0; }
-	main section > h2 { position: sticky; z-index: 6; top: -1px; display: flex; align-items: center; gap: clamp(0.75rem, 2vw, 1.5rem); padding-block: 0.7rem; background: var(--paper); font-family: var(--font-display); font-size: var(--text-section); font-weight: 700; letter-spacing: -0.01em; line-height: 1.05; }
-	main section > h2::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+	main section > h2 { position: sticky; z-index: 6; top: calc(-1px - var(--pane-top)); width: fit-content; margin-left: -0.6rem; padding: 0.6rem; border-radius: var(--radius-s); background: linear-gradient(var(--paper), var(--paper)); font-size: var(--text-section); font-weight: 700; }
 	main section > h2 a { color: inherit; text-decoration: none; }
 
 	/* Rows: on a line through the middle, which thickens under the pointer; their parts sit on the paper. */
 	:is([data-releases], [data-events]) { display: grid; gap: 1.1rem; list-style: none; }
 	/* :where(), so each kind of row's own rules (columns, gaps) win. */
 	:where([data-releases] > li, [data-events] > li > *, artist-latest) {
-		--line: var(--rule); --line-size: 1px;
+		--line: var(--hr); --line-size: 1px;
 		display: grid; gap: 0.2rem; align-items: center; text-decoration: none;
 		background: linear-gradient(var(--line), var(--line)) center / 100% var(--line-size) no-repeat; transition: background-size var(--duration) ease;
 	}
-	:is([data-releases] > li, [data-events] > li > *, artist-latest):is(:hover, :focus-within) { --line: var(--rule-strong); --line-size: 0.3rem; }
-	:is([data-releases] > li, [data-events] > li > *, artist-latest):active { --line: var(--ink); --line-size: 0.5rem; }
-	[data-releases] > li:has([data-play][aria-pressed='true']) { --line: var(--ink); --line-size: 0.35rem; }
+	:is([data-releases] > li, [data-events] > li > *, artist-latest):is(:hover, :focus-within) { --line: var(--hr-active); --line-size: 0.3rem; }
+	:is([data-releases] > li, [data-events] > li > *, artist-latest):active { --line-size: 0.5rem; }
+	[data-releases] > li:has([data-play][aria-pressed='true']) { --line: var(--hr-active); --line-size: 0.35rem; }
 	:is([data-releases] > li > a, artist-latest > a, [data-events] > li > *) > *, [data-releases] > li > :is(artist-cover, small, [data-tracks]) {
 		position: relative; z-index: 1; justify-self: start; max-width: 100%; background-color: var(--paper); box-shadow: 0.35rem 0 0 var(--paper), -0.35rem 0 0 var(--paper);
 	}
@@ -180,42 +221,87 @@
 		artist-latest > a { grid-template-columns: minmax(7rem, 0.6fr) minmax(0, 1.4fr) var(--date); gap: 0.25rem clamp(0.75rem, 2vw, 1.5rem); }
 	}
 
+	/* The same releases as covers: a grid, or a slideshow (one release at a time, swiped or scrolled
+	   sideways). The tracks' links are on the release's page. */
+	[data-releases]:is([data-view='grid'], [data-view='slides']) {
+		& > li { position: relative; display: flex; flex-direction: column; gap: 0.6rem; align-items: stretch; min-width: 0; background: none; }
+		& > li > a { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+		& > li > :is(artist-cover, small), & > li > a > * { background: none; box-shadow: none; }
+		& > li > [data-tracks] { display: none; }
+		/* Without a cover: a plain square, the play button in its middle. */
+		& > li:not([data-cover])::before { content: ''; flex: none; width: 100%; aspect-ratio: 1; background: var(--rule); }
+		& > li:not([data-cover]) > [data-play] { position: absolute; top: 0; left: calc(var(--square, 100%) / 2); margin-top: calc(var(--square, 100%) / 2); translate: -50% -50%; }
+	}
+	[data-releases][data-view='grid'] { grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(8rem, 22cqi, 15rem)), 1fr)); gap: var(--space-l) var(--space-m); }
+	[data-releases][data-view='slides'] {
+		display: flex; gap: var(--space-l); min-width: 0; padding-bottom: var(--space-m); overflow: auto hidden; overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory; scrollbar-color: var(--muted) transparent; scrollbar-width: thin;
+		/* A little of the next slide shows, so it's clear there is one. */
+		& > li { --square: min(100%, 42dvh); flex: 0 0 92%; scroll-snap-align: start; scroll-snap-stop: always; }
+		& > li:only-child { flex-basis: 100%; }
+		& > li > artist-cover, & > li:not([data-cover])::before { flex: none; width: var(--square); }
+		& h3 { font-family: var(--font-display); font-size: clamp(1.5rem, 3cqi, 2.25rem); font-weight: 700; line-height: 1.05; }
+	}
+	@container page (min-width: 48rem) {
+		[data-releases][data-view='slides'] > li { --square: min(50%, 42dvh); flex-flow: row wrap; gap: var(--space-l); align-items: end; }
+		[data-releases][data-view='slides'] > li > a { flex: 1; }
+	}
+
 	/* Home: who, then the latest release; the way on at the bottom. */
 	artist-home { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); flex: 1 0 auto; gap: var(--space-l); align-content: center; align-items: end; }
-	artist-home > header { position: relative; display: grid; gap: 0.85rem; padding-bottom: clamp(1.25rem, 3vw, 2rem); border-bottom: 1px solid var(--chrome-border); }
+	artist-home > header { position: relative; display: grid; gap: 0.85rem; padding-bottom: clamp(1.25rem, 3vw, 2rem); border-bottom: 1px solid var(--hr); }
 	artist-home hgroup { display: grid; gap: 0.85rem; }
-	artist-home hgroup > p:first-child { color: var(--muted); font-size: 0.85rem; font-style: italic; font-weight: 600; }
-	artist-home hgroup > p:last-child:not(:first-child) { color: var(--muted); font-size: clamp(0.85rem, 2.6vw, 0.95rem); }
+	artist-home hgroup > p { color: var(--muted); font-size: clamp(0.85rem, 2.6vw, 0.95rem); }
 	artist-latest { grid-template-columns: var(--touch) minmax(0, 1fr); gap: 0.2rem 1.1rem; align-self: end; }
 	artist-latest a > span { color: var(--muted); font-size: 0.85rem; font-style: italic; }
 	artist-latest a > strong { font-size: clamp(1rem, 3.6vw, 1.2rem); font-weight: 600; }
 	artist-latest a > small { font-size: 0.85rem; }
 
-	/* A release: back, kind, title; the actions on their line; the cover beside the tracks. */
-	[data-back] { display: inline-grid; grid-template-columns: var(--touch) auto; width: fit-content; min-height: var(--touch); align-items: center; border: 1px solid var(--chrome-border); border-radius: 999px; overflow: hidden; background: var(--chrome); font-size: 0.85rem; font-weight: 700; text-decoration: none; }
-	[data-back] > span { display: inline-grid; min-height: var(--touch); padding-inline: 0.9rem; place-items: center; }
-	[data-back] > span:first-child { padding-inline: 0; border-right: 1px solid var(--chrome-border); font-size: 1rem; }
-	[data-back]:is(:hover, :focus-visible) { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
-	artist-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; background: linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat; }
+	/* A release: the cover beside its title, the actions and the tracks. */
+	artist-actions { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: center; background: linear-gradient(var(--hr), var(--hr)) center / 100% 1px no-repeat; }
 	artist-actions > * { position: relative; z-index: 1; background-color: var(--paper); box-shadow: 0.45rem 0 0 var(--paper), -0.45rem 0 0 var(--paper); }
-	artist-actions > a { display: inline-flex; gap: 0.35rem; align-items: center; padding-block: 0.5rem; font-size: 0.85rem; text-decoration: none; }
-	artist-actions > a strong { font-size: 0.95rem; }
-	main > artist-actions + p { margin-top: calc(-1 * var(--space-xl) + var(--space-s)); }
-	artist-release { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: var(--space-l); align-items: start; }
-	artist-release > img { width: 100%; max-width: 28rem; aspect-ratio: 1; object-fit: cover; }
-	artist-release > div { display: grid; gap: var(--space-l); }
-	main artist-release section > h2 { position: static; padding: 0; background: none; font-family: var(--font); color: var(--muted); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.04em; line-height: inherit; }
-	main artist-release section > h2::after { content: none; }
-	[data-tracklist] { list-style: none; border-top: 1px solid var(--chrome-border); }
+	artist-actions > a { display: inline-flex; gap: 0.35rem; align-items: center; min-height: var(--touch); font-size: 0.95rem; font-weight: 600; text-decoration: none; }
+	/* The cover stays while a long tracklist scrolls beside it. */
+	artist-release { display: grid; gap: var(--space-l) clamp(1.5rem, 5cqi, 5rem); align-items: start; }
+	artist-release > img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+	artist-release > div { display: grid; gap: var(--space-l); min-width: 0; }
+	artist-release header { display: grid; gap: var(--space-s); }
+	artist-release header > p { color: var(--muted); font-size: var(--text-s); font-weight: 600; }
+	artist-release h1, main > header > h1 { font-size: clamp(1.75rem, 4cqi, 2.75rem); line-height: 1.1; }
+	artist-release artist-actions [data-play] { width: 4rem; height: 4rem; }
+	artist-release artist-actions [data-play] svg { width: 1.6rem; height: 1.6rem; }
+	@container page (min-width: 48rem) {
+		artist-release:has(> img) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+		artist-release > img { position: sticky; top: 0; max-height: 66dvh; width: auto; max-width: 100%; justify-self: end; }
+	}
+	[data-tracklist] { counter-reset: track; list-style: none; border-top: 1px solid var(--chrome-border); }
 	[data-tracklist] li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem var(--space-m); padding-block: 0.6rem; border-bottom: 1px solid var(--chrome-border); }
+	[data-tracklist] li::before { counter-increment: track; content: counter(track); min-width: 1.5rem; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+	[data-tracklist] li > span { flex: 1; }
 	[data-tracklist] li p { flex-basis: 100%; }
 
 	/* Text: the biography, a page, a release's story. */
 	[data-prose] { display: grid; gap: var(--space-m); max-width: 48rem; }
 	[data-prose] p { font-size: clamp(1.05rem, 3.4vw, 1.25rem); line-height: 1.6; }
-	artist-about { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--space-l); align-items: start; }
-	artist-about > img { width: 100%; border-radius: var(--radius-s); }
+	/* About is one screen: the photo fills the left half to its edges, the text is on the right (it scrolls
+	   there if it must). On phones, and without a photo, one after the other. */
 	artist-about [data-prose] p:first-child { font-weight: 600; }
+	main:has(> artist-about > img) {
+		padding: 0; gap: 0; scrollbar-gutter: auto;
+		& > header:has(> p), & > [data-next] { margin: var(--gutter); }
+		& > artist-about { display: grid; }
+		& [data-prose] { max-width: none; padding: clamp(1.5rem, 4vw, 3.5rem); }
+	}
+	artist-about > img { width: 100%; }
+	@media (min-width: 48rem) {
+		main:has(> artist-about > img) {
+			overflow: hidden;
+			& > artist-about { flex: 1; min-height: 0; grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); }
+			& img { height: 100%; object-fit: cover; }
+			& [data-prose] { height: 100%; align-content: safe center; overflow: auto; overscroll-behavior: contain; scrollbar-color: var(--muted) transparent; scrollbar-width: thin; }
+			& [data-prose] p { font-size: clamp(1rem, 1.3vw, 1.2rem); }
+		}
+	}
 
 	artist-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-l); }
 	artist-videos article { position: relative; display: grid; gap: var(--space-s); }
@@ -228,7 +314,7 @@
 	[data-cta]:hover { background: var(--muted); color: var(--on-ink); }
 
 	artist-empty { display: grid; gap: 0.75rem; }
-	artist-empty h2 { font-family: var(--font-display); font-size: clamp(1.9rem, 8vw, 3.75rem); font-weight: 700; letter-spacing: -0.01em; line-height: 1.05; }
+	artist-empty h2 { font-family: var(--font-display); font-size: clamp(1.5rem, 3cqi, 2.25rem); font-weight: 700; letter-spacing: -0.01em; line-height: 1.05; }
 	artist-empty p { max-width: 36rem; color: var(--muted); }
 
 	/* Profiles and links, each with its icon. */

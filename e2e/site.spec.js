@@ -32,7 +32,7 @@ test('nothing loads from a provider before Play; then it plays, and keeps playin
 	await page.getByRole('link', { name: 'Dates' }).click();
 	await expect(page).toHaveURL(/\/dates\/$/);
 	await expect(bar.getByRole('button', { name: 'Pause' })).toBeVisible();
-	// It opens upward, inside the bar: the page stays above it, uncovered.
+	// On a wide screen it opens to the right of the page, on a small one upward: the page stays uncovered.
 	const main = page.locator('main');
 	const before = await main.boundingBox();
 	await bar.getByRole('button', { name: 'Open player' }).click();
@@ -40,8 +40,11 @@ test('nothing loads from a provider before Play; then it plays, and keeps playin
 	await expect(queue.getByRole('heading', { name: 'Albums' })).toBeVisible();
 	await expect(queue.getByRole('listitem').filter({ hasText: 'First Light' })).toHaveAttribute('aria-current', 'true');
 	const after = await main.boundingBox();
-	expect(after?.height).toBeLessThan(before?.height ?? 0);
-	expect((after?.y ?? 0) + (after?.height ?? 0)).toBeLessThanOrEqual((await bar.boundingBox())?.y ?? 0);
+	expect(after?.width).toBeLessThan(before?.width ?? 0);
+	expect((after?.x ?? 0) + (after?.width ?? 0)).toBeLessThanOrEqual((await bar.boundingBox())?.x ?? 0);
+	await page.setViewportSize({ width: 400, height: 800 });
+	const small = await main.boundingBox();
+	expect((small?.y ?? 0) + (small?.height ?? 0)).toBeLessThanOrEqual((await bar.boundingBox())?.y ?? 0);
 	await page.keyboard.press('Escape');
 	await expect(queue).toBeHidden();
 	await expect(bar.getByRole('button', { name: 'Open player' })).toHaveAttribute('aria-expanded', 'false');
@@ -57,6 +60,37 @@ test('each page is in each language, and links to the others', async ({ page }) 
 	await expect(page.locator('link[rel=alternate][hreflang=es]')).toHaveAttribute('href', /\/es\/music\/first-light\/$/);
 	await page.getByRole('link', { name: 'Musik' }).first().click();
 	await expect(page.getByRole('navigation', { name: 'Weiter' })).toContainText('Example Artist live erleben');
+});
+
+test('a release leads on to others', async ({ page }) => {
+	await page.goto('/music/first-light/');
+	await page.getByRole('link', { name: 'One Song' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('One Song');
+});
+
+test('the music shows as a list, a grid or a slideshow, and the choice is kept', async ({ page }) => {
+	await page.goto('/music/');
+	const views = page.getByRole('navigation', { name: 'View' });
+	const list = page.locator('[data-releases]').first();
+	await expect(views.getByRole('link', { name: 'List' })).toHaveAttribute('aria-current', 'true');
+	await views.getByRole('link', { name: 'Slideshow' }).click();
+	await expect(page).toHaveURL(/\?view=slides$/);
+	await expect(list).toHaveCSS('scroll-snap-type', 'x mandatory');
+	await views.getByRole('link', { name: 'Grid' }).click();
+	await expect(list).toHaveAttribute('data-view', 'grid');
+	await page.goto('/music/');
+	await expect(list).toHaveAttribute('data-view', 'grid');
+});
+
+test('a section’s title sticks to the top of the pane, with no row above it', async ({ page }) => {
+	await page.setViewportSize({ width: 900, height: 420 });
+	await page.goto('/music/');
+	const gap = await page.locator('main').evaluate((main) => {
+		const title = /** @type {HTMLElement} */ (main.querySelector('section > h2'));
+		main.scrollTop += title.getBoundingClientRect().top - main.getBoundingClientRect().top + 20;
+		return title.getBoundingClientRect().top - main.getBoundingClientRect().top;
+	});
+	expect(Math.abs(gap)).toBeLessThanOrEqual(1);
 });
 
 // GitLab Pages answers an unknown address with 404.html, a copy of /not-found/ (artist build).

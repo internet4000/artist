@@ -8,7 +8,7 @@
 	let { data } = $props();
 </script>
 
-<PageHead title={data.ui.videos} intro={data.text.intro} />
+<PageHead section title={data.ui.videos} intro={data.text.intro} />
 <artist-videos>
 	{#each data.videos as video (video.slug)}
 		<article>

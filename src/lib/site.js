@@ -123,7 +123,13 @@ export function createSite(config, files) {
 			const slug = clean.slice(at('music').length + 1);
 			const all = releases(locale);
 			const release = all.find((r) => r.slug === slug);
-			if (release) return { view: /** @type {const} */ ('release'), path: clean, text: texts.music, release };
+			if (release) {
+				// The four that follow in the music page's order, from the top again after the last.
+				const list = groups(all).flatMap((g) => g.items);
+				const at = list.findIndex((r) => r.slug === slug);
+				const others = [...list.slice(at + 1), ...list.slice(0, at)].slice(0, 4);
+				return { view: /** @type {const} */ ('release'), path: clean, text: texts.music, release, others };
+			}
 		}
 		if (is('videos')) return { view: /** @type {const} */ ('videos'), path: clean, text: texts.videos, videos: videos(locale) };
 		if (is('dates')) return { view: /** @type {const} */ ('dates'), path: clean, text: texts.dates, ...events(locale), pages: pages(locale).filter((p) => p.place === 'dates') };

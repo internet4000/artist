@@ -9,7 +9,7 @@
 	const { artist, ui } = $derived(data);
 </script>
 
-<PageHead title={ui.contact} intro={data.text.intro} />
+<PageHead section title={ui.contact} intro={data.text.intro} />
 <artist-contact>
 	{#if artist.links.length}
 		<section>

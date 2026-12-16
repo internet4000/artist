@@ -8,7 +8,7 @@ It's a package: each artist's site installs it, holds only its own content, and 
 
 - **A frame**: the name and the menu on top, the page in a pane that scrolls, the player bar and a footer with the languages and the profiles' icons.
 - **Home**: who (where, what, genres), the latest release ready to play, the next dates.
-- **Music**: releases grouped by kind (albums, EPs, singles, tracks, mixes), as rows; each release has its page with play, where else to listen, tracks (with their own links), label and story.
+- **Music**: releases grouped by kind (albums, EPs, singles, tracks, mixes), as a list, a grid of covers or a slideshow (the visitor chooses); each release has its page with play, where else to listen, tracks (with their own links), label and story.
 - **A player that keeps playing** while visitors move around the site, with a queue of every release that can play, previous, next and shuffle. It plays the first address of a release that can be embedded: Bandcamp, SoundCloud, Spotify or YouTube; SoundCloud, YouTube and Spotify show their time and are controlled from the bar.
 - **Dates** (upcoming, or where to follow them; past ones; pages for organisers such as a rider), **Videos**, **About**, **Contact** (profiles, booking), and **free pages**, each in the menu, on the dates or contact page, or only at their address. A section without content stays out of the menu until it has some.
 - **Languages**: English, Spanish, French, German and Romanian interface out of the box; any other can be added and translated in the CMS. The first language lives at `/`, the others at `/es/`, `/fr/`…
@@ -52,7 +52,7 @@ It's a package: each artist's site installs it, holds only its own content, and 
 
 ## Make it look like the artist
 
-Colours (background, text, accent) are content: *Settings › Artist › Colours*. Anything else goes in `src/theme.js` (optional), which the layout and the CMS preview both use:
+Every site has the same features; its look is its own. Colours (background, text, accent) are content: *Settings › Artist › Colours*. Anything else goes in `src/theme.js` (optional), which the layout and the CMS preview both use:
 
 ```js
 import './theme.css'; // fonts, tokens (--link, --font-display…), any rule: it wins over the package's (layered) CSS
@@ -66,6 +66,15 @@ export default {
 ```
 
 and in `src/routes/[[lang=locale]]/+layout.svelte`: `import theme from '../../theme.js'` and `<Layout {data} {theme}>`.
+
+The tokens are in [tokens.css](src/lib/styles/tokens.css). The ones that change a site's character most:
+
+| Token | What it does |
+|---|---|
+| `--hr`, `--hr-active`, `--hr-mark` | the horizontal rules, the one of the row under the pointer, the square under a title; `transparent` removes them |
+| `--frame-line` | the frame's outlines, blended so they're the opposite of what's behind; `#fff` is the full opposite |
+| `--veil` | what covers the background so the text stays readable |
+| `--chrome`, `--chrome-border` | the bars' surface, and the lines inside them |
 
 ## Update
 

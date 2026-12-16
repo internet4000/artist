@@ -17,6 +17,16 @@
 		--chrome: color-mix(in srgb, var(--paper) 70%, transparent);
 		--chrome-border: color-mix(in srgb, var(--ink) 12%, transparent);
 		--panel: color-mix(in srgb, var(--paper) 80%, transparent);
+		/* Over a site's background (theme.js), so the text stays readable. */
+		--veil: color-mix(in srgb, var(--panel) 84%, transparent);
+		/* The frame's outlines are blended (difference): the opposite of what's below them. White is the full
+		   opposite, a more transparent white is softer. */
+		--frame-line: rgb(255 255 255 / 0.16);
+		/* Horizontal rules: under a page's head, through a row, and through the row
+		   under the pointer or playing; and the head's little square. "transparent" removes them. */
+		--hr: var(--rule);
+		--hr-active: var(--rule-strong);
+		--hr-mark: var(--ink);
 		--elevation: 0 0.6rem 2rem color-mix(in srgb, #101010 16%, transparent);
 		--blur: blur(20px) saturate(160%);
 
@@ -26,7 +36,7 @@
 		--text-s: 0.875rem;
 		--text-m: 1rem;
 		--text-l: clamp(1.05rem, 3.4vw, 1.25rem);
-		--text-section: clamp(1.75rem, 6vw, 2.75rem);
+		--text-section: 1rem;
 		--text-xl: clamp(2.75rem, 14vw, 5.75rem);
 		--leading: 1.45;
 

@@ -1,8 +1,8 @@
 <script>
 	// The player bar at the bottom of every page: the current release, play/pause, its time. It opens
-	// upward into a panel with the provider's player, previous/next, shuffle and the queue (every release
-	// that can play, in the music page's groups). The bar grows and the page above gets shorter: nothing
-	// covers it.
+	// into a panel with the provider's player, previous/next, shuffle and the queue (every release that can
+	// play, in the music page's groups): upward, or to the right of the page on wide screens (base.css).
+	// The page gets shorter or narrower: nothing covers it.
 	// Nothing is loaded from a provider before the first press of Play.
 	import { onMount, tick } from 'svelte';
 	import { player, attach, toggle, step, clock, isCurrent } from '../player.svelte.js';

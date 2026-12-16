@@ -50,7 +50,7 @@ const slugOf = (/** @type {any} */ entry) => entry.get('slug') || 'new';
 const pages = {
 	releases: (/** @type {any} */ entry) => {
 		const release = releaseOf(slugOf(entry), fieldsOf(entry));
-		return { view: 'release', path: `${layout.paths.music}/${release.slug}`, text: layout.texts.music, release };
+		return { view: 'release', path: `${layout.paths.music}/${release.slug}`, text: layout.texts.music, release, others: [] };
 	},
 	events: (/** @type {any} */ entry) => {
 		const event = eventOf(slugOf(entry), fieldsOf(entry));

@@ -10,7 +10,7 @@
 	const { ui } = $derived(data);
 </script>
 
-<PageHead title={ui.dates} intro={data.text.intro} />
+<PageHead section title={ui.dates} intro={data.text.intro} />
 
 {#if data.upcoming.length}
 	<section>

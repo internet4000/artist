@@ -61,4 +61,6 @@
 		{/if}
 		<p>© {new Date().getUTCFullYear()} {artist.name}</p>
 	</footer>
+
+	{#each ['header', 'main', 'player', 'footer'] as of (of)}<artist-line data-of={of} aria-hidden="true"></artist-line>{/each}
 </artist-frame>
