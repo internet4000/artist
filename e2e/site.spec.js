@@ -68,18 +68,18 @@ test('a release leads on to others', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('One Song');
 });
 
-test('the music shows as a list, a grid or a slideshow, and the choice is kept', async ({ page }) => {
+test('the music shows as a grid, a list or a slideshow, and the choice is kept', async ({ page }) => {
 	await page.goto('/music/');
 	const views = page.getByRole('navigation', { name: 'View' });
 	const list = page.locator('[data-releases]').first();
-	await expect(views.getByRole('link', { name: 'List' })).toHaveAttribute('aria-current', 'true');
+	await expect(views.getByRole('link', { name: 'Grid' })).toHaveAttribute('aria-current', 'true');
 	await views.getByRole('link', { name: 'Slideshow' }).click();
 	await expect(page).toHaveURL(/\?view=slides$/);
 	await expect(list).toHaveCSS('scroll-snap-type', 'x mandatory');
-	await views.getByRole('link', { name: 'Grid' }).click();
-	await expect(list).toHaveAttribute('data-view', 'grid');
+	await views.getByRole('link', { name: 'List' }).click();
+	await expect(list).toHaveAttribute('data-view', 'list');
 	await page.goto('/music/');
-	await expect(list).toHaveAttribute('data-view', 'grid');
+	await expect(list).toHaveAttribute('data-view', 'list');
 });
 
 test('a section’s title sticks to the top of the pane, with no row above it', async ({ page }) => {

@@ -1,6 +1,6 @@
 <script>
-	// Music: the releases in groups of one kind (albums, tracks, mixes…), newest group first; as a list,
-	// a grid of covers or a slideshow. The view is in the address (?view=grid), and remembered.
+	// Music: the releases in groups of one kind (albums, tracks, mixes…), newest group first; as a grid
+	// of covers (the default), a list or a slideshow. The view is in the address (?view=grid), and remembered.
 	import { page } from '$app/state';
 	import PageHead from './PageHead.svelte';
 	import ReleaseRow from './ReleaseRow.svelte';
@@ -12,9 +12,9 @@
 	const views = /** @type {const} */ ({ list: 'viewList', grid: 'viewGrid', slides: 'viewSlides' });
 	const KEY = 'artist:music-view';
 	/** @type {keyof typeof views} */
-	let view = $state('list');
+	let view = $state('grid');
 	const known = (/** @type {string | null} */ v) => (v && Object.hasOwn(views, v) ? /** @type {keyof typeof views} */ (v) : null);
-	// In an effect: the page is prerendered without a query, as a list. Storage may be blocked.
+	// In an effect: the page is prerendered without a query, as a grid. Storage may be blocked.
 	$effect(() => {
 		const asked = known(page.url.searchParams.get('view'));
 		let kept = null;
@@ -22,7 +22,7 @@
 			if (asked) localStorage.setItem(KEY, asked);
 			else kept = known(localStorage.getItem(KEY));
 		} catch {}
-		view = asked ?? kept ?? 'list';
+		view = asked ?? kept ?? 'grid';
 	});
 </script>
 

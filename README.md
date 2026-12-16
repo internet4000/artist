@@ -8,7 +8,7 @@ It's a package: each artist's site installs it, holds only its own content, and 
 
 - **A frame**: the name and the menu on top, the page in a pane that scrolls, the player bar and a footer with the languages and the profiles' icons.
 - **Home**: who (where, what, genres), the latest release ready to play, the next dates.
-- **Music**: releases grouped by kind (albums, EPs, singles, tracks, mixes), as a list, a grid of covers or a slideshow (the visitor chooses); each release has its page with play, where else to listen, tracks (with their own links), label and story.
+- **Music**: releases grouped by kind (albums, EPs, singles, tracks, mixes), as a grid of covers, a list or a slideshow (the visitor chooses, grid first); each release has its page with play, where else to listen, tracks (with their own links), label and story.
 - **A player that keeps playing** while visitors move around the site, with a queue of every release that can play, previous, next and shuffle. It plays the first address of a release that can be embedded: Bandcamp, SoundCloud, Spotify or YouTube; SoundCloud, YouTube and Spotify show their time and are controlled from the bar.
 - **Dates** (upcoming, or where to follow them; past ones; pages for organisers such as a rider), **Videos**, **About**, **Contact** (profiles, booking), and **free pages**, each in the menu, on the dates or contact page, or only at their address. A section without content stays out of the menu until it has some.
 - **Languages**: English, Spanish, French, German and Romanian interface out of the box; any other can be added and translated in the CMS. The first language lives at `/`, the others at `/es/`, `/fr/`…
