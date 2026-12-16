@@ -6,6 +6,7 @@ import path from 'node:path';
 import { sveltekit } from '@sveltejs/kit/vite';
 import adapter from '@sveltejs/adapter-static';
 import { createSite } from './site.js';
+import { images } from './images.js';
 import { SCRIPTS } from './controllers.js';
 
 /** The content files, read from disk the way import.meta.glob gives them to the site. */
@@ -25,7 +26,7 @@ export const PLAYERS = ['https://bandcamp.com', 'https://w.soundcloud.com', 'htt
 export function artist(config) {
 	const site = createSite(config, readContent());
 	const base = /** @type {'' | `/${string}`} */ (process.env.BASE_PATH?.replace(/\/$/, '') ?? '');
-	return sveltekit({
+	const kit = sveltekit({
 		adapter: adapter({ fallback: '404.html', strict: true }),
 		paths: { base, relative: false },
 		csp: /** @type {any} */ ({
@@ -49,4 +50,5 @@ export function artist(config) {
 			handleUnseenRoutes: 'ignore',
 		},
 	});
+	return [images(), kit];
 }

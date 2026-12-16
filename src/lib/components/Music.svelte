@@ -12,7 +12,7 @@
 	const views = /** @type {const} */ ({ list: 'viewList', grid: 'viewGrid', slides: 'viewSlides' });
 	const KEY = 'artist:music-view';
 	const all = $derived(data.groups.flatMap((g) => g.items));
-	const first = $derived(all.filter((r) => r.cover).length * 2 >= all.length ? 'grid' : 'list');
+	const first = $derived(/** @type {keyof typeof views} */ (all.filter((r) => r.cover).length * 2 >= all.length ? 'grid' : 'list'));
 	/** @type {keyof typeof views | null} */
 	let chosen = $state(null);
 	const view = $derived(chosen ?? first);
@@ -38,11 +38,11 @@
 		</nav>
 	{/snippet}
 </PageHead>
-{#each data.groups as group (group.kind)}
+{#each data.groups as group, g (group.kind)}
 	<section>
 		<h2>{data.ui[plural[group.kind]]}</h2>
 		<ol data-releases data-view={view}>
-			{#each group.items as release (release.slug)}<ReleaseRow {release} where={data} heading />{/each}
+			{#each group.items as release, i (release.slug)}<ReleaseRow {release} where={data} heading {view} eager={g === 0 && i < (view === 'slides' ? 1 : 4)} />{/each}
 		</ol>
 	</section>
 {/each}

@@ -10,3 +10,8 @@ declare const CMS: {
 	registerPreviewTemplate: (name: string, component: (props: any) => unknown) => void;
 	registerPreviewStyle: (url: string) => void;
 };
+
+declare module 'virtual:artist-images' {
+	const images: Record<string, import('../images.js').Image>;
+	export default images;
+}

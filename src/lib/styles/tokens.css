@@ -10,6 +10,9 @@
 		--link: var(--ink);
 		/* Text on an ink-filled surface (the current tab, a pressed button). */
 		--on-ink: var(--paper);
+		/* What is filled: the current tab, the chosen view, Play, a button under the pointer; and its text. */
+		--highlight: var(--ink);
+		--on-highlight: var(--on-ink);
 
 		--muted: color-mix(in srgb, var(--ink) 64%, var(--paper));
 		--rule: color-mix(in srgb, var(--ink) 22%, transparent);

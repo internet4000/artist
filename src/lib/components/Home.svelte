@@ -1,6 +1,7 @@
 <script>
 	// Home: who (the name, the genres), the intro, the latest release ready to play (a card with its cover, or a row), the next dates.
-	import { href, longDate, media } from '../links.js';
+	import Img from './Img.svelte';
+	import { href, longDate } from '../links.js';
 	import PlayButton from './PlayButton.svelte';
 	import EventRow from './EventRow.svelte';
 
@@ -26,7 +27,7 @@
 		<artist-latest data-cover={latest.cover ? '' : undefined}>
 			{#if latest.cover}
 				<artist-cover>
-					<img src={media(latest.cover)} alt={latest.coverAlt} width="600" height="600" decoding="async" />
+					<Img src={latest.cover} alt={latest.coverAlt} sizes="(min-width: 48rem) 13rem, 34vw" eager />
 					{@render play()}
 				</artist-cover>
 			{:else}{@render play()}{/if}

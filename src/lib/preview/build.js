@@ -8,6 +8,7 @@ import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { createSite } from '../site.js';
 import { readContent } from '../vite.js';
+import { images } from '../images.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -19,7 +20,7 @@ export default defineConfig(async () => {
 	const theme = fs.existsSync(own) ? own : path.join(here, 'no-theme.js');
 	return /** @type {import('vite').UserConfig} */ ({
 		configFile: false,
-		plugins: [svelte({ configFile: false, compilerOptions: { css: 'external' } })],
+		plugins: [images(), svelte({ configFile: false, compilerOptions: { css: 'external' } })],
 		resolve: {
 			alias: {
 				'$app/paths': path.join(here, 'paths.js'),

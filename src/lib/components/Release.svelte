@@ -2,7 +2,8 @@
 	// A release: the cover, and beside it (under it on phones) all the rest: kind and date, title, play and
 	// where else to listen, the tracks (with their own links when they have some), its story and label.
 	// Then other releases, so the page leads on. No words that only name what is seen: they're for screen readers.
-	import { href, media, longDate } from '../links.js';
+	import Img from './Img.svelte';
+	import { href, longDate } from '../links.js';
 	import PlayButton from './PlayButton.svelte';
 	import Icon from './Icon.svelte';
 	import ReleaseRow from './ReleaseRow.svelte';
@@ -18,7 +19,7 @@
 </script>
 
 <artist-release>
-	{#if release.cover}<img src={media(release.cover)} alt={release.coverAlt} width="600" height="600" decoding="async" fetchpriority="high" />{/if}
+	{#if release.cover}<Img src={release.cover} alt={release.coverAlt} sizes="(min-width: 48rem) 45vw, 92vw" eager />{/if}
 	<div>
 		<header>
 			<p>{ui[release.kind]} · <time datetime={release.date}>{longDate(release.date, data.dates)}</time></p>
@@ -51,7 +52,7 @@
 {#if data.others.length}
 	<section aria-label={fill(ui.nextMusic, { name: data.artist.name })}>
 		<ol data-releases data-view={view}>
-			{#each data.others as other (other.slug)}<ReleaseRow release={other} where={data} />{/each}
+			{#each data.others as other (other.slug)}<ReleaseRow release={other} where={data} {view} />{/each}
 		</ol>
 	</section>
 {/if}

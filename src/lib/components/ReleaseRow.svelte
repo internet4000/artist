@@ -1,11 +1,14 @@
 <script>
 	// A release in a list: play, date and title; with its cover, its tracks' links and label when it has them.
-	import { href, media, longDate } from '../links.js';
+	import Img from './Img.svelte';
+	import { href, longDate } from '../links.js';
 	import PlayButton from './PlayButton.svelte';
 	import Icon from './Icon.svelte';
 
-	/** @type {{ release: import('../site.js').Release, where: import('../site.js').LayoutData, heading?: boolean }} */
-	let { release, where, heading = false } = $props();
+	/** @type {{ release: import('../site.js').Release, where: import('../site.js').LayoutData, heading?: boolean, view?: 'list' | 'grid' | 'slides', eager?: boolean }} */
+	let { release, where, heading = false, view = 'list', eager = false } = $props();
+	/** How wide a cover is in each view (base.css). */
+	const SIZES = { list: '6rem', grid: '(min-width: 48rem) 18rem, 46vw', slides: '(min-width: 48rem) 28rem, 88vw' };
 	const link = $derived(href(where, `${where.paths.music}/${release.slug}`));
 	const item = $derived(release.embed ? { slug: release.slug, title: release.title, kind: release.kind, href: link, cover: release.cover, embed: release.embed } : null);
 	const withLinks = $derived(release.tracks.filter((t) => t.links.length));
@@ -14,7 +17,7 @@
 <li data-cover={release.cover ? '' : undefined}>
 	{#if release.cover}
 		<artist-cover>
-			<img src={media(release.cover)} alt={release.coverAlt} width="600" height="600" loading="lazy" decoding="async" />
+			<Img src={release.cover} alt={release.coverAlt} sizes={SIZES[view]} {eager} />
 			{#if item}<PlayButton {item} ui={where.ui} />{/if}
 		</artist-cover>
 	{:else if item}

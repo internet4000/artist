@@ -1,13 +1,13 @@
 <script>
 	// The player bar at the bottom of every page: the current release, play/pause, its time. It opens
-	// into a panel with the provider's player, previous/next, shuffle and the queue (every release that can
-	// play, in the music page's groups): upward, or to the right of the page on wide screens (base.css).
+	// into a panel with the provider's player on top, the queue (every release that can play, in the music
+	// page's groups), which scrolls between, and shuffle, previous and next at the bottom: upward, or to the right of the page on wide screens (base.css).
 	// The page gets shorter or narrower: nothing covers it.
 	// Nothing is loaded from a provider before the first press of Play.
+	import Img from './Img.svelte';
 	import { onMount, tick } from 'svelte';
 	import { player, attach, toggle, step, clock, isCurrent } from '../player.svelte.js';
 	import { controllerFor, plain, providerNames } from '../controllers.js';
-	import { media } from '../links.js';
 
 	/** @type {{ ui: import('../i18n.js').Messages, queue: import('../player.svelte.js').Playing[], name: string }} */
 	let { ui, queue, name } = $props();
@@ -109,17 +109,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape closes the panel, from anywhere in it) -->
 	<artist-player aria-label={ui.player} role="region" data-open={player.open ? '' : undefined} onkeydown={(/** @type {KeyboardEvent} */ e) => e.key === 'Escape' && player.open && close()}>
 		<div id="player-panel" hidden={!player.open} data-panel>
-			<div>
-				<artist-embed bind:this={mount} data-video={current?.embed.video ? '' : undefined}></artist-embed>
-				<nav aria-label={ui.player}>
-					<button type="button" onclick={() => (player.shuffle = !player.shuffle)} aria-label={ui.shuffle} aria-pressed={player.shuffle}>
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5c4.5 0 4.5 10 9 10H20M17 4l3 3-3 3M4 17h3.5c1.8 0 2.9-1.6 4-3.5M17 14l3 3-3 3" data-stroke /></svg>
-					</button>
-					<button type="button" onclick={() => step(-1)} aria-label={ui.previous}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zM9 12l9-6v12z" /></svg></button>
-					{#if controls}<button type="button" onclick={() => toggle()} aria-label={playing ? ui.pause : ui.play} aria-pressed={playing} data-main>{@render playIcon()}</button>{/if}
-					<button type="button" onclick={() => step(1)} aria-label={ui.next}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 9 6-9 6zM16 6h2v12h-2z" /></svg></button>
-				</nav>
-			</div>
+			<artist-embed bind:this={mount} data-video={current?.embed.video ? '' : undefined}></artist-embed>
 			{#if player.queue.length}
 				<section aria-labelledby="queue-title">
 					<h2 id="queue-title">{ui.queue}</h2>
@@ -129,7 +119,7 @@
 							{#each group.items as { item } (item.embed.src)}
 								<li aria-current={isCurrent(item) ? 'true' : undefined}>
 									<button type="button" onclick={() => toggle(item)}>
-										{#if coverOf(item)}<img src={media(coverOf(item))} alt="" width="40" height="40" loading="lazy" decoding="async" />{:else}<span aria-hidden="true"></span>{/if}
+										{#if coverOf(item)}<Img src={coverOf(item)} sizes="2.5rem" />{:else}<span aria-hidden="true"></span>{/if}
 										<strong>{item.title}</strong>
 										{#if isCurrent(item)}<svg viewBox="0 0 24 24" aria-label={ui.nowPlaying} role="img" data-now><path d="M5 18V10h3v8zM10.5 18V6h3v12zM16 18v-5h3v5z" /></svg>{/if}
 									</button>
@@ -139,11 +129,19 @@
 					{/each}
 				</section>
 			{/if}
+			<nav aria-label={ui.player}>
+				<button type="button" onclick={() => (player.shuffle = !player.shuffle)} aria-label={ui.shuffle} aria-pressed={player.shuffle}>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5c4.5 0 4.5 10 9 10H20M17 4l3 3-3 3M4 17h3.5c1.8 0 2.9-1.6 4-3.5M17 14l3 3-3 3" data-stroke /></svg>
+				</button>
+				<button type="button" onclick={() => step(-1)} aria-label={ui.previous}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zM9 12l9-6v12z" /></svg></button>
+				{#if controls}<button type="button" onclick={() => toggle()} aria-label={playing ? ui.pause : ui.play} aria-pressed={playing} data-main>{@render playIcon()}</button>{/if}
+				<button type="button" onclick={() => step(1)} aria-label={ui.next}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 9 6-9 6zM16 6h2v12h-2z" /></svg></button>
+			</nav>
 		</div>
 		<div data-bar>
 			<button type="button" onclick={() => toggle()} aria-label={playing ? ui.pause : ui.play} aria-pressed={playing}>{@render playIcon()}</button>
 			<button type="button" onclick={() => (player.open ? close() : open())} aria-controls="player-panel" aria-expanded={player.open} data-summary>
-				{#if cover}<img src={media(cover)} alt="" width="40" height="40" decoding="async" />{/if}
+				{#if cover}<Img src={cover} sizes="2.5rem" />{/if}
 				<span>
 					<strong>{title}</strong>
 					<small>
