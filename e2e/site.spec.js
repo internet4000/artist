@@ -126,3 +126,10 @@ test('the CMS opens without errors, and previews an entry as the site shows it',
 	await expect(preview.getByRole('link', { name: 'Dates' })).toBeVisible();
 	expect(problems).toEqual([]);
 });
+
+test('the player is not there until something plays', async ({ page }) => {
+	await page.goto('/music/');
+	await expect(page.locator('artist-player')).toHaveCount(0);
+	await page.locator('main button[data-play]').first().click();
+	await expect(page.locator('artist-player')).toBeVisible();
+});

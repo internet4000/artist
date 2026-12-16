@@ -1,5 +1,6 @@
 <script>
-	// The player bar at the bottom of every page: the current release, play/pause, its time. It opens
+	// The player bar at the bottom of every page, from the first press of Play: the current release,
+	// play/pause, its time. It opens
 	// into a panel with the provider's player on top, the queue (every release that can play, in the music
 	// page's groups), which scrolls between, and shuffle, previous and next at the bottom: upward, or to the right of the page on wide screens (base.css).
 	// The page gets shorter or narrower: nothing covers it.
@@ -18,7 +19,7 @@
 	let controller = null;
 	let loading = 0;
 
-	const current = $derived(player.current ?? player.queue[0] ?? queue[0] ?? null);
+	const current = $derived(player.current);
 	const kind = (/** @type {string | undefined} */ k) => (k && k in ui ? ui[/** @type {keyof typeof ui} */ (k)] : (k ?? ''));
 
 	async function load(/** @type {import('../player.svelte.js').Playing} */ item) {
@@ -88,7 +89,7 @@
 		item ? item.cover || player.queue.find((q) => q.embed.src === item.embed.src)?.cover || queue.find((q) => q.embed.src === item.embed.src)?.cover || '' : '';
 	const cover = $derived(coverOf(current));
 	// The bar's own Play works only when the provider takes remote control (not Bandcamp's player).
-	const controls = $derived(!player.current || player.remote);
+	const controls = $derived(player.remote);
 	/** The queue in groups of one kind, as on the music page (it comes in that order). */
 	const plural = /** @type {Record<string, string>} */ ({ album: 'albums', ep: 'eps', single: 'singles', track: 'tracks', mix: 'mixes', video: 'videos' });
 	const grouped = $derived(

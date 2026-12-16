@@ -178,7 +178,7 @@
 	nav[data-views] a:is(:hover, :focus-visible, [aria-current]) { background: var(--highlight); color: var(--on-highlight); }
 	main > header:has(> nav[data-views]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem var(--space-m); }
 	main > header:has(> nav[data-views]) > h1 { white-space: nowrap; }
-	main > header:has(> nav[data-views]) > p { order: 1; flex-basis: 100%; }
+	main > header:has(> nav[data-views]) > p { order: 1; flex-basis: 100%; max-width: none; padding-right: max(0px, 100% - var(--measure)); }
 
 	/* Sections: a small label that stays while its list scrolls. It sticks to the pane's
 	   edge, not to its padding, where the rows would show above it. (The paper is a gradient: Chromium paints a
