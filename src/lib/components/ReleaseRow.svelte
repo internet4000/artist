@@ -1,7 +1,7 @@
 <script>
-	// A release in a list: play, date and title; with its cover, its tracks' links and label when it has them.
+	// A release in a list: play, title and date; with its cover, its tracks' links and label when it has them.
 	import Img from './Img.svelte';
-	import { href, longDate } from '../links.js';
+	import { href, longDate, year } from '../links.js';
 	import PlayButton from './PlayButton.svelte';
 	import Icon from './Icon.svelte';
 
@@ -24,8 +24,8 @@
 		<PlayButton {item} ui={where.ui} />
 	{/if}
 	<a href={link}>
-		<time datetime={release.date}>{longDate(release.date, where.dates)}</time>
 		{#if heading}<h3>{release.title}</h3>{:else}<strong>{release.title}</strong>{/if}
+		<time datetime={release.date}>{view === 'list' ? longDate(release.date, where.dates) : year(release.date)}</time>
 	</a>
 	{#if withLinks.length}
 		<div aria-label={where.ui.tracklist} data-tracks>

@@ -1,5 +1,5 @@
 <script>
-	// A release: the cover, and beside it (under it on phones) all the rest: kind and date, title, play and
+	// A release: the cover, and beside it (under it on phones) all the rest: title, kind and date, play and
 	// where else to listen, the tracks (with their own links when they have some), its story and label.
 	// Then other releases, so the page leads on. No words that only name what is seen: they're for screen readers.
 	import Img from './Img.svelte';
@@ -22,8 +22,8 @@
 	{#if release.cover}<Img src={release.cover} alt={release.coverAlt} sizes="(min-width: 48rem) 45vw, 92vw" eager />{/if}
 	<div>
 		<header>
-			<p>{ui[release.kind]} · <time datetime={release.date}>{longDate(release.date, data.dates)}</time></p>
 			<h1>{release.title}</h1>
+			<p>{ui[release.kind]} · <time datetime={release.date}>{longDate(release.date, data.dates)}</time></p>
 		</header>
 		<artist-actions role="group" aria-label={ui.listenOn}>
 			{#if release.embed}<PlayButton wide title={ui.playerPrivacy.replace('{name}', playsFrom)} item={{ slug: release.slug, title: release.title, kind: release.kind, href: here, cover: release.cover, embed: release.embed }} {ui} />{/if}

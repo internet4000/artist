@@ -1,7 +1,7 @@
 <script>
 	// Home: who (the name, the genres), the intro, the latest release ready to play (a card with its cover, or a row), the next dates.
 	import Img from './Img.svelte';
-	import { href, longDate } from '../links.js';
+	import { href, longDate, year } from '../links.js';
 	import PlayButton from './PlayButton.svelte';
 	import EventRow from './EventRow.svelte';
 
@@ -34,7 +34,7 @@
 			<a href={link}>
 				<span>{ui.latestRelease}</span>
 				<strong>{latest.title}</strong>
-				<small>{longDate(latest.date, data.dates)}</small>
+				<small>{latest.cover ? year(latest.date) : longDate(latest.date, data.dates)}</small>
 			</a>
 		</artist-latest>
 	{/if}

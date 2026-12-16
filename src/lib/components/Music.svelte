@@ -3,6 +3,7 @@
 	// of covers, a list or a slideshow. It opens as a grid when at least half of them have a cover. The view is in the address (?view=grid), and remembered.
 	import { page } from '$app/state';
 	import PageHead from './PageHead.svelte';
+	import PlayButton from './PlayButton.svelte';
 	import ReleaseRow from './ReleaseRow.svelte';
 
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'music' }> }} */
@@ -13,6 +14,8 @@
 	const KEY = 'artist:music-view';
 	const all = $derived(data.groups.flatMap((g) => g.items));
 	const first = $derived(/** @type {keyof typeof views} */ (all.filter((r) => r.cover).length * 2 >= all.length ? 'grid' : 'list'));
+	/** The artist's profiles that play as a whole (Spotify, SoundCloud), from Settings › Artist › Links. */
+	const profiles = $derived(data.artist.links.filter((l) => l.embed));
 	/** @type {keyof typeof views | null} */
 	let chosen = $state(null);
 	const view = $derived(chosen ?? first);
@@ -46,3 +49,13 @@
 		</ol>
 	</section>
 {/each}
+{#if profiles.length}
+	<section>
+		<h2>{data.ui.listenOn}</h2>
+		<artist-actions>
+			{#each profiles as l (l.url)}
+				{#if l.embed}<PlayButton label={l.name} title={data.ui.playerPrivacy.replace('{name}', l.name)} item={{ slug: l.provider, title: l.name, href: l.url, embed: l.embed }} ui={data.ui} />{/if}
+			{/each}
+		</artist-actions>
+	</section>
+{/if}

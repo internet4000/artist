@@ -49,8 +49,9 @@
 		await tick();
 		if (ticket !== loading || !mount) return;
 		player.remote = remote;
-		// A player without remote control is played from its own button, and a video is watched: show them.
-		if (!remote || item.embed.video) open();
+		// A player without remote control is played from its own button, a video is watched, and in a whole
+		// profile (no kind) visitors choose: show them.
+		if (!remote || item.embed.video || !item.kind) open();
 		try {
 			const made = await create(mount, item.embed, events);
 			if (ticket !== loading) return made.destroy();
@@ -146,10 +147,10 @@
 				<span>
 					<strong>{title}</strong>
 					<small>
-						{kind(current.kind)}
-						{#if player.status === 'failed'}· {ui.unavailable}
-						{:else if player.current && !player.remote}· {ui.listenOn} {providerNames[player.current.embed.provider] ?? player.current.embed.provider}
-						{:else if player.current}· {clock(player.position)} / <span aria-label="{ui.duration}: {duration}">{duration}</span>{/if}
+						{#if current.kind}{kind(current.kind)} ·{/if}
+						{#if player.status === 'failed'}{ui.unavailable}
+						{:else if player.current && !player.remote}{ui.listenOn} {providerNames[player.current.embed.provider] ?? player.current.embed.provider}
+						{:else}{clock(player.position)} / <span aria-label="{ui.duration}: {duration}">{duration}</span>{/if}
 					</small>
 				</span>
 			</button>

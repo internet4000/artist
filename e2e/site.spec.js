@@ -133,3 +133,11 @@ test('the player is not there until something plays', async ({ page }) => {
 	await page.locator('main button[data-play]').first().click();
 	await expect(page.locator('artist-player')).toBeVisible();
 });
+
+test('the music page ends with the profiles that play as a whole, in the same player', async ({ page }) => {
+	await page.goto('/music/');
+	const profile = page.locator('main button[data-wide]').first();
+	await expect(page.locator('artist-embed iframe')).toHaveCount(0);
+	await profile.click();
+	await expect(page.locator('artist-embed iframe')).toHaveAttribute('src', /spotify|soundcloud/);
+});
