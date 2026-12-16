@@ -73,10 +73,10 @@ export function eventOf(/** @type {string} */ slug, /** @type {Data} */ e) {
 	return { slug, title: e.title ?? '', date: day(e.date), venue: e.venue ?? '', city: e.city ?? '', country: e.country ?? '', url: e.url ?? '' };
 }
 
-/** A free page. `place`: in the menu, on the dates page (for organisers), on the contact page, or only at its address. */
+/** A free page. `place`: in the menu, on the dates page (for organisers), on the contact page, in the footer (legal notice, privacy), or only at its address. */
 export function pageOf(/** @type {string} */ slug, /** @type {Data} */ p) {
-	const place = ['menu', 'dates', 'contact', 'none'].includes(p.place) ? p.place : p.menu === false ? 'none' : 'menu';
-	return { slug, title: p.title ?? slug, body: html(p.body), place: /** @type {'menu' | 'dates' | 'contact' | 'none'} */ (place), order: Number(p.order ?? 100) };
+	const place = ['menu', 'dates', 'contact', 'footer', 'none'].includes(p.place) ? p.place : p.menu === false ? 'none' : 'menu';
+	return { slug, title: p.title ?? slug, body: html(p.body), place: /** @type {'menu' | 'dates' | 'contact' | 'footer' | 'none'} */ (place), order: Number(p.order ?? 100) };
 }
 
 /** Newest first. */

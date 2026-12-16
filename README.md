@@ -10,7 +10,7 @@ It's a package: each artist's site installs it, holds only its own content, and 
 - **Home**: who (where, what, genres), the latest release ready to play, the next dates.
 - **Music**: releases grouped by kind (albums, EPs, singles, tracks, mixes), as a grid of covers, a list or a slideshow (the visitor chooses; it opens as a grid when at least half of them have a cover); each release has its page with play, where else to listen, tracks (with their own links), label and story.
 - **A player that keeps playing** while visitors move around the site, with a queue of every release that can play, previous, next and shuffle. It appears with the first Play. The profiles that play as a whole (Spotify, SoundCloud) are at the end of the music page. It plays the first address of a release that can be embedded: Bandcamp, SoundCloud, Spotify or YouTube; SoundCloud, YouTube and Spotify show their time and are controlled from the bar.
-- **Dates** (upcoming, or where to follow them; past ones; pages for organisers such as a rider), **Videos**, **About**, **Contact** (profiles, booking), and **free pages**, each in the menu, on the dates or contact page, or only at their address. A section without content stays out of the menu until it has some.
+- **Dates** (upcoming, or where to follow them; past ones; pages for organisers such as a rider), **Videos**, **About**, **Contact** (profiles, booking), and **free pages**, each in the menu, on the dates or contact page, in the footer (legal notice, privacy), or only at their address. A section without content stays out of the menu until it has some.
 - **Languages**: English, Spanish, French, German and Romanian interface out of the box; any other can be added and translated in the CMS. The first language lives at `/`, the others at `/es/`, `/fr/`…
 - **For search engines and agents**: canonical and hreflang links, sitemap.xml, robots.txt, llms.txt.
 - **Small movements**: the frame closes around the page at the first load, each page's parts rise into place, a site's background changes colour from page to page; none of it for visitors who ask for less motion (`--enter`, `--stagger`, `--veil-duration`).
@@ -99,7 +99,7 @@ Files in `src/content/`, one JSON per entry, written by the CMS. Translated fiel
 | `releases/` | album, EP, single, track, mix | title, date, kind, label, cover, coverAlt*, links (addresses, the first playable one is the player), about*, tracks { title, duration, links }, player (Bandcamp's number, filled by `artist sync`) |
 | `events/` | date | date, title*, venue, city, country, url |
 | `videos/` | video | title*, url (YouTube), date, thumbnail (filled by `artist sync`) |
-| `pages/` | page at `/<file name>/` | title*, body*, place (menu, dates, contact, none), order |
+| `pages/` | page at `/<file name>/` | title*, body*, place (menu, dates, contact, footer, none), order |
 | `settings/site.json` | | name, role*, genres, tagline*, bio*, image, imageAlt*, location, email, links, theme { paper, ink, accent } |
 | `settings/sections.json` | | for home, music, videos, dates, about, contact: { intro*, description* } |
 | `settings/ui.json` | | any interface word*, to change the default wording |

@@ -102,6 +102,8 @@ export function createSite(config, files) {
 			artist: artist(locale),
 			ui,
 			nav,
+			/** The pages in the footer: legal notice, privacy. */
+			legal: pages(locale).filter((p) => p.place === 'footer').map((p) => ({ path: p.slug, label: p.title })),
 			next: config.next,
 			paths: { music: at('music'), videos: at('videos'), dates: at('dates'), about: at('about'), contact: at('contact') },
 			queue: playing.map((r) => ({ slug: r.slug, title: r.title, kind: r.kind, cover: r.cover, embed: /** @type {NonNullable<typeof r.embed>} */ (r.embed) })),

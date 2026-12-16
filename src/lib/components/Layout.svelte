@@ -78,6 +78,11 @@
 				{/each}
 			</nav>
 		{/if}
+		{#if data.legal.length}
+			<ul data-legal>
+				{#each data.legal as item (item.path)}<li><a href={href(data, item.path)} aria-current={current(item.path) ? 'page' : undefined}>{item.label}</a></li>{/each}
+			</ul>
+		{/if}
 		<p>© {new Date().getUTCFullYear()} {artist.name}</p>
 	</footer>
 

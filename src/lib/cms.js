@@ -123,6 +123,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 							{ label: 'In the menu', value: 'menu' },
 							{ label: 'On the dates page, for organisers (rider, press kit)', value: 'dates' },
 							{ label: 'On the contact page', value: 'contact' },
+							{ label: 'In the footer of every page (legal notice, privacy)', value: 'footer' },
 							{ label: 'Only at its address', value: 'none' },
 						],
 					},

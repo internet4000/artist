@@ -179,3 +179,13 @@ test('two releases with the same address: each plays as itself, and next goes pa
 		await expect(current).toHaveText(title);
 	}
 });
+
+test('the legal pages are one tap away, on every page', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 568 });
+	for (const path of ['/', '/music/', '/contact/']) {
+		await page.goto(path);
+		await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Legal notice' })).toBeInViewport();
+	}
+	await page.getByRole('contentinfo').getByRole('link', { name: 'Legal notice' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Legal notice');
+});

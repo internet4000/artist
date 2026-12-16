@@ -74,6 +74,11 @@
 	artist-frame > footer > nav + nav a { text-decoration: none; }
 	artist-frame > footer artist-icon { width: 0.95rem; height: 0.95rem; }
 	artist-frame > footer > p { margin-left: auto; }
+	/* The legal pages; on phones they take the place of the ©. */
+	artist-frame > footer > ul { list-style: none; }
+	artist-frame > footer > ul a { color: inherit; }
+	artist-frame > footer > ul:not(nav ~ ul) { margin-left: auto; }
+	@media (max-width: 40rem) { artist-frame > footer:has(> ul) > p { display: none; } }
 }
 
 @layer artist.player {
