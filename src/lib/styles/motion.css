@@ -38,11 +38,12 @@
 		[data-releases][data-view='grid'] > li { animation-name: artist-enter-grid; }
 		[data-releases][data-view='slides'] > li { animation-name: artist-enter-slides; }
 
-		/* ---- A photo arrives: its blurred stand-in, half a rem smaller on each side, opens and sharpens into it.
+		/* ---- A photo arrives: its blurred stand-in sharpens into it. A small one, in a list, also opens from half a
+		   rem smaller on each side; a large one keeps its edges still.
 		   Clipped, not padded: nothing around it moves. A site that filters its images writes
 		   `filter: blur(var(--image-blur, 0)) …its filter…`, so both can blend. */
 		img { clip-path: inset(0); filter: blur(var(--image-blur, 0)); transition: clip-path 1s var(--ease), filter 1s var(--ease), scale 0.6s var(--ease); }
-		@media screen { img[data-waiting] { --image-blur: 0.75rem; clip-path: inset(0.5rem); transition: none; } }
+		@media screen { img[data-waiting] { --image-blur: 0.75rem; transition: none; } :is(li, artist-latest) img[data-waiting] { clip-path: inset(0.5rem); } }
 
 		[data-view='slides'] { scroll-behavior: smooth; }
 

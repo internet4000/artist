@@ -1,6 +1,6 @@
 <script>
 	// An image of the site: the browser picks the width it needs (`sizes`: how wide it's shown), its space is
-	// kept, and a blurred stand-in shows, a little smaller, until it's there; then it opens and sharpens (motion.css). Loaded when scrolled
+	// kept, and a blurred stand-in shows until it's there; then it sharpens (motion.css). Loaded when scrolled
 	// to, or at once (`eager`) for what is on screen first. An image it has no widths of (an outside address, one just added in the
 	// CMS) is shown as it is.
 	import images from 'virtual:artist-images';
