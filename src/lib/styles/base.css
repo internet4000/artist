@@ -228,8 +228,8 @@
 		& > li > a { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
 		& > li > :is(artist-cover, small), & > li > a > * { background: none; box-shadow: none; }
 		& > li > [data-tracks] { display: none; }
-		/* Without a cover: a plain square, the play button in its middle. */
-		& > li:not([data-cover])::before { content: ''; flex: none; width: 100%; aspect-ratio: 1; background: var(--rule); }
+		/* Without a cover: an outlined square, the play button in its middle. */
+		& > li:not([data-cover])::before { content: ''; flex: none; width: 100%; aspect-ratio: 1; border: 1px solid var(--chrome-border); background: var(--chrome); }
 		& > li:not([data-cover]) > [data-play] { position: absolute; top: 0; left: calc(var(--square, 100%) / 2); margin-top: calc(var(--square, 100%) / 2); translate: -50% -50%; }
 	}
 	[data-releases][data-view='grid'] { grid-template-columns: repeat(auto-fill, minmax(min(100%, clamp(8rem, 22cqi, 15rem)), 1fr)); gap: var(--space-l) var(--space-m); }

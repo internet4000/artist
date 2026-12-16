@@ -4,7 +4,7 @@ import { qualityTests } from './quality.js';
 qualityTests([
 	{ name: 'home', path: '/' },
 	{ name: 'music', path: '/music/' },
-	{ name: 'music as a list', path: '/music/?view=list' },
+	{ name: 'music as a grid', path: '/music/?view=grid' },
 	{ name: 'music as a slideshow', path: '/music/?view=slides' },
 	{ name: 'release', path: '/music/first-light/' },
 	{ name: 'dates', path: '/dates/' },

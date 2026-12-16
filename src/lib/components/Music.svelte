@@ -1,6 +1,6 @@
 <script>
 	// Music: the releases in groups of one kind (albums, tracks, mixes…), newest group first; as a grid
-	// of covers (the default), a list or a slideshow. The view is in the address (?view=grid), and remembered.
+	// of covers, a list or a slideshow. It opens as a grid when at least half of them have a cover. The view is in the address (?view=grid), and remembered.
 	import { page } from '$app/state';
 	import PageHead from './PageHead.svelte';
 	import ReleaseRow from './ReleaseRow.svelte';
@@ -11,10 +11,13 @@
 
 	const views = /** @type {const} */ ({ list: 'viewList', grid: 'viewGrid', slides: 'viewSlides' });
 	const KEY = 'artist:music-view';
-	/** @type {keyof typeof views} */
-	let view = $state('grid');
+	const all = $derived(data.groups.flatMap((g) => g.items));
+	const first = $derived(all.filter((r) => r.cover).length * 2 >= all.length ? 'grid' : 'list');
+	/** @type {keyof typeof views | null} */
+	let chosen = $state(null);
+	const view = $derived(chosen ?? first);
 	const known = (/** @type {string | null} */ v) => (v && Object.hasOwn(views, v) ? /** @type {keyof typeof views} */ (v) : null);
-	// In an effect: the page is prerendered without a query, as a grid. Storage may be blocked.
+	// In an effect: the page is prerendered without a query. Storage may be blocked.
 	$effect(() => {
 		const asked = known(page.url.searchParams.get('view'));
 		let kept = null;
@@ -22,7 +25,7 @@
 			if (asked) localStorage.setItem(KEY, asked);
 			else kept = known(localStorage.getItem(KEY));
 		} catch {}
-		view = asked ?? kept ?? 'grid';
+		chosen = asked ?? kept;
 	});
 </script>
 
