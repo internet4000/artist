@@ -25,8 +25,8 @@
 			<h1>{release.title}</h1>
 		</header>
 		<artist-actions role="group" aria-label={ui.listenOn}>
-			{#if release.embed}<PlayButton title={ui.playerPrivacy.replace('{name}', playsFrom)} item={{ slug: release.slug, title: release.title, kind: release.kind, href: here, cover: release.cover, embed: release.embed }} {ui} />{/if}
-			{#each release.links as l (l.url)}<a href={l.url} rel="noopener"><Icon provider={l.provider} />{l.name}</a>{/each}
+			{#if release.embed}<PlayButton wide title={ui.playerPrivacy.replace('{name}', playsFrom)} item={{ slug: release.slug, title: release.title, kind: release.kind, href: here, cover: release.cover, embed: release.embed }} {ui} />{/if}
+			{#each release.links as l (l.url)}<a href={l.url} rel="noopener"><Icon provider={l.provider} />{l.name}<span aria-hidden="true">↗</span></a>{/each}
 		</artist-actions>
 		{#if release.tracks.length}
 			<ol aria-label={ui.tracklist} data-tracklist>
