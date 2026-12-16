@@ -30,6 +30,8 @@
 		--hr: var(--rule);
 		--hr-active: var(--rule-strong);
 		--hr-mark: var(--ink);
+		/* Behind a row's words and cover, where they interrupt its line. */
+		--hr-patch: var(--paper);
 		--elevation: 0 0.6rem 2rem color-mix(in srgb, #101010 16%, transparent);
 		--blur: blur(20px) saturate(160%);
 
@@ -48,7 +50,8 @@
 		--space-m: 1rem;
 		--space-l: clamp(1.5rem, 5vw, 2.5rem);
 		--space-xl: clamp(2rem, 6vw, 4.5rem);
-		--frame-gap: clamp(0.35rem, 1.2vw, 0.75rem);
+		/* Between the parts of the frame (menu, page, player, footer) and around them. */
+		--frame-gap: 1px;
 		--gutter: clamp(1rem, 4vw, 4rem);
 		--page-max: 100rem;
 		--measure: 38rem;
@@ -56,10 +59,9 @@
 		--cover: clamp(4.5rem, 7vw, 6rem);
 		--touch: 2.75rem;
 
-		--radius-s: 0.75rem;
-		--radius: 1rem;
-		--radius-l: 1.25rem;
-		--radius-frame: 1.6rem;
+		--radius-s: 0.4rem;
+		--radius: 0.5rem;
+		--radius-l: 0.6rem;
 		--duration: 160ms;
 		--layer-frame: 3;
 		--layer-chrome: 10;

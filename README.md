@@ -73,6 +73,9 @@ The tokens are in [tokens.css](src/lib/styles/tokens.css). The ones that change 
 | Token | What it does |
 |---|---|
 | `--hr`, `--hr-active`, `--hr-mark` | the horizontal rules, the one of the row under the pointer, the square under a title; `transparent` removes them |
+| `--hr-patch` | what's behind a row's words, interrupting its line; `transparent` when there are no lines |
+| `--frame-gap` | the space between the menu, the page, the player and the footer, and around them |
+| `--radius-s`, `--radius`, `--radius-l` | the corners: covers and the page, buttons and cards, the bars |
 | `--frame-line` | the frame's outlines, blended so they're the opposite of what's behind; `#fff` is the full opposite |
 | `--highlight`, `--on-highlight` | what is filled (the current tab, the chosen view, Play) and its text; the text's colour by default |
 | `--veil` | what covers the background so the text stays readable |
