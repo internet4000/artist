@@ -203,7 +203,7 @@
 	:is([data-releases] > li, [data-events] > li > *, artist-latest):is(:hover, :focus-within) { --line: var(--hr-active); --line-size: 0.3rem; }
 	:is([data-releases] > li, [data-events] > li > *, artist-latest):active { --line-size: 0.5rem; }
 	[data-releases] > li:has([data-play][aria-pressed='true']) { --line: var(--hr-active); --line-size: 0.35rem; }
-	:is([data-releases] > li > a, artist-latest > a, [data-events] > li > *) > *, [data-releases] > li > :is(artist-cover, small, [data-tracks]) {
+	:is([data-releases] > li > a, artist-latest > a, [data-events] > li > *) > *, [data-releases] > li > :is(small, [data-tracks]) {
 		position: relative; z-index: 1; justify-self: start; max-width: 100%; background-color: var(--hr-patch); box-shadow: 0.35rem 0 0 var(--hr-patch), -0.35rem 0 0 var(--hr-patch);
 	}
 	:is([data-releases], artist-latest) a { display: grid; min-width: 0; min-height: var(--touch); gap: 0.2rem; align-items: center; text-decoration: none; }
@@ -211,7 +211,8 @@
 	:is([data-releases] > li, artist-latest, artist-videos article) { position: relative; }
 	:is([data-releases] > li > a, artist-latest > a, artist-videos article h2 a)::after { content: ''; position: absolute; inset: 0; z-index: 2; }
 	/* The cover above the link too (a theme may make it a layer of its own), but clicks pass through it, except on its Play. */
-	:is([data-releases] > li, artist-latest) > artist-cover { z-index: 3; pointer-events: none; }
+	[data-releases] > li > artist-cover { justify-self: start; max-width: 100%; background-color: var(--hr-patch); box-shadow: 0.35rem 0 0 var(--hr-patch), -0.35rem 0 0 var(--hr-patch); }
+	:is([data-releases] > li, artist-latest) > artist-cover { position: relative; z-index: 3; pointer-events: none; }
 	:is([data-releases] > li, artist-latest) > artist-cover button[data-play] { pointer-events: auto; }
 	:is([data-releases] > li, artist-latest, artist-videos article) button[data-play], [data-releases] > li > [data-tracks] { z-index: 3; }
 	:is([data-releases] h3, [data-releases] strong, [data-events] strong) { font-size: clamp(1rem, 3.4vw, 1.15rem); font-weight: 600; letter-spacing: -0.01em; }
