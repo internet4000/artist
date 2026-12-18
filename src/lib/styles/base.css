@@ -207,6 +207,11 @@
 		position: relative; z-index: 1; justify-self: start; max-width: 100%; background-color: var(--hr-patch); box-shadow: 0.35rem 0 0 var(--hr-patch), -0.35rem 0 0 var(--hr-patch);
 	}
 	:is([data-releases], artist-latest) a { display: grid; min-width: 0; min-height: var(--touch); gap: 0.2rem; align-items: center; text-decoration: none; }
+	/* A card is clicked as a whole: its link covers it (layer 2); its play button and its other links stay above (layer 3). */
+	:is([data-releases] > li, artist-latest, artist-videos article) { position: relative; }
+	:is([data-releases] > li > a, artist-latest > a, artist-videos article h2 a)::after { content: ''; position: absolute; inset: 0; z-index: 2; }
+	:is([data-releases] > li, artist-latest) > artist-cover { z-index: auto; }
+	:is([data-releases] > li, artist-latest, artist-videos article) button[data-play], [data-releases] > li > [data-tracks] { z-index: 3; }
 	:is([data-releases] h3, [data-releases] strong, [data-events] strong) { font-size: clamp(1rem, 3.4vw, 1.15rem); font-weight: 600; letter-spacing: -0.01em; }
 	:is([data-releases] time, [data-events] time, [data-events] span, [data-releases] small) { color: var(--muted); font-size: 0.85rem; }
 

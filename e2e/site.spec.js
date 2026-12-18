@@ -68,6 +68,19 @@ test('a release leads on to others', async ({ page }) => {
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('One Song');
 });
 
+test('a card is clicked as a whole, and its play button still plays', async ({ page }) => {
+	for (const view of ['list', 'grid']) {
+		await page.goto(`/music/?view=${view}`);
+		const card = page.locator('[data-releases] > li').filter({ has: page.locator('button[data-play]') }).first();
+		const link = await card.locator(':scope > a').getAttribute('href');
+		await card.locator('button[data-play]').click();
+		await expect(card.locator('button[data-play]')).toHaveAttribute('aria-pressed', 'true');
+		const box = /** @type {{ x: number, y: number, width: number, height: number }} */ (await card.boundingBox());
+		await page.mouse.click(box.x + box.width - 4, box.y + 4);
+		await expect(page).toHaveURL(new RegExp(`${link}$`));
+	}
+});
+
 test('the music shows as a grid, a list or a slideshow, and the choice is kept', async ({ page }) => {
 	await page.goto('/music/');
 	const views = page.getByRole('navigation', { name: 'View' });
