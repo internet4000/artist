@@ -210,7 +210,9 @@
 	/* A card is clicked as a whole: its link covers it (layer 2); its play button and its other links stay above (layer 3). */
 	:is([data-releases] > li, artist-latest, artist-videos article) { position: relative; }
 	:is([data-releases] > li > a, artist-latest > a, artist-videos article h2 a)::after { content: ''; position: absolute; inset: 0; z-index: 2; }
-	:is([data-releases] > li, artist-latest) > artist-cover { z-index: auto; }
+	/* The cover above the link too (a theme may make it a layer of its own), but clicks pass through it, except on its Play. */
+	:is([data-releases] > li, artist-latest) > artist-cover { z-index: 3; pointer-events: none; }
+	:is([data-releases] > li, artist-latest) > artist-cover button[data-play] { pointer-events: auto; }
 	:is([data-releases] > li, artist-latest, artist-videos article) button[data-play], [data-releases] > li > [data-tracks] { z-index: 3; }
 	:is([data-releases] h3, [data-releases] strong, [data-events] strong) { font-size: clamp(1rem, 3.4vw, 1.15rem); font-weight: 600; letter-spacing: -0.01em; }
 	:is([data-releases] time, [data-events] time, [data-events] span, [data-releases] small) { color: var(--muted); font-size: 0.85rem; }
