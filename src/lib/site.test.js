@@ -61,3 +61,12 @@ test('the CMS has projects only on a site that has them', async () => {
 	expect(names(withProjects)[0]).toBe('projects');
 	for (const name of ['releases', 'events', 'videos']) expect(fields(withProjects, name)).toContain('projects');
 });
+
+test('an EP of separate videos plays track by track; an album with its own player plays as one', () => {
+	const yt = (/** @type {string} */ id) => [`https://www.youtube.com/watch?v=${id.repeat(11)}`];
+	const site = createSite(config, {
+		'./content/releases/ep.json': { en: { title: 'EP', kind: 'ep', date: '2024-01-01', links: yt('a'), tracks: [{ title: 'One', links: yt('a') }, { title: 'Two', links: yt('b') }] } },
+		'./content/releases/album.json': { en: { title: 'Album', date: '2023-01-01', links: ['https://soundcloud.com/name/sets/album'], tracks: [{ title: 'Three', links: yt('c') }] } },
+	});
+	expect(site.layout('en').queue.map((q) => [q.slug, q.title])).toEqual([['ep/1', 'EP – One'], ['ep/2', 'EP – Two'], ['album', 'Album']]);
+});

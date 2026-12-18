@@ -4,13 +4,14 @@
 	import { href, longDate, year } from '../links.js';
 	import PlayButton from './PlayButton.svelte';
 	import Icon from './Icon.svelte';
+	import { playing } from '../content.js';
 
 	/** @type {{ release: import('../site.js').Release, where: import('../site.js').LayoutData, heading?: boolean, view?: 'list' | 'grid' | 'slides', eager?: boolean }} */
 	let { release, where, heading = false, view = 'list', eager = false } = $props();
 	/** How wide a cover is in each view (base.css). */
 	const SIZES = { list: '6rem', grid: '(min-width: 48rem) 18rem, 46vw', slides: '(min-width: 48rem) 28rem, 88vw' };
 	const link = $derived(href(where, `${where.paths.music}/${release.slug}`));
-	const item = $derived(release.embed ? { slug: release.slug, title: release.title, kind: release.kind, href: link, cover: release.cover, embed: release.embed } : null);
+	const item = $derived(playing(release, link)[0] ?? null);
 	const withLinks = $derived(release.tracks.filter((t) => t.links.length));
 </script>
 

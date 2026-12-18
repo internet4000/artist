@@ -3,6 +3,7 @@
 	import Img from './Img.svelte';
 	import { href, longDate, year } from '../links.js';
 	import PlayButton from './PlayButton.svelte';
+	import { playing } from '../content.js';
 	import EventRow from './EventRow.svelte';
 
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'home' }> }} */
@@ -12,7 +13,7 @@
 </script>
 
 {#snippet play()}
-	{#if latest?.embed}<PlayButton item={{ slug: latest.slug, title: latest.title, kind: latest.kind, href: link, cover: latest.cover, embed: latest.embed }} {ui} />{/if}
+	{#if latest && playing(latest, link)[0]}<PlayButton item={playing(latest, link)[0]} {ui} />{/if}
 {/snippet}
 
 <artist-home>

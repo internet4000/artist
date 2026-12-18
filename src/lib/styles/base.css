@@ -335,6 +335,9 @@
 	[data-tracklist] li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem var(--space-m); padding-block: 0.6rem; border-bottom: 1px solid var(--chrome-border); }
 	[data-tracklist] li::before { counter-increment: track; content: counter(track); min-width: 1.5rem; color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 	[data-tracklist] li > span { flex: 1; }
+	[data-tracklist] li > [data-play] { --size: 2rem; width: var(--size); height: var(--size); min-height: 0; padding: 0; align-self: center; border-radius: 50%; background: color-mix(in srgb, currentColor 10%, transparent); }
+	[data-tracklist] li:has(> [data-play]) { align-items: center; }
+	[data-tracklist] li > [data-play] svg { width: 0.9rem; height: 0.9rem; }
 	[data-tracklist] li p { flex-basis: 100%; }
 
 	/* Text: the biography, a page, a release's story. */

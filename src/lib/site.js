@@ -5,7 +5,7 @@
 import { error } from '@sveltejs/kit';
 import { messages, languageNames } from './i18n.js';
 import { pathIn } from './paths.js';
-import { artistOf, byDate, eventOf, groups, localize, pageOf, plain, projectOf, releaseOf, sectionsOf, videoOf } from './content.js';
+import { artistOf, byDate, eventOf, groups, localize, pageOf, plain, playing as playable, projectOf, releaseOf, sectionsOf, videoOf } from './content.js';
 
 /** @typedef {import('./config.js').ArtistConfig} ArtistConfig */
 /** @typedef {import('./content.js').Data} Data */
@@ -102,7 +102,7 @@ export function createSite(config, files, own = {}) {
 				.map((p) => ({ section: /** @type {const} */ ('page'), path: p.slug, label: p.title })),
 		];
 		// In the music page's order: its groups (albums, singles…), newest first in each.
-		const playing = shown().includes('music') ? groups(releases(locale)).flatMap((g) => g.items).filter((r) => r.embed) : [];
+		const playing = shown().includes('music') ? groups(releases(locale)).flatMap((g) => g.items) : [];
 		return {
 			locale,
 			/** How dates are written: the language, or the region the config gives it (en-GB: 16 March 2026). */
@@ -119,7 +119,8 @@ export function createSite(config, files, own = {}) {
 			musicView: config.musicView,
 			paths: { projects: at('projects'), music: at('music'), videos: at('videos'), dates: at('dates'), about: at('about'), contact: at('contact') },
 			queue: [
-				...playing.map((r) => ({ slug: r.slug, title: r.title, kind: r.kind, cover: r.cover, embed: /** @type {NonNullable<typeof r.embed>} */ (r.embed) })),
+				// An EP of separate videos: each of its tracks.
+				...playing.flatMap((r) => playable(r).map(({ href, ...item }) => item)),
 				// The videos too, after the music, when the site shows them.
 				...(shown().includes('videos') ? videos(locale) : []).flatMap((v) => (v.embed ? [{ slug: v.slug, title: v.title, kind: 'video', cover: v.thumbnail, embed: v.embed }] : [])),
 			],
