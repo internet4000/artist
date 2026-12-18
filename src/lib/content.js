@@ -8,6 +8,8 @@ import { youtubeId } from './providers/youtube.js';
 /** @typedef {Record<string, any>} Data */
 
 export const KINDS = /** @type {const} */ (['album', 'ep', 'single', 'track', 'mix']);
+/** What a project is: a band, a line-up of the artist (solo, duo, trio), or a name the artist also releases under. */
+export const PROJECT_KINDS = /** @type {const} */ (['band', 'lineup', 'alias']);
 /** @typedef {typeof KINDS[number]} Kind */
 
 /** A file's fields in one language: the default language's, with the translated ones on top. */
@@ -50,7 +52,7 @@ export function artistOf(/** @type {Data} */ s) {
 export function sectionsOf(/** @type {Data} */ s) {
 	/** @type {Record<string, { intro: string, description: string, searchTitle: string }>} */
 	const out = {};
-	for (const name of ['home', 'music', 'videos', 'dates', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '', searchTitle: s[name]?.searchTitle ?? '' };
+	for (const name of ['home', 'projects', 'music', 'videos', 'dates', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '', searchTitle: s[name]?.searchTitle ?? '' };
 	return out;
 }
 
@@ -69,15 +71,31 @@ export function releaseOf(/** @type {string} */ slug, /** @type {Data} */ r) {
 		tracks: (Array.isArray(r.tracks) ? r.tracks : []).map((/** @type {Data} */ t) => ({ title: t.title ?? '', duration: t.duration ?? '', links: list(t.links).map((url) => link(url)) })),
 		links: addresses.map((url) => link(url, r)),
 		embed: playable(addresses, r),
+		projects: list(r.projects),
+	};
+}
+
+/** A project: a band, a line-up or an alias of the artist, with its page; releases, dates and videos name theirs (`projects`). */
+export function projectOf(/** @type {string} */ slug, /** @type {Data} */ p) {
+	return {
+		slug,
+		title: p.title ?? slug,
+		kind: /** @type {typeof PROJECT_KINDS[number]} */ (PROJECT_KINDS.includes(p.kind) ? p.kind : 'band'),
+		tagline: p.tagline ?? '',
+		image: p.image ?? '',
+		imageAlt: p.imageAlt ?? '',
+		about: html(p.about),
+		links: list(p.links).map((url) => link(url)),
+		order: Number(p.order ?? 100),
 	};
 }
 
 export function videoOf(/** @type {string} */ slug, /** @type {Data} */ v) {
-	return { slug, title: v.title ?? slug, date: day(v.date), url: v.url ?? '', thumbnail: v.thumbnail ?? '', embed: playable([v.url ?? '']), youtube: youtubeId(v.url ?? '') };
+	return { slug, title: v.title ?? slug, date: day(v.date), url: v.url ?? '', thumbnail: v.thumbnail ?? '', embed: playable([v.url ?? '']), youtube: youtubeId(v.url ?? ''), projects: list(v.projects) };
 }
 
 export function eventOf(/** @type {string} */ slug, /** @type {Data} */ e) {
-	return { slug, title: e.title ?? '', date: day(e.date), venue: e.venue ?? '', city: e.city ?? '', country: e.country ?? '', url: e.url ?? '' };
+	return { slug, title: e.title ?? '', date: day(e.date), venue: e.venue ?? '', city: e.city ?? '', country: e.country ?? '', url: e.url ?? '', projects: list(e.projects) };
 }
 
 /** A free page. `place`: in the menu, on the dates page (for organisers), on the contact page, in the footer (legal notice, privacy), or only at its address. */
@@ -100,5 +118,6 @@ export function groups(/** @type {ReturnType<typeof releaseOf>[]} */ releases) {
 /** @typedef {ReturnType<typeof artistOf>} Artist */
 /** @typedef {ReturnType<typeof releaseOf>} Release */
 /** @typedef {ReturnType<typeof videoOf>} Video */
+/** @typedef {ReturnType<typeof projectOf>} Project */
 /** @typedef {ReturnType<typeof eventOf>} Event */
 /** @typedef {ReturnType<typeof pageOf>} FreePage */

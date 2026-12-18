@@ -27,6 +27,11 @@
 				const facts = [ui[kind], date.slice(0, 4), label].filter(Boolean).join(', ');
 				return { title, description: excerpt(`${title} (${facts}). ${about || [artist.name, summary].filter(Boolean).join(', ')}`), image: cover };
 			}
+			case 'projects': return { title: ui.projects };
+			case 'project': {
+				const p = data.project;
+				return { title: p.title, description: excerpt(`${p.title}: ${[ui[p.kind], p.tagline].filter(Boolean).join(', ')}. ${p.about || [artist.name, artist.tagline].filter(Boolean).join(': ')}`), image: p.image };
+			}
 			case 'music': return { title: ui.music };
 			case 'videos': return { title: ui.videos };
 			case 'dates': return { title: ui.dates };
@@ -37,7 +42,7 @@
 			default: return {};
 		}
 	});
-	const name = $derived(data.head?.title || (data.view === 'release' ? '' : data.text.searchTitle) || own.title || '');
+	const name = $derived(data.head?.title || (data.view === 'release' || data.view === 'project' ? '' : data.text.searchTitle) || own.title || '');
 	/** The artist's name ends every title, unless it is already in it. */
 	const title = $derived(
 		name ? (name.includes(artist.name) ? name : `${name} · ${artist.name}`) : [artist.name, artist.tagline || summary].filter(Boolean).join(' · '),
@@ -78,6 +83,13 @@
 						? { '@type': 'VideoObject', ...what, thumbnailUrl: file(r.cover), uploadDate: `${r.date}T00:00:00Z`, embedUrl: r.embed.src.split('?')[0], contributor: by }
 						: { '@type': ['track', 'mix'].includes(r.kind) ? 'MusicRecording' : 'MusicAlbum', ...what, ...(r.date ? { datePublished: r.date } : {}), byArtist: by };
 				return [thing, trail([ui.music, data.paths.music], [r.title, data.path])];
+			}
+			case 'project': {
+				const p = data.project;
+				return [
+					{ '@type': 'MusicGroup', name: p.title, url, description, ...(p.image ? { image: file(p.image) } : {}), ...(p.links.length ? { sameAs: p.links.map((l) => l.url) } : {}), member: by },
+					trail([ui.projects, data.paths.projects], [p.title, data.path]),
+				];
 			}
 			case 'dates':
 				return data.upcoming

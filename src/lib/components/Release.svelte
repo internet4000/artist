@@ -24,6 +24,7 @@
 		<header>
 			<h1>{release.title}</h1>
 			<p>{ui[release.kind]} · <time datetime={release.date}>{longDate(release.date, data.dates)}</time></p>
+			{#if data.by?.length}<p>{ui.by} {#each data.by as p, i (p.slug)}{i ? ', ' : ''}<a href={href(data, `${data.paths.projects}/${p.slug}`)}>{p.title}</a>{/each}</p>{/if}
 		</header>
 		<artist-actions role="group" aria-label={ui.listenOn}>
 			{#if release.embed}<PlayButton wide title={ui.playerPrivacy.replace('{name}', playsFrom)} item={{ slug: release.slug, title: release.title, kind: release.kind, href: here, cover: release.cover, embed: release.embed }} {ui} />{/if}

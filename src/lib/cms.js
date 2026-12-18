@@ -31,6 +31,32 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 	const media = (/** @type {string} */ name) => ({ media_folder: `/static/media/${name}/{{filename}}`, public_folder: `/media/${name}/{{filename}}` });
 	const folder = (/** @type {string} */ name) => ({ folder: `src/content/${name}`, extension: 'json', format: 'json', create: true, i18n: true });
 	const en = messages('en');
+	// Projects (bands, line-ups, aliases), only on a site that has them (sections: 'projects').
+	const hasProjects = config.sections.includes('projects');
+	const whose = (/** @type {string} */ what) =>
+		hasProjects
+			? [{ name: 'projects', label: 'Projects', widget: 'relation', collection: 'projects', value_field: '{{slug}}', search_fields: ['title'], display_fields: ['title'], multiple: true, required: false, hint: `Optional: whose ${what} it is. It shows on their page too.` }]
+			: [];
+	const projects = {
+		name: 'projects',
+		label: 'Projects',
+		label_singular: 'Project',
+		description: 'Your bands, line-ups (solo, duo, trio) and the other names you release under. Each one has its page, with the music, videos and dates that name it.',
+		...folder('projects'),
+		...media('projects'),
+		slug: '{{title}}',
+		identifier_field: 'title',
+		summary: '{{title}}',
+		fields: [
+			{ name: 'title', label: 'Name', widget: 'string' },
+			{ name: 'kind', label: 'Kind', widget: 'select', default: 'band', options: [{ label: 'Band', value: 'band' }, { label: 'Line-up of yours (solo, duo, trio)', value: 'lineup' }, { label: 'Alias: another name you release under', value: 'alias' }] },
+			{ name: 'tagline', label: 'In one line', widget: 'string', required: false, i18n: true, hint: 'Optional: under the name, like Hip hop from Berlin.' },
+			...image('image', 'Photo'),
+			{ name: 'about', label: 'About', widget: 'markdown', required: false, i18n: true, hint: 'Optional: who plays, what it sounds like, its story.' },
+			links('Profiles', 'Optional: its own Bandcamp, YouTube, Instagram…'),
+			{ name: 'order', label: 'Position', widget: 'number', value_type: 'int', required: false, hint: 'Optional: smaller comes first.' },
+		],
+	};
 	return {
 		load_config_file: false,
 		backend: {
@@ -48,6 +74,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 		slug: { encoding: 'ascii', clean_accents: true },
 		i18n: { structure: 'single_file', locales, default_locale: defaultLocale },
 		collections: [
+			...(hasProjects ? [projects] : []),
 			{
 				name: 'releases',
 				label: 'Music',
@@ -68,6 +95,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 					{ name: 'label', label: 'Record label', widget: 'string', required: false, hint: 'Optional.' },
 						{ name: 'about', label: 'About', widget: 'markdown', required: false, i18n: true, hint: 'Optional: credits, the story of the record.' },
 					{ name: 'tracks', label: 'Tracks', widget: 'list', required: false, summary: '{{fields.title}} {{fields.duration}}', fields: [{ name: 'title', label: 'Title', widget: 'string' }, { name: 'duration', label: 'Duration', widget: 'string', required: false, hint: 'Optional, like 4:05' }, links('Where to listen to this track', 'Optional: when the tracks are sold or streamed one by one (Beatport, Spotify…).')] },
+					...whose('music'),
 					{ name: 'player', label: 'Bandcamp player', widget: 'hidden' },
 				],
 			},
@@ -88,6 +116,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 					{ name: 'city', label: 'City', widget: 'string', required: false },
 					{ name: 'country', label: 'Country', widget: 'string', required: false },
 					{ name: 'url', label: 'Link', widget: 'string', required: false, hint: 'Optional: tickets or the event’s page.' },
+					...whose('date'),
 				],
 			},
 			{
@@ -104,6 +133,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 					{ name: 'title', label: 'Title', widget: 'string', i18n: true },
 					{ name: 'url', label: 'Address', widget: 'string', pattern: ['^https?://', 'An address that starts with https://'], hint: 'The YouTube address of the video.' },
 					{ ...date, required: false, hint: 'Optional: the newest come first.' },
+					...whose('video'),
 					{ name: 'thumbnail', label: 'Thumbnail', widget: 'hidden' },
 				],
 			},
@@ -178,7 +208,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 						file: 'src/content/settings/sections.json',
 							i18n: true,
 							editor: { preview: false },
-						fields: /** @type {const} */ (['home', 'music', 'videos', 'dates', 'about', 'contact']).map((section) => ({
+						fields: /** @type {const} */ (['home', ...(hasProjects ? /** @type {const} */ (['projects']) : []), 'music', 'videos', 'dates', 'about', 'contact']).map((section) => ({
 							name: section,
 							label: en[section],
 							widget: 'object',

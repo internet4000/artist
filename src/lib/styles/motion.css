@@ -18,14 +18,14 @@
 		/* ---- Each page: its parts rise into place, one after the other. */
 		main > header, main > section > h2, artist-home > header > *, artist-home hgroup > *, artist-latest,
 		[data-releases] > li, [data-events] > li, artist-videos > article, artist-contact li, [data-next],
-		artist-release > div > *, [data-tracklist] > li, artist-about > div > *, main > [data-prose], main > section > artist-actions {
+		:is(artist-release, artist-project) > div > *, [data-tracklist] > li, artist-about > div > *, main > [data-prose], main > section > artist-actions {
 			animation: artist-enter var(--enter) calc(var(--i, 0) * var(--stagger)) var(--ease) backwards;
 		}
 		artist-home hgroup, artist-release > div > ol[data-tracklist] { animation: none; }
 		artist-home hgroup > * + *, artist-home > header > p { --i: 2; }
 		artist-latest { --i: 4; }
-		artist-release > div > *, artist-about > div > * { --i: 2; }
-		:is([data-releases], [data-events], [data-tracklist], artist-contact ul, artist-videos, artist-release > div, artist-about > div) > * {
+		:is(artist-release, artist-project) > div > *, artist-about > div > * { --i: 2; }
+		:is([data-releases], [data-events], [data-tracklist], artist-contact ul, artist-videos, artist-release > div, artist-project > div, artist-about > div) > * {
 			&:nth-child(2) { --i: 2; }
 			&:nth-child(3) { --i: 3; }
 			&:nth-child(4) { --i: 4; }

@@ -319,16 +319,17 @@
 	artist-actions > a:is(:hover, :focus-visible) { border-color: var(--highlight); background: var(--highlight); color: var(--on-highlight); }
 	artist-actions > a > span { opacity: 0.7; }
 	/* The cover stays while a long tracklist scrolls beside it. */
-	artist-release { display: grid; gap: var(--space-l) clamp(1.5rem, 5cqi, 5rem); align-items: start; }
-	artist-release > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-s); }
-	artist-release > div { display: grid; gap: var(--space-l); min-width: 0; }
-	artist-release header { display: grid; gap: var(--space-s); }
-	artist-release header > p { color: var(--muted); font-size: var(--text-xs); }
-	artist-release h1, main > header > h1 { font-size: clamp(1.75rem, 4cqi, 2.75rem); line-height: 1.1; }
+	:is(artist-release, artist-project) { display: grid; gap: var(--space-l) clamp(1.5rem, 5cqi, 5rem); align-items: start; }
+	:is(artist-release, artist-project) > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-s); }
+	artist-project > img { aspect-ratio: auto; }
+	:is(artist-release, artist-project) > div { display: grid; gap: var(--space-l); min-width: 0; }
+	:is(artist-release, artist-project) header { display: grid; gap: var(--space-s); }
+	:is(artist-release, artist-project) header > p { color: var(--muted); font-size: var(--text-xs); }
+	:is(artist-release, artist-project) h1, main > header > h1 { font-size: clamp(1.75rem, 4cqi, 2.75rem); line-height: 1.1; }
 	header[data-section] > h1 { font-size: 1.5rem; line-height: 1.2; letter-spacing: 0; }
 	@container page (min-width: 48rem) {
-		artist-release:has(> img) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
-		artist-release > img { position: sticky; top: 0; max-height: 66dvh; width: auto; max-width: 100%; justify-self: end; }
+		:is(artist-release, artist-project):has(> img) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+		:is(artist-release, artist-project) > img { position: sticky; top: 0; max-height: 66dvh; width: auto; max-width: 100%; justify-self: end; }
 	}
 	[data-tracklist] { counter-reset: track; list-style: none; border-top: 1px solid var(--chrome-border); }
 	[data-tracklist] li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem var(--space-m); padding-block: 0.6rem; border-bottom: 1px solid var(--chrome-border); }

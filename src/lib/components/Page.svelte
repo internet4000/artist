@@ -2,6 +2,8 @@
 	// One page: its head (title, description, languages, sharing), its view, and the way on.
 	import Head from './Head.svelte';
 	import Home from './Home.svelte';
+	import Projects from './Projects.svelte';
+	import Project from './Project.svelte';
 	import Music from './Music.svelte';
 	import Release from './Release.svelte';
 	import Videos from './Videos.svelte';
@@ -20,6 +22,10 @@
 
 {#if data.view === 'home'}
 	<Home {data} />
+{:else if data.view === 'projects'}
+	<Projects {data} />
+{:else if data.view === 'project'}
+	<Project {data} />
 {:else if data.view === 'music'}
 	<Music {data} />
 {:else if data.view === 'release'}

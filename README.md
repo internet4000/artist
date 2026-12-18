@@ -11,6 +11,7 @@ It's a package: each artist's site installs it, holds only its own content, and 
 - **Music**: releases grouped by kind (albums, EPs, singles, tracks, mixes), as a grid of covers, a list or a slideshow (the visitor chooses; it opens as a grid when at least half of them have a cover); each release has its page with play, where else to listen, tracks (with their own links), label and story.
 - **A player that keeps playing** while visitors move around the site, with a queue of every release that can play, previous, next and shuffle. It appears with the first Play. The profiles that play as a whole (Spotify, SoundCloud) are at the end of the music page. It plays the first address of a release that can be embedded: Bandcamp, SoundCloud, Spotify or YouTube; SoundCloud, YouTube and Spotify show their time and are controlled from the bar.
 - **Dates** (upcoming, or where to follow them; past ones; pages for organisers such as a rider), **Videos**, **About**, **Contact** (profiles, booking), and **free pages**, each in the menu, on the dates or contact page, in the footer (legal notice, privacy), or only at their address. A section without content stays out of the menu until it has some.
+- **Projects** (optional, `sections: ['projects', …]`): an artist's bands, line-ups (solo, duo, trio) and aliases, each with its page: photo, story, profiles, then the music, videos and dates that name it (their « Projects » field in the CMS). A release says whose it is. A project without a photo shows its newest cover. Without the section, a site is one artist, as before.
 - **Languages**: English, Spanish, French, German and Romanian interface out of the box; any other can be added and translated in the CMS. The first language lives at `/`, the others at `/es/`, `/fr/`…
 - **For search engines and agents**: canonical and hreflang links, sitemap.xml, robots.txt, llms.txt.
 - **Small movements**: the frame closes around the page at the first load, each page's parts rise into place, a site's background changes colour from page to page; none of it for visitors who ask for less motion (`--enter`, `--stagger`, `--veil-duration`).
@@ -42,7 +43,7 @@ It's a package: each artist's site installs it, holds only its own content, and 
    	locales: ['en', 'es', 'fr', 'de'], // the first one is at /
    	cms: { repo: 'name/name.gitlab.io', appId: '…' },
    	// Optional:
-   	sections: ['home', 'music', 'dates', 'about', 'contact'], // the menu, in order (default: music, videos, dates, about, contact)
+   	sections: ['home', 'music', 'dates', 'about', 'contact'], // the menu, in order (default: music, videos, dates, about, contact); add 'projects' for bands, line-ups, aliases
    	paths: { dates: 'events' }, // another address for a section
    	next: true, // each page ends with a link to the next one
    	musicView: 'grid', // the music page in one view only; without it, visitors choose grid, list or slideshow
