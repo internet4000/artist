@@ -98,8 +98,12 @@ async function importBandcamp(/** @type {string | undefined} */ address) {
 	if (!address) throw new Error('Which Bandcamp page? artist import-bandcamp https://name.bandcamp.com');
 	const { defaultLocale } = await siteConfig();
 	const origin = new URL(address).origin;
-	const music = await (await get(`${origin}/music`)).text();
-	const paths = [...new Set([...music.matchAll(/href="(\/(?:album|track)\/[^"?#]+)"/g)].map((m) => m[1]))];
+	const response = await get(`${origin}/music`);
+	// With one release only, Bandcamp sends /music to it: its own track links are not releases.
+	const landed = new URL(response.url).pathname;
+	const paths = /^\/(album|track)\//.test(landed)
+		? [landed]
+		: [...new Set([...(await response.text()).matchAll(/href="(\/(?:album|track)\/[^"?#]+)"/g)].map((m) => m[1]))];
 	if (!paths.length) throw new Error(`No releases found on ${origin}/music.`);
 	say(`${paths.length} releases on ${origin}.`);
 	for (const releasePath of paths) {
@@ -127,7 +131,7 @@ async function importBandcamp(/** @type {string | undefined} */ address) {
 			fs.writeFileSync(`static${cover}`, image);
 		}
 		const tracks = (t.trackinfo ?? []).map((/** @type {{ title: string, duration: number }} */ x) => ({ title: x.title, duration: duration(x.duration) }));
-		const about = [t.current?.about, t.current?.credits].filter(Boolean).join('\n\n').trim();
+		const about = [t.current?.about, t.current?.credits].filter(Boolean).join('\n\n').replaceAll('\r\n', '\n').trim();
 		writeJson(file, {
 			[defaultLocale]: {
 				title,
