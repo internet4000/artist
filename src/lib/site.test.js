@@ -20,3 +20,11 @@ test('a section lives at the address the config gives it', () => {
 	expect(site.page('de', 'events/')?.view).toBe('dates');
 	expect(site.entries()).toContain('/de/events/');
 });
+
+test('the player plays the music, then the videos', () => {
+	const site = createSite(config, {
+		'./content/releases/a.json': { en: { title: 'A', date: '2024-01-01', kind: 'album', links: ['https://www.youtube.com/watch?v=aaaaaaaaaaa'] } },
+		'./content/videos/b.json': { en: { title: 'B', url: 'https://www.youtube.com/watch?v=bbbbbbbbbbb', thumbnail: '/media/videos/b/youtube.jpg' } },
+	});
+	expect(site.layout('en').queue.map((q) => [q.title, q.kind, q.cover])).toEqual([['A', 'album', ''], ['B', 'video', '/media/videos/b/youtube.jpg']]);
+});

@@ -109,7 +109,11 @@ export function createSite(config, files, own = {}) {
 			next: config.next,
 			musicView: config.musicView,
 			paths: { music: at('music'), videos: at('videos'), dates: at('dates'), about: at('about'), contact: at('contact') },
-			queue: playing.map((r) => ({ slug: r.slug, title: r.title, kind: r.kind, cover: r.cover, embed: /** @type {NonNullable<typeof r.embed>} */ (r.embed) })),
+			queue: [
+				...playing.map((r) => ({ slug: r.slug, title: r.title, kind: r.kind, cover: r.cover, embed: /** @type {NonNullable<typeof r.embed>} */ (r.embed) })),
+				// The videos too, after the music, when the site shows them.
+				...(shown().includes('videos') ? videos(locale) : []).flatMap((v) => (v.embed ? [{ slug: v.slug, title: v.title, kind: 'video', cover: v.thumbnail, embed: v.embed }] : [])),
+			],
 		};
 	}
 
