@@ -5,7 +5,7 @@
 import { error } from '@sveltejs/kit';
 import { messages, languageNames } from './i18n.js';
 import { pathIn } from './paths.js';
-import { artistOf, byDate, eventOf, groups, localize, pageOf, plain, playing as playable, projectOf, releaseOf, sectionsOf, mediumOf } from './content.js';
+import { artistOf, byDate, eventOf, groups, localDay, localize, pageOf, plain, playing as playable, projectOf, releaseOf, sectionsOf, mediumOf, split } from './content.js';
 
 /** @typedef {import('./config.js').ArtistConfig} ArtistConfig */
 /** @typedef {import('./content.js').Data} Data */
@@ -35,11 +35,10 @@ export function createSite(config, files, own = {}) {
 	const releases = (/** @type {string} */ locale) => each('records', locale).map(({ slug, data }) => releaseOf(slug, data)).sort(byDate);
 	/** Media: videos, sounds, photos (`src/content/media`), after the records on the music page. */
 	const media = (/** @type {string} */ locale) => each('media', locale).map(({ slug, data }) => mediumOf(slug, data)).sort(byDate);
-	const events = (/** @type {string} */ locale) => {
-		const today = new Date().toISOString().slice(0, 10);
-		const all = each('events', locale).map(({ slug, data }) => eventOf(slug, data)).sort((a, b) => a.date.localeCompare(b.date));
-		return { upcoming: all.filter((e) => e.date >= today), past: all.filter((e) => e.date < today).reverse() };
-	};
+	/** Every date, soonest first. Pages get them all: which are coming is decided on the visitor's day (`split`). */
+	const events = (/** @type {string} */ locale) => each('events', locale).map(({ slug, data }) => eventOf(slug, data)).sort((a, b) => a.date.localeCompare(b.date));
+	/** The day of the build. */
+	const built = localDay();
 	/** The artist's projects (bands, line-ups, aliases), when the site has a projects section: in their order, then by name. */
 	const projects = (/** @type {string} */ locale) =>
 		config.sections.includes('projects')
@@ -61,13 +60,12 @@ export function createSite(config, files, own = {}) {
 
 	/** @returns {Record<Section, boolean>} */
 	const exists = () => {
-		const e = events(defaultLocale);
 		const a = artist(defaultLocale);
 		return {
 			home: true,
 			projects: projects(defaultLocale).length > 0,
 			music: releases(defaultLocale).length + media(defaultLocale).length > 0,
-			dates: e.upcoming.length + e.past.length > 0,
+			dates: events(defaultLocale).length > 0,
 			about: true,
 			contact: Boolean(a.email || a.links.length),
 		};
@@ -111,6 +109,8 @@ export function createSite(config, files, own = {}) {
 			/** How dates are written: the language, or the region the config gives it (en-GB: 16 March 2026). */
 			dates: config.dates[locale] ?? locale,
 			defaultLocale,
+			/** The build's day, until the visitor's browser says which day it is (today.svelte.js). */
+			today: built,
 			locales: config.locales.map((code) => ({ code, name: languageNames[code] ?? code })),
 			url: config.url,
 			artist: artist(locale),
@@ -138,7 +138,7 @@ export function createSite(config, files, own = {}) {
 		const is = (/** @type {Section} */ name) => s.includes(name) && clean === at(name);
 		if (clean === '') {
 			const r = releases(locale);
-			return { view: /** @type {const} */ ('home'), path: '', text: texts.home, latest: r[0] ?? null, upcoming: events(locale).upcoming.slice(0, 3) };
+			return { view: /** @type {const} */ ('home'), path: '', text: texts.home, latest: r[0] ?? null, events: split(events(locale), built).upcoming };
 		}
 		if (is('projects')) {
 			// A project without a photo shows the cover of its newest release.
@@ -153,7 +153,6 @@ export function createSite(config, files, own = {}) {
 			const project = projects(locale).find((p) => p.slug === clean.slice(at('projects').length + 1));
 			if (project) {
 				const its = (/** @type {{ projects: string[] }} */ entry) => entry.projects.includes(project.slug);
-				const e = events(locale);
 				return {
 					view: /** @type {const} */ ('project'),
 					path: clean,
@@ -161,8 +160,7 @@ export function createSite(config, files, own = {}) {
 					project,
 					groups: s.includes('music') ? groups(releases(locale).filter(its)) : [],
 					media: s.includes('music') ? media(locale).filter(its) : [],
-					upcoming: s.includes('dates') ? e.upcoming.filter(its) : [],
-					past: s.includes('dates') ? e.past.filter(its) : [],
+					events: s.includes('dates') ? events(locale).filter(its) : [],
 				};
 			}
 		}
@@ -179,7 +177,7 @@ export function createSite(config, files, own = {}) {
 				return { view: /** @type {const} */ ('release'), path: clean, text: texts.music, release, others, by: whose(locale, release.projects) };
 			}
 		}
-		if (is('dates')) return { view: /** @type {const} */ ('dates'), path: clean, text: texts.dates, ...events(locale), pages: pages(locale).filter((p) => p.place === 'dates') };
+		if (is('dates')) return { view: /** @type {const} */ ('dates'), path: clean, text: texts.dates, events: events(locale), pages: pages(locale).filter((p) => p.place === 'dates') };
 		if (clean === at('about')) return { view: /** @type {const} */ ('about'), path: clean, text: texts.about };
 		if (is('contact')) return { view: /** @type {const} */ ('contact'), path: clean, text: texts.contact, pages: pages(locale).filter((p) => p.place === 'contact') };
 		// Built once, then copied to 404.html (artist build), which GitLab Pages serves for unknown addresses.
@@ -219,7 +217,7 @@ export function createSite(config, files, own = {}) {
 		if (p.length) lines.push('## Projects', '', ...p.map((x) => `- [${x.title}](${url(`${at('projects')}/${x.slug}`)}) (${x.kind})`), '');
 		const r = releases(defaultLocale);
 		if (r.length) lines.push('## Music', '', ...r.map((x) => `- [${x.title}](${url(`${at('music')}/${x.slug}`)}) (${x.kind}, ${x.date})`), '');
-		const e = events(defaultLocale).upcoming;
+		const e = split(events(defaultLocale), built).upcoming;
 		if (e.length) lines.push('## Upcoming dates', '', ...e.map((x) => `- ${x.date}: ${x.title}${x.city ? `, ${x.city}` : ''}`), '');
 		if (a.links.length) lines.push('## Elsewhere', '', ...a.links.map((l) => `- [${l.name}](${l.url})`), '');
 		if (a.email) lines.push('## Contact', '', `- ${a.email}`, '');

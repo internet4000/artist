@@ -4,18 +4,22 @@
 	import PageHead from './PageHead.svelte';
 	import EventRow from './EventRow.svelte';
 	import Links from './Links.svelte';
+	import { split } from '../content.js';
+	import { today } from '../today.svelte.js';
 
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'dates' }> }} */
 	let { data } = $props();
 	const { ui } = $derived(data);
+	const day = today(() => data.today);
+	const { upcoming, past } = $derived(split(data.events, day.value));
 </script>
 
 <PageHead section title={ui.dates} intro={data.text.intro} />
 
-{#if data.upcoming.length}
+{#if upcoming.length}
 	<section>
 		<h2>{ui.upcoming}</h2>
-		<ol data-events>{#each data.upcoming as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}</ol>
+		<ol data-events>{#each upcoming as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}</ol>
 	</section>
 {:else}
 	<artist-empty>
@@ -28,10 +32,10 @@
 	</artist-empty>
 {/if}
 
-{#if data.past.length}
+{#if past.length}
 	<section>
 		<h2>{ui.past}</h2>
-		<ol data-events>{#each data.past as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}</ol>
+		<ol data-events>{#each past as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}</ol>
 	</section>
 {/if}
 

@@ -257,3 +257,16 @@ test('the slideshow goes to the edges of the page, and moves with its buttons', 
 	await section.getByRole('button', { name: 'Previous' }).click();
 	await expect.poll(() => list.evaluate((l) => l.scrollLeft)).toBe(0);
 });
+
+test('a date becomes past on its own, in the visitor’s browser, without publishing again', async ({ page }) => {
+	await page.goto('/dates/');
+	const upcoming = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Upcoming dates' }) });
+	await expect(upcoming.locator('[data-events] time')).toHaveAttribute('datetime', '2027-06-21');
+	await page.clock.setFixedTime(new Date('2027-07-01T12:00:00'));
+	await page.reload();
+	await expect(page.getByRole('heading', { name: 'Upcoming dates' })).toHaveCount(0);
+	const past = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Recent dates' }) });
+	await expect(past.locator('[data-events] time').first()).toHaveAttribute('datetime', '2027-06-21');
+	await page.goto('/');
+	await expect(page.locator('main [data-events]')).toHaveCount(0);
+});

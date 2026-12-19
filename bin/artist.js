@@ -204,12 +204,13 @@ function migrate() {
 			say(`${config}: 'videos' left the sections (it's part of 'music')`);
 		}
 	}
-	// The site's own code: what still says releases or videos, to read by hand.
+	// The site's own code: what still says releases or videos, or reads the dates as split at build (pages now have
+	// `events`, split by `split(events, today)`), to read by hand.
 	const own = fs.readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(js|svelte|css)$/.test(f) && !f.startsWith('content') && fs.statSync(`src/${f}`).isFile());
 	for (const file of own) {
 		const lines = fs.readFileSync(`src/${file}`, 'utf8').split('\n');
 		lines.forEach((line, i) => {
-			if (/content\/(releases|videos)|media\/(releases|videos)|artist-videos|\.videos\b|view === 'videos'|videoOf/.test(line)) say(`to change by hand: src/${file}:${i + 1}: ${line.trim().slice(0, 100)}`);
+			if (/content\/(releases|videos)|media\/(releases|videos)|artist-videos|\.videos\b|view === 'videos'|videoOf|\.upcoming\b|\.past\b/.test(line)) say(`to change by hand: src/${file}:${i + 1}: ${line.trim().slice(0, 100)}`);
 		});
 	}
 	say(changed ? `${changed} changes: look at them with git diff.` : 'nothing to change.');

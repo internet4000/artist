@@ -43,7 +43,7 @@ test('projects: a page each, with the records, media and dates that name them; n
 	const list = site.page('en', 'projects/');
 	expect(list?.view === 'projects' && list.projects.map((p) => [p.slug, p.kind, p.image])).toEqual([['band', 'band', '/b.jpg'], ['duo', 'lineup', '']]);
 	const duo = site.page('en', 'projects/duo/');
-	expect(duo?.view === 'project' && [duo.groups.flatMap((g) => g.items).map((r) => r.title), duo.media.map((v) => v.title), duo.past]).toEqual([['A'], ['V'], []]);
+	expect(duo?.view === 'project' && [duo.groups.flatMap((g) => g.items).map((r) => r.title), duo.media.map((v) => v.title), duo.events.map((e) => e.title)]).toEqual([['A'], ['V'], []]);
 	const release = site.page('en', 'music/a/');
 	expect(release?.view === 'release' && release.by).toEqual([{ slug: 'duo', title: 'Duo' }]);
 	expect(site.entries()).toContain('/projects/band/');
@@ -86,4 +86,12 @@ test('media: the kind comes from the address or the file; without records the mu
 
 test("a 0.x config with a 'videos' section says how to move on", () => {
 	expect(() => defineArtist({ url: 'https://a.example', sections: /** @type {any} */ (['music', 'videos']) })).toThrow(/artist migrate/);
+});
+
+test('dates split on the day given: the build splits them, the browser again on its own day', async () => {
+	const { split, localDay } = await import('./content.js');
+	const events = [{ date: '2027-06-21' }, { date: '2025-05-01' }, { date: '2026-01-01' }];
+	expect(split(events, '2026-01-01')).toEqual({ upcoming: [{ date: '2026-01-01' }, { date: '2027-06-21' }], past: [{ date: '2025-05-01' }] });
+	expect(split(events, '2028-01-01').past.map((e) => e.date)).toEqual(['2027-06-21', '2026-01-01', '2025-05-01']);
+	expect(localDay(new Date(2026, 0, 2, 23, 30))).toBe('2026-01-02');
 });

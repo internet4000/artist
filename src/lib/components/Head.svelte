@@ -2,7 +2,7 @@
 	// A page's head: title, description, its other languages, how it looks when shared, and what it is in
 	// schema.org's words (a person, a video, a record, a concert), for search engines.
 	// A site's own page brings its own: `data.head`.
-	import { excerpt } from '../content.js';
+	import { excerpt, split } from '../content.js';
 	import { href, media } from '../links.js';
 
 	/** @typedef {import('../site.js').Head} Head */
@@ -91,7 +91,8 @@
 				];
 			}
 			case 'dates':
-				return data.upcoming
+				// What's coming on the day of the build: search engines read the page as it was built.
+				return split(data.events, data.today).upcoming
 					.filter((e) => e.venue || e.city)
 					.map((e) => ({
 						'@type': 'MusicEvent',

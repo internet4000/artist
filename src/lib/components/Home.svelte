@@ -5,10 +5,15 @@
 	import PlayButton from './PlayButton.svelte';
 	import { playing } from '../content.js';
 	import EventRow from './EventRow.svelte';
+	import { split } from '../content.js';
+	import { today } from '../today.svelte.js';
 
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'home' }> }} */
 	let { data } = $props();
 	const { artist, ui, latest } = $derived(data);
+	const day = today(() => data.today);
+	/** The next three. */
+	const upcoming = $derived(split(data.events, day.value).upcoming.slice(0, 3));
 	const link = $derived(latest ? href(data, `${data.paths.music}/${latest.slug}`) : '');
 </script>
 
@@ -41,11 +46,11 @@
 	{/if}
 </artist-home>
 
-{#if data.upcoming.length}
+{#if upcoming.length}
 	<section>
 		<h2><a href={href(data, data.paths.dates)}>{ui.upcoming}</a></h2>
 		<ol data-events>
-			{#each data.upcoming as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}
+			{#each upcoming as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}
 		</ol>
 	</section>
 {/if}

@@ -140,6 +140,20 @@ export function pageOf(/** @type {string} */ slug, /** @type {Data} */ p) {
 	return { slug, title: p.title ?? slug, body: html(p.body), searchTitle: p.searchTitle ?? '', description: p.description ?? '', place: /** @type {'menu' | 'dates' | 'contact' | 'footer' | 'none'} */ (place), order: Number(p.order ?? 100) };
 }
 
+/** A day as YYYY-MM-DD, in the time zone of whoever runs this (the visitor's browser, or the build). */
+export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+/**
+ * Dates on a given day: what's coming, soonest first, and what's past, latest first. The build splits them on its
+ * day, then the visitor's browser again on theirs (today.svelte.js): no site needs publishing again for a concert
+ * to become past.
+ * @template {{ date: string }} E @param {E[]} events @param {string} today
+ */
+export function split(events, today) {
+	const all = [...events].sort((a, b) => a.date.localeCompare(b.date));
+	return { upcoming: all.filter((e) => e.date >= today), past: all.filter((e) => e.date < today).reverse() };
+}
+
 /** Newest first. */
 export const byDate = (/** @type {{ date: string }} */ a, /** @type {{ date: string }} */ b) => b.date.localeCompare(a.date);
 

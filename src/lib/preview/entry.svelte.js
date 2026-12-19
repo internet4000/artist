@@ -54,10 +54,9 @@ const pages = {
 	},
 	events: (/** @type {any} */ entry) => {
 		const event = eventOf(slugOf(entry), fieldsOf(entry));
-		const upcoming = event.date >= new Date().toISOString().slice(0, 10);
-		return { view: 'dates', path: layout.paths.dates, text: layout.texts.dates, upcoming: upcoming ? [event] : [], past: upcoming ? [] : [event], pages: [] };
+		return { view: 'dates', path: layout.paths.dates, text: layout.texts.dates, events: [event], pages: [] };
 	},
-	projects: (/** @type {any} */ entry) => ({ view: 'project', path: `${layout.paths.projects}/${slugOf(entry)}`, text: layout.texts.projects, project: projectOf(slugOf(entry), fieldsOf(entry)), groups: [], media: [], upcoming: [], past: [] }),
+	projects: (/** @type {any} */ entry) => ({ view: 'project', path: `${layout.paths.projects}/${slugOf(entry)}`, text: layout.texts.projects, project: projectOf(slugOf(entry), fieldsOf(entry)), groups: [], media: [], events: [] }),
 	media: (/** @type {any} */ entry) => ({ view: 'music', path: layout.paths.music, text: layout.texts.music, groups: [], media: [mediumOf(slugOf(entry), fieldsOf(entry))] }),
 	pages: (/** @type {any} */ entry) => ({ view: 'page', path: slugOf(entry), text: { intro: '', description: '' }, page: pageOf(slugOf(entry), fieldsOf(entry)) }),
 	site: (/** @type {any} */ entry) => ({ ...layout.home, artist: artistOf(fieldsOf(entry)) }),

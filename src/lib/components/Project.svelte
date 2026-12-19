@@ -4,6 +4,8 @@
 	import Icon from './Icon.svelte';
 	import EventRow from './EventRow.svelte';
 	import Media from './Media.svelte';
+	import { split } from '../content.js';
+	import { today } from '../today.svelte.js';
 	import PlayButton from './PlayButton.svelte';
 	import ReleaseRow from './ReleaseRow.svelte';
 
@@ -11,6 +13,8 @@
 	let { data } = $props();
 	const { project, ui } = $derived(data);
 	const releases = $derived(data.groups.flatMap((g) => g.items));
+	const day = today(() => data.today);
+	const { upcoming, past } = $derived(split(data.events, day.value));
 	const view = $derived(releases.every((r) => r.cover) ? 'grid' : 'list');
 </script>
 
@@ -44,15 +48,15 @@
 		<Media media={data.media} {ui} level={3} />
 	</section>
 {/if}
-{#if data.upcoming.length}
+{#if upcoming.length}
 	<section>
 		<h2>{ui.upcoming}</h2>
-		<ol data-events>{#each data.upcoming as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}</ol>
+		<ol data-events>{#each upcoming as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}</ol>
 	</section>
 {/if}
-{#if data.past.length}
+{#if past.length}
 	<section>
 		<h2>{ui.past}</h2>
-		<ol data-events>{#each data.past as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}</ol>
+		<ol data-events>{#each past as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}</ol>
 	</section>
 {/if}
