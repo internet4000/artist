@@ -46,7 +46,8 @@ export function artist(config, own = {}) {
 				'img-src': ['self', 'data:'],
 				// Visitor numbers, only when the site turns them on (`analytics`).
 				'connect-src': ['self', ...(config.analytics ? [config.analytics.origin] : [])],
-				'frame-src': PLAYERS,
+				// The players, and the site's own pages (a theme's world drawn in a page of its own: 200ok records).
+				'frame-src': ['self', ...PLAYERS],
 				'object-src': ['none'],
 				'base-uri': ['self'],
 				// A form sends only where the site says it may (`forms` in artist.config.js).
