@@ -4,6 +4,8 @@
 	import { onMount } from 'svelte';
 	import { NS, didDocument, serviceOf, listRecords, keyOf, blobPath } from '@internet4000/artist/atproto';
 	import { login } from '#lib/oauth.js';
+	import Icon from '#lib/Icon.svelte';
+	import Login from '#lib/Login.svelte';
 
 	/** @typedef {{ handle: string, name: string, type: string, key: string, title: string, date: string, picture: string, href: string }} Item */
 	/** @type {'starting' | 'out' | 'in'} */
@@ -13,6 +15,11 @@
 	/** @type {{ did: string, handle: string, name: string }[]} */
 	let following = $state([]);
 	let loading = $state(true);
+	const when = (/** @type {string} */ date) => {
+		if (!/^\d{4}(-\d{2}){0,2}$/.test(date)) return date;
+		const [y, m, d] = date.split('-').map(Number);
+		return new Date(Date.UTC(y, (m || 1) - 1, d || 1)).toLocaleDateString(undefined, { year: 'numeric', ...(m ? { month: 'short' } : {}), ...(d ? { day: 'numeric' } : {}), timeZone: 'UTC' });
+	};
 
 	/** Someone's latest works, media and dates, with the addresses of their pages. */
 	async function latest(/** @type {string} */ did) {
@@ -50,29 +57,39 @@
 
 <svelte:head><title>Feed · artist.internet4000.com</title><meta name="description" content="What the people you follow on artist.internet4000.com published lately." /></svelte:head>
 
-<h1>Feed</h1>
-{#if status === 'starting'}
-	<p>…</p>
-{:else if status === 'out'}
-	<p>Log in to see what the people you follow publish. <a href="/edit/">Log in</a></p>
-{:else}
-	{#if following.length}
-		<p data-hint>Following {following.length}: {#each following as f, i (f.did)}{i ? ', ' : ''}<a href={`/@${f.handle}/`}>{f.name}</a>{/each}</p>
-	{/if}
-	{#if loading}
-		<p>Reading their accounts…</p>
-	{:else if !items.length}
-		<p>Nothing yet. Follow someone from their page (the Follow button, at the top).</p>
+<artist-page data-wide>
+	{#if status === 'starting'}
+		<p role="status" data-loading>…</p>
+	{:else if status === 'out'}
+		<Login title="Feed" intro="What the people you follow publish: their works, media and dates, newest first. Log in to see yours." />
 	{:else}
-		<ul data-feed>
-			{#each items as item (`${item.handle}/${item.type}/${item.key}`)}
-				<li>
-					<a href={item.href}>
-						{#if item.picture}<img src={item.picture} alt="" loading="lazy" width="96" height="96" />{:else}<span data-blank aria-hidden="true"></span>{/if}
-						<span><strong>{item.title}</strong><small>{item.name} · {item.type}{item.date ? ` · ${item.date}` : ''}</small></span>
-					</a>
-				</li>
-			{/each}
-		</ul>
+		<header>
+			<h1>Feed</h1>
+			{#if following.length}
+				<p>Following {#each following as f, i (f.did)}{i ? ', ' : ''}<a href={`/@${f.handle}/`}>{f.name}</a>{/each}</p>
+			{/if}
+		</header>
+		{#if loading}
+			<p role="status" data-loading>Reading their accounts…</p>
+		{:else if !following.length}
+			<artist-empty>
+				<p>You don't follow anyone yet. Open someone's page and press Follow, at the top: what they publish shows here.</p>
+				<a href="/@demo.test/" data-primary>See an example page</a>
+			</artist-empty>
+		{:else if !items.length}
+			<artist-empty><p>Nothing published yet by the people you follow.</p></artist-empty>
+		{:else}
+			<ul data-feed>
+				{#each items as item (`${item.handle}/${item.type}/${item.key}`)}
+					<li>
+						<a href={item.href}>
+							{#if item.picture}<img src={item.picture} alt="" loading="lazy" width="320" height="320" />{:else}<span data-blank aria-hidden="true"><Icon name="image" /></span>{/if}
+							<strong>{item.title}</strong>
+							<small>{item.name} · {item.type}{item.date ? ` · ${when(item.date)}` : ''}</small>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 	{/if}
-{/if}
+</artist-page>

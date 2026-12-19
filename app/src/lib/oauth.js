@@ -38,9 +38,3 @@ export async function signIn(/** @type {string} */ handle, state = '') {
 	const { client } = await login();
 	await client.signIn(handle.trim().replace(/^@/, ''), { scope: SCOPE, state });
 }
-
-export async function signOut() {
-	const { client, did } = await login();
-	localStorage.removeItem(SIGNED);
-	if (did) await client.revoke(did).catch(() => {});
-}

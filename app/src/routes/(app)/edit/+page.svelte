@@ -1,79 +1,121 @@
 <script>
 	// The editor: log in with an atproto account, then write its profile, works, media, dates, projects, people and
-	// pages, as records in that account. Each form is drawn from the record type's lexicon.
+	// pages, as records in that account. Each form is drawn from the record type's lexicon. What is open is in the
+	// address (?kind=work&key=x, ?kind=work&new), so a reload or Back keeps the place. Beside the form, the page as
+	// visitors will see it, before saving (/preview/).
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { NS } from '@internet4000/artist/atproto';
 	import { lexToJson } from '@atproto/lexicon';
-	import { login, signIn, signOut } from '#lib/oauth.js';
+	import { login } from '#lib/oauth.js';
+	import { known } from '#lib/account.svelte.js';
+	import Icon from '#lib/Icon.svelte';
+	import Login from '#lib/Login.svelte';
 	import Field from '#lib/editor/Field.svelte';
 	import { clean, fieldsOf, lexiconOf, problem, slug } from '#lib/editor/schema.js';
 
-	const TYPES = /** @type {const} */ ([
-		['profile', 'Profile'],
-		['work', 'Works'],
-		['media', 'Media'],
-		['event', 'Dates'],
-		['project', 'Projects'],
-		['person', 'People'],
-		['page', 'Pages'],
+	const KINDS = /** @type {const} */ ([
+		['profile', 'Profile', ''],
+		['work', 'Works', 'work'],
+		['media', 'Media', 'media'],
+		['event', 'Dates', 'date'],
+		['project', 'Projects', 'project'],
+		['person', 'People', 'person'],
+		['page', 'Pages', 'page'],
 	]);
-	/** @typedef {typeof TYPES[number][0]} Type */
+	/** @typedef {typeof KINDS[number][0]} Kind */
 
 	/** @type {'starting' | 'out' | 'in'} */
 	let status = $state('starting');
-	let handleInput = $state('');
-	let failed = $state('');
 	/** @type {import('@atproto/api').Agent | null} */
 	let agent = null;
 	let did = $state('');
 	let handle = $state('');
-	/** @type {Type} */
-	let tab = $state('profile');
 	/** @type {Record<string, { key: string, value: any }[]>} */
 	let lists = $state({});
-	/** What is being edited: its key ('' for a new one) and its fields. */
-	/** @type {{ key: string, isNew: boolean, value: any } | null} */
-	let editing = $state(null);
+	let loaded = $state(false);
+	/** What is being edited: its key ('' for a new one), its fields, and how they were when opened. */
+	let editing = $state(/** @type {{ key: string, isNew: boolean, value: any, was: string } | null} */ (null));
 	let message = $state('');
 	let saving = $state(false);
-	/** Pictures chosen on this computer, by their address in the account: the preview shows them before saving. */
+	/** Pictures chosen on this computer, by their address in the account: shown before saving. */
 	/** @type {Record<string, string>} */
 	const pictures = $state({});
 	/** On a phone, the preview opens over the editor. */
 	let previewing = $state(false);
+	/** Trying it without an account (?try): the demo page, nothing saved. */
+	let trying = $state(false);
 
-	const collection = (/** @type {Type} */ t) => `${NS}.${t}`;
+	// ---- Where we are: in the address.
+	const kind = $derived(/** @type {Kind} */ (KINDS.find(([k]) => k === page.url.searchParams.get('kind'))?.[0] ?? 'profile'));
+	const key = $derived(page.url.searchParams.get('key') ?? '');
+	const isNew = $derived(page.url.searchParams.has('new'));
+	const singular = $derived(KINDS.find(([k]) => k === kind)?.[2] ?? '');
+	const to = (/** @type {Record<string, string>} */ params) => goto(`/edit/?${new URLSearchParams(params)}`, { reset: false });
+
+	const collection = (/** @type {Kind} */ k) => `${NS}.${k}`;
 	const picture = (/** @type {any} */ blob) => {
 		const cid = blob?.ref?.toString?.() ?? blob?.ref?.$link;
-		return cid ? `/@${handle}/blob/${cid}` : '';
+		return cid ? (pictures[cid] ?? `/@${handle}/blob/${cid}`) : '';
 	};
+	const titleOf = (/** @type {any} */ v) => v?.title || v?.name || v?.date || '';
+	/** A record's line under its title, and its picture, in the lists. */
+	const detailOf = (/** @type {Kind} */ k, /** @type {any} */ v) =>
+		({ work: [v.kind, v.date], media: [v.date], event: [v.date, v.city], project: [v.kind], person: [v.instrument], page: [v.place] })[k === 'profile' ? 'page' : k]?.filter(Boolean).join(' · ') ?? '';
+	const coverOf = (/** @type {any} */ v) => picture(v.cover ?? v.image ?? v.file);
+	const sorted = (/** @type {{ key: string, value: any }[]} */ list) =>
+		[...list].sort((a, b) => String(b.value.date ?? '').localeCompare(String(a.value.date ?? '')) || titleOf(a.value).localeCompare(titleOf(b.value)));
 
-	async function load(/** @type {Type} */ t) {
+	async function load(/** @type {Kind} */ k) {
 		if (!agent) return;
 		/** @type {{ key: string, value: any }[]} */
 		const all = [];
 		let cursor;
 		do {
-			const { data } = await agent.com.atproto.repo.listRecords({ repo: did, collection: collection(t), limit: 100, cursor });
+			const { data } = await agent.com.atproto.repo.listRecords({ repo: did, collection: collection(k), limit: 100, cursor });
 			all.push(...data.records.map((r) => ({ key: /** @type {string} */ (r.uri.split('/').pop()), value: r.value })));
 			cursor = data.records.length === 100 ? data.cursor : undefined;
 		} while (cursor);
-		lists[t] = all;
+		lists[k] = all;
 	}
 
-	async function open(/** @type {Type} */ t) {
-		tab = t;
+	// Open what the address names, once the records are there (and again when it changes).
+	let opened = '';
+	$effect(() => {
+		if (!loaded) return;
+		const target = `${kind}/${key}/${isNew}`;
+		if (target === opened) return;
+		opened = target;
 		message = '';
-		editing = null;
-		await load(t);
-		if (t === 'profile') {
+		const open = (/** @type {string} */ k, /** @type {boolean} */ fresh, /** @type {any} */ value) => {
+			const copy = structuredClone($state.snapshot(value));
+			editing = { key: k, isNew: fresh, value: copy, was: JSON.stringify(copy) };
+		};
+		if (kind === 'profile') {
 			const self = lists.profile?.find((r) => r.key === 'self');
-			editing = { key: 'self', isNew: !self, value: structuredClone($state.snapshot(self?.value) ?? { name: handle }) };
+			return open('self', !self, self?.value ?? { name: handle });
 		}
+		if (isNew) return open('', true, {});
+		const found = key && lists[kind]?.find((r) => r.key === key);
+		if (found) return open(key, false, found.value);
+		editing = null;
+	});
+
+	/** The demo page's records, to try the editor with: nothing is saved. */
+	async function tryIt() {
+		trying = true;
+		did = 'did:web:demo.test';
+		handle = 'demo.test';
+		const account = await (await fetch('/@demo.test/records.json')).json();
+		lists.profile = account.profile ? [{ key: 'self', value: account.profile }] : [];
+		for (const [k] of KINDS.slice(1)) lists[k] = (account.records[k] ?? []).map((/** @type {any} */ r) => ({ key: r.uri.split('/').pop(), value: r.value }));
+		status = 'in';
+		loaded = true;
 	}
 
 	onMount(async () => {
+		if (page.url.searchParams.has('try')) return tryIt();
 		try {
 			const session = await login();
 			agent = session.agent;
@@ -81,37 +123,26 @@
 			did = session.did;
 			const { data } = await agent.com.atproto.repo.describeRepo({ repo: did });
 			handle = data.handle;
+			known(did, handle);
 			status = 'in';
 			// Came to follow someone: done, then back to their page.
 			const state = new URLSearchParams(session.state ?? location.search);
 			const follow = state.get('follow');
 			if (follow && follow !== did) {
-				const { data: mine } = await agent.com.atproto.repo.listRecords({ repo: did, collection: collection(/** @type {any} */ ('follow')), limit: 100 });
+				const { data: mine } = await agent.com.atproto.repo.listRecords({ repo: did, collection: `${NS}.follow`, limit: 100 });
 				if (!mine.records.some((r) => /** @type {any} */ (r.value).subject === follow))
 					await agent.com.atproto.repo.createRecord({ repo: did, collection: `${NS}.follow`, record: { $type: `${NS}.follow`, subject: follow, createdAt: new Date().toISOString() } });
 				const back = state.get('back');
 				if (back?.startsWith('/@')) return (location.href = back);
 			}
-			// Everything, so that the preview shows the whole page.
-			await Promise.all(TYPES.map(([t]) => load(t)));
-			await open('profile');
+			// Everything, so that the lists show their counts and the preview the whole page.
+			await Promise.all(KINDS.map(([k]) => load(k)));
+			loaded = true;
 		} catch (e) {
-			failed = /** @type {Error} */ (e).message;
+			message = /** @type {Error} */ (e).message;
 			status = 'out';
 		}
 	});
-
-	async function start(/** @type {SubmitEvent} */ event) {
-		event.preventDefault();
-		failed = '';
-		const params = page.url.searchParams;
-		const state = params.get('follow') ? new URLSearchParams({ follow: params.get('follow') ?? '', back: params.get('back') ?? '' }).toString() : '';
-		try {
-			await signIn(handleInput, state);
-		} catch (e) {
-			failed = /** @type {Error} */ (e).message;
-		}
-	}
 
 	const upload = async (/** @type {File} */ file) => {
 		if (!agent) throw new Error('Not logged in');
@@ -121,23 +152,28 @@
 		return data.blob;
 	};
 
-	const titleOf = (/** @type {any} */ v) => v?.title || v?.name || v?.date || '';
+	const changed = $derived(editing ? JSON.stringify($state.snapshot(editing.value)) !== editing.was : false);
 
 	async function save(/** @type {SubmitEvent} */ event) {
 		event.preventDefault();
+		if (trying) return (message = 'Nothing is saved while trying. Log in to make your own page.');
 		if (!agent || !editing) return;
-		const record = { ...clean($state.snapshot(editing.value)), $type: collection(tab) };
-		const key = editing.key || slug(titleOf(record));
-		const wrong = problem(tab, record);
+		const record = { ...clean($state.snapshot(editing.value)), $type: collection(kind) };
+		const k = editing.key || slug(titleOf(record));
+		const wrong = problem(kind, record);
 		if (wrong) return (message = `Not saved: ${wrong}`);
-		if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(key) && key !== 'self') return (message = 'Not saved: its address must be small letters, digits and dashes.');
-		if (editing.isNew && lists[tab]?.some((r) => r.key === key)) return (message = `Not saved: there is already one at “${key}”.`);
+		if (!/^[a-z0-9][a-z0-9-]{0,79}$/.test(k) && k !== 'self') return (message = 'Not saved: its address takes small letters, digits and dashes.');
+		if (editing.isNew && lists[kind]?.some((r) => r.key === k)) return (message = `Not saved: there is already one at “${k}”.`);
 		saving = true;
 		try {
-			await agent.com.atproto.repo.putRecord({ repo: did, collection: collection(tab), rkey: key, record });
+			await agent.com.atproto.repo.putRecord({ repo: did, collection: collection(kind), rkey: k, record });
+			await load(kind);
+			editing = { key: k, isNew: false, value: record, was: JSON.stringify(record) };
 			message = 'Saved. Your page shows it within a minute.';
-			await load(tab);
-			editing = tab === 'profile' ? { key, isNew: false, value: record } : null;
+			if (kind !== 'profile' && (isNew || key !== k)) {
+				opened = `${kind}/${k}/false`;
+				to({ kind, key: k });
+			}
 		} catch (e) {
 			message = `Not saved: ${/** @type {Error} */ (e).message}`;
 		}
@@ -145,33 +181,34 @@
 	}
 
 	async function remove() {
-		if (!agent || !editing || editing.isNew || !confirm(`Delete “${titleOf(editing.value) || editing.key}”?`)) return;
-		await agent.com.atproto.repo.deleteRecord({ repo: did, collection: collection(tab), rkey: editing.key });
+		if (trying) return (message = 'Nothing is deleted while trying.');
+		if (!agent || !editing || editing.isNew || !confirm(`Delete “${titleOf(editing.value) || editing.key}”? This can't be undone.`)) return;
+		await agent.com.atproto.repo.deleteRecord({ repo: did, collection: collection(kind), rkey: editing.key });
+		await load(kind);
+		to({ kind });
 		message = 'Deleted.';
-		editing = null;
-		await load(tab);
 	}
-	const record = $derived(fieldsOf(tab));
+	const record = $derived(fieldsOf(kind));
 
-	// The preview: the account as it would be if this were saved, sent to the frame beside the editor.
+	// ---- The preview: the account as it would be if this were saved, sent to the frame beside the editor.
 	/** @type {HTMLIFrameElement | undefined} */
 	let frame = $state();
 	let ready = $state(false);
 	const plain = (/** @type {any} */ value) => lexToJson($state.snapshot(value));
 	const draft = $derived.by(() => {
-		if (status !== 'in') return null;
-		const key = editing ? editing.key || slug(titleOf(editing.value)) || 'new' : '';
+		if (status !== 'in' || !loaded) return null;
+		const k = editing ? editing.key || slug(titleOf(editing.value)) || 'new' : '';
 		/** @type {Record<string, { uri: string, value: any }[]>} */
 		const records = {};
-		for (const [t] of TYPES) {
+		for (const [t] of KINDS) {
 			if (t === 'profile') continue;
-			const list = (lists[t] ?? []).filter((r) => !(editing && tab === t && r.key === key)).map((r) => ({ uri: `at://${did}/${collection(t)}/${r.key}`, value: plain(r.value) }));
-			if (editing && tab === t) list.unshift({ uri: `at://${did}/${collection(t)}/${key}`, value: plain(editing.value) });
+			const list = (lists[t] ?? []).filter((r) => !(editing && kind === t && r.key === k)).map((r) => ({ uri: `at://${did}/${collection(t)}/${r.key}`, value: plain(r.value) }));
+			if (editing && kind === t) list.unshift({ uri: `at://${did}/${collection(t)}/${k}`, value: plain(editing.value) });
 			records[t] = list;
 		}
 		const self = lists.profile?.find((r) => r.key === 'self')?.value;
-		const profile = plain(tab === 'profile' && editing ? editing.value : (self ?? null));
-		return { account: { did, handle, pds: '', profile, records }, pictures: { ...pictures }, focus: { type: tab, key: tab === 'profile' ? '' : key } };
+		const profile = plain(kind === 'profile' && editing ? editing.value : (self ?? null));
+		return { account: { did, handle, pds: '', profile, records }, pictures: { ...pictures }, focus: { type: kind, key: kind === 'profile' ? '' : k } };
 	});
 	$effect(() => {
 		const value = draft;
@@ -185,71 +222,96 @@
 </script>
 
 <svelte:window onmessage={hear} />
-<svelte:head><title>Edit your page · artist.internet4000.com</title><meta name="description" content="Log in with your atproto account and write your page: works, media, dates, projects, people, pages, in your languages." /></svelte:head>
+<svelte:head><title>Your page · artist.internet4000.com</title><meta name="description" content="Write your page: your profile, works, media, dates, projects, people and pages, in your languages, kept in your own account." /></svelte:head>
 
 {#if status === 'starting'}
-	<p>…</p>
+	<artist-page><p role="status" data-loading>Opening your account…</p></artist-page>
 {:else if status === 'out'}
-	<h1>Your page</h1>
-	<p>Log in with your atproto account (your Bluesky handle works). What you write is kept in your account, not here.</p>
-	<form data-login onsubmit={start}>
-		<label for="handle">Your handle</label>
-		<input id="handle" name="handle" bind:value={handleInput} placeholder="you.bsky.social" autocomplete="username" required />
-		<button type="submit">Log in</button>
-	</form>
-	{#if failed}<p data-problem>{failed}</p>{/if}
-	<p data-hint>This app may only write its own kinds of records in your account (profile, works, media, dates, projects, people, pages, follows) and upload pictures: no posts, no messages.</p>
+	<artist-page>
+		<Login title="Your page" intro="Log in with your Bluesky handle, or any atproto account, and write your page. It is kept in your account, not here." state={page.url.searchParams.get('follow') ? new URLSearchParams({ follow: page.url.searchParams.get('follow') ?? '', back: page.url.searchParams.get('back') ?? '' }).toString() : ''} />
+		{#if message}<p role="alert" data-problem>{message}</p>{/if}
+		<p>No account yet, or just looking? <a href="/edit/?try">Try the editor</a> on an example page: nothing is saved.</p>
+	</artist-page>
 {:else}
-<div data-workspace data-previewing={previewing || undefined}>
-<div data-form>
-	<header data-editor>
-		<h1>@{handle}</h1>
-		<p><button type="button" data-show-preview onclick={() => (previewing = true)}>Preview</button> <a href={`/@${handle}/`}>See your page</a> · <a href="/feed/">Feed</a> · <button type="button" onclick={() => signOut().then(() => location.reload())}>Log out</button></p>
-	</header>
-	<nav data-tabs aria-label="What to edit">
-		{#each TYPES as [t, name] (t)}
-			<button type="button" aria-current={tab === t ? 'page' : undefined} onclick={() => open(t)}>{name}</button>
-		{/each}
-	</nav>
-	{#if message}<p data-message role="status">{message}</p>{/if}
+	<artist-editor data-previewing={previewing || undefined}>
+		{#if trying}<p data-trying>You're trying the editor on an example page: nothing is saved. <a href="/edit/">Log in</a> to make yours.</p>{/if}
+		<nav aria-label="What to edit">
+			{#each KINDS as [k, name] (k)}
+				<a href={`/edit/?kind=${k}`} aria-current={kind === k ? 'page' : undefined}>{name}{#if k !== 'profile' && lists[k]}<small>{lists[k].length}</small>{/if}</a>
+			{/each}
+		</nav>
 
-	{#if tab !== 'profile' && !editing}
-		<p data-hint>{lexiconOf(tab).defs.main.description}</p>
-		<ul data-records>
-			{#each lists[tab] ?? [] as r (r.key)}
-				<li><button type="button" onclick={() => (editing = { key: r.key, isNew: false, value: structuredClone($state.snapshot(r.value)) })}>{titleOf(r.value) || r.key}</button> <small>{r.key}</small></li>
+		<section data-pane aria-label={editing ? 'Form' : 'List'}>
+			{#if !loaded}
+				<p role="status" data-loading>Reading your records…</p>
+			{:else if !editing && !(isNew || key)}
+				<header>
+					<h1>{KINDS.find(([k]) => k === kind)?.[1]}</h1>
+					<a href={`/edit/?kind=${kind}&new`} data-primary><Icon name="plus" /><span>New {singular}</span></a>
+				</header>
+				<p data-hint>{lexiconOf(kind).defs.main.description}</p>
+				{#if lists[kind]?.length}
+					<ul data-records>
+						{#each sorted(lists[kind]) as r (r.key)}
+							<li>
+								<a href={`/edit/?kind=${kind}&key=${r.key}`}>
+									{#if coverOf(r.value)}<img src={coverOf(r.value)} alt="" width="48" height="48" loading="lazy" />{:else}<span data-blank aria-hidden="true"><Icon name="image" /></span>{/if}
+									<span><strong>{titleOf(r.value) || r.key}</strong><small>{detailOf(kind, r.value) || r.key}</small></span>
+									<Icon name="next" />
+								</a>
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<artist-empty>
+						<p>No {singular} yet.</p>
+						<a href={`/edit/?kind=${kind}&new`} data-primary><Icon name="plus" /><span>Add the first</span></a>
+					</artist-empty>
+				{/if}
+			{:else if !editing}
+				<artist-empty>
+					<p>Nothing at “{key}”: it may have been deleted.</p>
+					<a href={`/edit/?kind=${kind}`}>Back to the list</a>
+				</artist-empty>
 			{:else}
-				<li data-hint>None yet.</li>
-			{/each}
-		</ul>
-		<button type="button" onclick={() => (editing = { key: '', isNew: true, value: {} })}>New</button>
-	{:else if editing}
-		<form data-record onsubmit={save}>
-			{#if tab !== 'profile'}
-				<div data-field>
-					<label for="key">Address</label>
-					{#if editing.isNew}
-						<input id="key" bind:value={editing.key} placeholder={slug(titleOf(editing.value)) || 'from-its-title'} pattern="[a-z0-9][a-z0-9\-]*" />
-						<p data-hint>The end of its page's address, in small letters and dashes. Others name it by this. It can't be changed later.</p>
-					{:else}
-						<p><code>{editing.key}</code></p>
+				<form data-record onsubmit={save}>
+					<header>
+						{#if kind !== 'profile'}<a href={`/edit/?kind=${kind}`} data-icon aria-label="Back to the list"><Icon name="back" /></a>{/if}
+						<h1>{kind === 'profile' ? 'Your profile' : editing.isNew ? `New ${singular}` : titleOf(editing.value) || editing.key}</h1>
+					</header>
+					{#if kind !== 'profile'}
+						<div data-field>
+							<label for="key">Address</label>
+							{#if editing.isNew}
+								<input id="key" bind:value={editing.key} placeholder={slug(titleOf(editing.value)) || 'from-its-title'} pattern="[a-z0-9][a-z0-9\-]*" />
+								<p data-hint>The end of its page's address, in small letters and dashes; from its title if left empty. It can't be changed later.</p>
+							{:else}
+								<p><code>/@{handle}/…/{editing.key}/</code></p>
+							{/if}
+						</div>
 					{/if}
-				</div>
+					{#each Object.entries(record.properties) as [name, schema] (`${kind}/${name}`)}
+						<Field {name} {schema} lexicon={lexiconOf(kind)} value={editing.value[name]} {upload} {picture} required={record.required?.includes(name)} onchange={(v) => editing && (editing.value[name] = v)} />
+					{/each}
+					<footer>
+						<button type="submit" data-primary disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
+						<span role="status">{message || (changed ? 'Not saved yet' : '')}</span>
+						<button type="button" data-icon data-preview-here onclick={() => (previewing = true)} aria-label="Preview" title="Preview"><Icon name="eye" /></button>
+						{#if !editing.isNew && kind !== 'profile'}<button type="button" data-icon data-danger onclick={remove} aria-label="Delete" title="Delete"><Icon name="trash" /></button>{/if}
+					</footer>
+				</form>
 			{/if}
-			{#each Object.entries(record.properties) as [key, schema] (key)}
-				<Field name={key} {schema} lexicon={lexiconOf(tab)} value={editing.value[key]} {upload} {picture} required={record.required?.includes(key)} onchange={(v) => editing && (editing.value[key] = v)} />
-			{/each}
-			<p data-actions>
-				<button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
-				{#if tab !== 'profile'}<button type="button" onclick={() => (editing = null)}>Back</button>{/if}
-				{#if !editing.isNew && tab !== 'profile'}<button type="button" data-danger onclick={remove}>Delete</button>{/if}
-			</p>
-		</form>
-	{/if}
-</div>
-<aside data-preview aria-label="Preview">
-	<p data-preview-bar><span>Preview, before saving</span> <button type="button" data-hide-preview onclick={() => (previewing = false)}>Close</button></p>
-	<iframe bind:this={frame} src="/preview/" title={`Preview of @${handle}`}></iframe>
-</aside>
-</div>
+			{#if message && !editing}<p role="status" data-message>{message}</p>{/if}
+		</section>
+
+		<aside aria-label="Preview">
+			<header>
+				<span>Your page, as visitors will see it</span>
+				<a href={`/@${handle}/`} target="_blank" rel="noopener">Open</a>
+				<button type="button" data-icon data-close onclick={() => (previewing = false)} aria-label="Close the preview"><Icon name="close" /></button>
+			</header>
+			<iframe bind:this={frame} src="/preview/" title={`Preview of @${handle}`}></iframe>
+		</aside>
+		<button type="button" data-show-preview onclick={() => (previewing = true)}><Icon name="eye" /><span>Preview</span></button>
+	</artist-editor>
 {/if}

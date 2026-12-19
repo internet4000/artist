@@ -1,48 +1,43 @@
-<script>
-	import { goto } from '$app/navigation';
-	import { cleanHandle } from '@internet4000/artist/atproto';
-
-	let handle = $state('');
-	const see = (/** @type {SubmitEvent} */ e) => {
-		e.preventDefault();
-		if (handle.trim()) goto(`/@${cleanHandle(handle)}/`);
-	};
-</script>
-
 <svelte:head>
-	<title>artist.internet4000.com: your website, from your own account</title>
+	<title>artist.internet4000.com: your work, on a page of your own</title>
 	<meta name="description" content="A website for people who make things: music, video, photography, handwork. Written in your own atproto account, shown here, on your domain, or in your site." />
 </svelte:head>
 
-<section data-hero>
-	<h1>Your website, from your own account.</h1>
-	<p>For people who make things: music, video, photography, handwork. Your works, media, dates, projects and pages, in several languages, with a player that keeps playing from page to page.</p>
-	<p>Everything is written in your atproto account (the one your Bluesky handle is), so it stays yours: public, readable by any app or website, and shown here at <code>/@your.handle</code>.</p>
-	<p data-actions><a data-button href="/edit/">Make your page</a></p>
-</section>
+<artist-home>
+	<section data-hero>
+		<div>
+			<h1>Your work, on a page of your own.</h1>
+			<p>Music, video, photography, handwork: your works, dates, projects and pages, in your languages, with a player that keeps playing from page to page. Written in your own account, so it stays yours.</p>
+			<p data-actions>
+				<a href="/edit/" data-primary>Make your page</a>
+				<a href="/@demo.test/">See an example</a>
+			</p>
+		</div>
+		<a href="/@demo.test/" data-example aria-label="An example page: Example Artist">
+			<iframe src="/@demo.test/" title="An example page" loading="lazy" tabindex="-1" inert></iframe>
+		</a>
+	</section>
 
-<form data-see onsubmit={see}>
-	<label for="see">See someone's page</label>
-	<input id="see" bind:value={handle} placeholder="their.handle" />
-	<button type="submit">Go</button>
-</form>
+	<section data-steps aria-labelledby="how">
+		<h2 id="how">How it works</h2>
+		<ol>
+			<li><h3>Log in</h3><p>With your Bluesky handle, or any atproto account. No new password.</p></li>
+			<li><h3>Write it</h3><p>Your profile, works, media, dates, projects and pages. Your page shows beside the form as you type.</p></li>
+			<li><h3>Share it</h3><p><code>artist.internet4000.com/@you</code>. People follow you from there, and see what you publish in their feed.</p></li>
+		</ol>
+	</section>
 
-<section data-three>
-	<div>
-		<h2>Here</h2>
-		<p><code>artist.internet4000.com/@you</code>, free. Follow others; see what they publish in your feed.</p>
-	</div>
-	<div>
-		<h2>On your domain</h2>
-		<p>The same page at your own address, as a service. <a href="https://github.com/internet4000/artist/issues/new?title=A%20domain%20for%20my%20page">Ask us</a>.</p>
-	</div>
-	<div>
-		<h2>In your site</h2>
-		<p><code>npm i @internet4000/artist</code>: the same pages and components, built from your records or your files.</p>
-	</div>
-</section>
+	<section data-ways aria-labelledby="ways">
+		<h2 id="ways">Three ways to have it</h2>
+		<ul>
+			<li><h3>Here</h3><p>At <code>/@your.handle</code>, free.</p></li>
+			<li><h3>On your domain</h3><p>The same page at your own address, as a service. <a href="https://github.com/internet4000/artist/issues/new?title=A%20domain%20for%20my%20page">Ask us</a>.</p></li>
+			<li><h3>In your site</h3><p><code>npm i @internet4000/artist</code>: the same pages, built from your account into a site of your own.</p></li>
+		</ul>
+	</section>
 
-<section>
-	<h2>Open</h2>
-	<p>Your records follow published types (<a href="/lexicons/com.internet4000.artist.profile.json">lexicons</a>): any client, website or agent can read them, and write them with your permission. Agents start at <a href="/llms.txt">/llms.txt</a>. Nothing about visitors is stored; profiles load nothing from other sites before you press Play.</p>
-</section>
+	<section data-open aria-labelledby="open">
+		<h2 id="open">Open</h2>
+		<p>Your records follow published <a href="/lexicons/com.internet4000.artist.profile.json">types</a>: any app, website or agent can read them, and write them with your permission. Agents start at <a href="/llms.txt">/llms.txt</a>. Nothing about visitors is stored, and a page loads nothing from elsewhere before Play.</p>
+	</section>
+</artist-home>
