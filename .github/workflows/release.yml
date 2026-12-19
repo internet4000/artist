@@ -24,4 +24,6 @@ jobs:
           version="$(node -p 'require("./package.json").version')"
           test "v$version" = "$GITHUB_REF_NAME"
           case "$version" in *-*) tag=next ;; *) tag=latest ;; esac
+          # A version already on npm (the first one was published by hand, before npm could trust this workflow).
+          if npm view "@internet4000/artist@$version" version >/dev/null 2>&1; then echo "$version is on npm already"; exit 0; fi
           npm publish --access public --tag "$tag"
