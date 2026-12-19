@@ -96,7 +96,6 @@ His choices were 4www's, made with Zico on 16 and 17 December; Zico is the one t
 - **CMS words**: his CMS is in French and in his site's words (Groupes, Spectacles, Vidéos et musique, Articles), with a test for it. Decision 5 makes it English.
 - **The Zicomobile**: moved out of the projects on request (« it would be its own data model », `82b5248`); a date can be Trio Zico *on* the Zicomobile (`zicomobile: true` beside `project`). As a project of kind « stage », a date needs both a band and a stage: `projects` is a list, so it holds both.
 - **Menu by hand** (`settings/navigation.json`: pages and projects, with labels), not built from the sections. Proposed for all: the menu is automatic until the artist orders it in Settings.
-- **Phone menu** (4www, 19 December): opened by a burger icon; the dialog's header shows his logo and the site's name, not « Menu », and closes with a × icon, not « Fermer » (its name stays for screen readers). For his site now, and kept by the conversion; the package's own menu has no dialog yet.
 - **Search**: taken out of his menu (« not good, remove it for now »): a page, linked from nowhere, for whoever wants it.
 
 **Missing above, to add:**
