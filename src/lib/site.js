@@ -125,6 +125,8 @@ export function createSite(config, files, own = {}) {
 			artist: artist(locale),
 			ui,
 			nav,
+			/** Visitor numbers' script, when the site turns them on (`analytics` in artist.config.js), as an HTML tag. */
+			analytics: config.analytics ? scriptTag(config.analytics) : '',
 			/** The pages in the footer: legal notice, privacy. */
 			legal: pages(locale).filter((p) => p.place === 'footer').map((p) => ({ path: p.slug, label: p.title })),
 			next: config.next,
@@ -249,10 +251,19 @@ export function createSite(config, files, own = {}) {
 	const robots = () => `User-agent: *\nAllow: /\nDisallow: /admin/\n\nSitemap: ${config.url}/sitemap.xml\n`;
 
 	/** What the CMS preview needs besides the entry: the layout of each language, as at the last build. */
-	const preview = () => Object.fromEntries(config.locales.map((locale) => [locale, { ...layout(locale), texts: sectionTexts(locale) }]));
+	// The CMS counts no visitors.
+	const preview = () => Object.fromEntries(config.locales.map((locale) => [locale, { ...layout(locale), analytics: '', texts: sectionTexts(locale) }]));
 
 	return { config, layout, page, entries, paths, sitemap, llms, robots, preview, releases, media, events, artist, projects, people };
 }
+
+const attribute = (/** @type {string} */ value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+/** The analytics' script tag, its attributes escaped. @param {{ script: string, attributes: Record<string, string> }} a */
+const scriptTag = (a) =>
+	`<script async src="${attribute(a.script)}"${Object.entries(a.attributes)
+		.filter(([name]) => /^[a-z][a-z0-9-]*$/.test(name))
+		.map(([name, value]) => ` ${name}="${attribute(value)}"`)
+		.join('')}></script>`;
 
 /** What a page may say of itself to search engines, over what the package says. @typedef {{ title?: string, description?: string, image?: string, things?: Record<string, unknown>[] }} Head */
 /** @typedef {ReturnType<typeof createSite>} Site */

@@ -124,3 +124,13 @@ test("tracks that all name the album's player play as the album, and keep their 
 	expect(playing(r).map((p) => p.slug)).toEqual(['ep']);
 	expect(r.tracks[1].links.map((l) => l.name)).toContain('Beatport');
 });
+
+test('analytics: off by default; when on, one script tag, its host allowed and nothing else', async () => {
+	expect(createSite(config, files).layout('en').analytics).toBe('');
+	const on = defineArtist({ url: 'https://a.example', analytics: { script: 'https://eu.umami.is/script.js', attributes: { 'data-website-id': 'a"b', 'on load': 'x' } } });
+	const site = createSite(on, files);
+	expect(site.layout('en').analytics).toBe('<script async src="https://eu.umami.is/script.js" data-website-id="a&quot;b"></script>');
+	expect(site.preview().en.analytics).toBe('');
+	expect(on.analytics?.origin).toBe('https://eu.umami.is');
+	expect(() => defineArtist({ url: 'https://a.example', analytics: { script: 'http://x.example/s.js' } })).toThrow();
+});

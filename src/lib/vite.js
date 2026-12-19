@@ -41,10 +41,11 @@ export function artist(config, own = {}) {
 			directives: {
 				'default-src': ['self'],
 				// The players' remote controls (SoundCloud, YouTube, Spotify), loaded at the first Play.
-				'script-src': ['self', ...SCRIPTS],
+				'script-src': ['self', ...SCRIPTS, ...(config.analytics ? [config.analytics.origin] : [])],
 				'style-src': ['self', 'unsafe-inline'],
 				'img-src': ['self', 'data:'],
-				'connect-src': ['self'],
+				// Visitor numbers, only when the site turns them on (`analytics`).
+				'connect-src': ['self', ...(config.analytics ? [config.analytics.origin] : [])],
 				'frame-src': PLAYERS,
 				'object-src': ['none'],
 				'base-uri': ['self'],

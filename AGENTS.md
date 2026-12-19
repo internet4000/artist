@@ -5,7 +5,7 @@
 - **What**: a package that makes a musician's website: releases that play in the page, dates, videos, biography, free pages, in several languages, edited in Sveltia CMS, static on GitLab Pages. Inspired by zicomobile.frama.io (Zico) and ninagaia.gitlab.io.
 - **For whom**: artists and bands who want their own site without a developer (they edit in the CMS); the people who install it for them; visitors (fans, organisers, press) who listen, find the dates and write.
 - **Objectives** (to confirm with the owner): a new artist's site in an hour; updates by bumping a version, without touching the site's files; €0 a month.
-- **Must never become**: a site that tracks visitors or loads a player before they press play; a theme only a developer can update; a framework with options for everything.
+- **Must never become**: a site that tracks visitors with cookies or without having chosen it (`analytics`, off by default: one cookieless script the site names), or loads a player before they press play; a theme only a developer can update; a framework with options for everything.
 - **Users**: ketupec.gitlab.io.
 - **Exceptions to savoir-faire**:
   - Interface words are JSON in `src/lib/messages/<locale>.json` merged with the site's `settings/ui.json`, not Paraglide: a package can't own its site's Paraglide compile, and artists change wording in the CMS.

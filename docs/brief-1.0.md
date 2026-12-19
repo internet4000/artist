@@ -8,7 +8,7 @@ The best portfolio for a musician, and every site the same features. Written Dec
 2. **A site holds only what's its own**: its content, its look (`src/theme.css`, `src/theme.js` and its components: nina's garden, ketupec's travels, Shangl Hangl's drawing, Zico's unicyclist) and one config file (address, languages, where the CMS saves). No routes, no `site.js`, no `cms.js`: a site with its own feature is a sign the package misses one.
 3. **For musicians.** The words of the trade, in the CMS and the pages: releases, shows, line-ups, musicians, tours, merch, press. Not generalised for other arts until one of them asks.
 4. **One CMS, the same on every site**, in the site's language (English, French, Spanish or German), the most used first, each optional field saying so, with the same names and places on every site. What a musician learns on one site works on all of them.
-5. **Unchanged**: static on GitLab Pages (gitlab.com or another GitLab, such as Framagit), never a scheduled job, €0 a month, no tracking, nothing from another website before Play, a visitor without JavaScript still reads everything.
+5. **Unchanged**: static on GitLab Pages (gitlab.com or another GitLab, such as Framagit), never a scheduled job, €0 a month, no cookies, no visitor numbers unless the site turns them on (decision 10), nothing else from another website before Play, a visitor without JavaScript still reads everything.
 
 ## What visitors find
 
@@ -81,6 +81,7 @@ Sections in this order: Dates, Records, Media, Shows, News, Projects, Musicians,
 7. **The advanced player for Zico too**, though he chose a simpler one on 16 December: to be told to him.
 8. **Never a scheduled job.** What depends on today (a date coming or past, the next one on the home page, a tour under way) is decided in the visitor's browser by a small script; the build writes every date, sorted as on the day it was built, so a page without JavaScript is still complete. Zico's daily publish goes. Today every site's dates are split into coming and past at build (`Dates.svelte`): a site not published for a while shows past concerts as coming, so this is a fix for all.
 9. **A site can leave the package** (`artist eject`): the package's code is copied into the site (`src/artist/`), its imports point there, the routes and the CMS config become the site's own files, and the dependency goes. The site is then complete in its repository, built and edited as before, and gets no more updates: from then on its developer changes anything. One way only (back into the package means converting it again). Possible because the package ships its sources (JavaScript, Svelte, CSS), without a build step. The copied code stays GPL-3.0. A test ejects the demo and builds it, so that it keeps working.
+10. **Visitor numbers are a site's choice** (4www, 19 December): `analytics` in `artist.config.js` names one cookieless script (Umami, for 200okrecords); off by default. A site whose owner forbids it (Romeo's) leaves it off.
 
 ## Still to decide
 

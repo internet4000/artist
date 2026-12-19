@@ -40,6 +40,8 @@
 <svelte:window onpopstate={() => (back = true)} onclickcapture={() => (back = false)} />
 
 <Theme theme={artist.theme} />
+<!-- Visitor numbers, only when the site turns them on (analytics in artist.config.js). -->
+<svelte:head>{#if data.analytics}{@html data.analytics}{/if}</svelte:head>
 
 <a href="#content" data-skip>{ui.skipToContent}</a>
 {#if Background}<Background />{/if}

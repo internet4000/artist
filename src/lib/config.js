@@ -18,6 +18,9 @@
  * @property {Record<string, string>} [dates] How a language writes dates, when its region matters: `{ en: 'en-GB' }` gives 16 March 2026.
  * @property {string[]} [forms] Where this site's own forms may send, besides itself: the address of each service
  *   (`https://xxxx.sibforms.com`). Without it, the browser blocks a form that sends elsewhere.
+ * @property {{ script: string, attributes?: Record<string, string> }} [analytics] Visitor numbers, when the site wants them
+ *   (off by default): the script of a cookieless service, such as Umami (`{ script: 'https://eu.umami.is/script.js',
+ *   attributes: { 'data-website-id': '…' } }`). Its host is the only one added to what the pages may load and send to.
  * @property {{ repo: string, branch?: string, appId?: string, host?: string }} [cms] Where Sveltia CMS saves:
  *   the GitLab project (group/project), its branch, the OAuth application's id, and the GitLab host (gitlab.com by default).
  */
@@ -25,9 +28,9 @@
 /** @typedef {ReturnType<typeof defineArtist>} ArtistConfig */
 
 /** The site a form sends to, from any address on it; only a whole https address, so that no list opens the door to everyone. */
-function origin(/** @type {string} */ address) {
+function origin(/** @type {string} */ address, what = 'forms') {
 	const url = URL.canParse(address) ? new URL(address) : null;
-	if (url?.protocol !== 'https:' || url.hostname.includes('*')) throw new Error(`artist.config.js, forms: "${address}" must be an address like https://name.example`);
+	if (url?.protocol !== 'https:' || url.hostname.includes('*')) throw new Error(`artist.config.js, ${what}: "${address}" must be an address like https://name.example`);
 	return url.origin;
 }
 
@@ -48,7 +51,8 @@ export function defineArtist(options) {
 		musicView: options.musicView ?? null,
 		/** @type {Record<string, string>} */
 		dates: options.dates ?? {},
-		forms: (options.forms ?? []).map(origin),
+		forms: (options.forms ?? []).map((a) => origin(a)),
+		analytics: options.analytics ? { script: options.analytics.script, origin: origin(options.analytics.script, 'analytics'), attributes: options.analytics.attributes ?? {} } : null,
 		cms: { branch: 'main', host: 'https://gitlab.com', appId: '', ...options.cms },
 	};
 }
