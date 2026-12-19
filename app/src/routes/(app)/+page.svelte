@@ -14,20 +14,20 @@
 	<meta name="description" content="A website for people who make things: music, video, photography, handwork. Written in your own atproto account, shown here, on your domain, or in your site." />
 </svelte:head>
 
-<section class="hero">
+<section data-hero>
 	<h1>Your website, from your own account.</h1>
 	<p>For people who make things: music, video, photography, handwork. Your works, media, dates, projects and pages, in several languages, with a player that keeps playing from page to page.</p>
 	<p>Everything is written in your atproto account (the one your Bluesky handle is), so it stays yours: public, readable by any app or website, and shown here at <code>/@your.handle</code>.</p>
-	<p class="actions"><a class="button" href="/edit/">Make your page</a></p>
+	<p data-actions><a data-button href="/edit/">Make your page</a></p>
 </section>
 
-<form class="see" onsubmit={see}>
+<form data-see onsubmit={see}>
 	<label for="see">See someone's page</label>
 	<input id="see" bind:value={handle} placeholder="their.handle" />
 	<button type="submit">Go</button>
 </form>
 
-<section class="three">
+<section data-three>
 	<div>
 		<h2>Here</h2>
 		<p><code>artist.internet4000.com/@you</code>, free. Follow others; see what they publish in your feed.</p>

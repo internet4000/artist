@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { profileOr404 } from '$lib/server/profiles.js';
+import { profileOr404 } from '#lib/server/profiles.js';
 
 export const trailingSlash = 'never';
 /**

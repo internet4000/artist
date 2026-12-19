@@ -20,6 +20,10 @@
 	const current = (/** @type {string} */ item) => (item === '' ? path === '' : path === item || path.startsWith(`${item}/`));
 	const Background = $derived(theme.Background);
 	const { artist, ui } = $derived(data);
+	// The page's language, also after moving to another one without reloading (the server wrote the first).
+	$effect(() => {
+		document.documentElement.lang = data.locale;
+	});
 
 	// The pane scrolls, not the window, so the browser doesn't do this: a page opens at its top, and
 	// the Back button returns to where it was.

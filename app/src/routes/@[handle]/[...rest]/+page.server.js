@@ -1,4 +1,4 @@
-import { profileOr404, where } from '$lib/server/profiles.js';
+import { profileOr404, where } from '#lib/server/profiles.js';
 
 export async function load({ params, url }) {
 	const { site } = await profileOr404(params.handle, url.origin);

@@ -3,7 +3,7 @@
 	// from each one's own account, in the browser. No server keeps a timeline.
 	import { onMount } from 'svelte';
 	import { NS, didDocument, serviceOf, listRecords, keyOf, blobPath } from '@internet4000/artist/atproto';
-	import { login } from '$lib/oauth.js';
+	import { login } from '#lib/oauth.js';
 
 	/** @typedef {{ handle: string, name: string, type: string, key: string, title: string, date: string, picture: string, href: string }} Item */
 	/** @type {'starting' | 'out' | 'in'} */
@@ -48,7 +48,7 @@
 	});
 </script>
 
-<svelte:head><title>Feed · artist.internet4000.com</title></svelte:head>
+<svelte:head><title>Feed · artist.internet4000.com</title><meta name="description" content="What the people you follow on artist.internet4000.com published lately." /></svelte:head>
 
 <h1>Feed</h1>
 {#if status === 'starting'}
@@ -57,18 +57,18 @@
 	<p>Log in to see what the people you follow publish. <a href="/edit/">Log in</a></p>
 {:else}
 	{#if following.length}
-		<p class="hint">Following {following.length}: {#each following as f, i (f.did)}{i ? ', ' : ''}<a href={`/@${f.handle}/`}>{f.name}</a>{/each}</p>
+		<p data-hint>Following {following.length}: {#each following as f, i (f.did)}{i ? ', ' : ''}<a href={`/@${f.handle}/`}>{f.name}</a>{/each}</p>
 	{/if}
 	{#if loading}
 		<p>Reading their accounts…</p>
 	{:else if !items.length}
 		<p>Nothing yet. Follow someone from their page (the Follow button, at the top).</p>
 	{:else}
-		<ul class="feed">
+		<ul data-feed>
 			{#each items as item (`${item.handle}/${item.type}/${item.key}`)}
 				<li>
 					<a href={item.href}>
-						{#if item.picture}<img src={item.picture} alt="" loading="lazy" width="96" height="96" />{:else}<span class="blank" aria-hidden="true"></span>{/if}
+						{#if item.picture}<img src={item.picture} alt="" loading="lazy" width="96" height="96" />{:else}<span data-blank aria-hidden="true"></span>{/if}
 						<span><strong>{item.title}</strong><small>{item.name} · {item.type}{item.date ? ` · ${item.date}` : ''}</small></span>
 					</a>
 				</li>

@@ -2,11 +2,11 @@
 
 ## Brief
 
-- **What**: a package that makes a musician's website: releases that play in the page, dates, videos, biography, free pages, in several languages, edited in Sveltia CMS, static on GitLab Pages. Inspired by zicomobile.frama.io (Zico) and ninagaia.gitlab.io.
+- **What**: a package that makes the website of someone who makes things (musicians first): works that play in the page, dates, media, biography, free pages, in several languages. Content is files edited in Sveltia CMS (static sites), or records in the person's own atproto account, served by the app at artist.internet4000.com (`app/`, docs/atproto.md). Inspired by zicomobile.frama.io (Zico) and ninagaia.gitlab.io.
 - **For whom**: artists and bands who want their own site without a developer (they edit in the CMS); the people who install it for them; visitors (fans, organisers, press) who listen, find the dates and write.
 - **Objectives** (to confirm with the owner): a new artist's site in an hour; updates by bumping a version, without touching the site's files; €0 a month.
 - **Must never become**: a site that tracks visitors with cookies or without having chosen it (`analytics`, off by default: one cookieless script the site names), or loads a player before they press play; a theme only a developer can update; a framework with options for everything.
-- **Users**: ketupec.gitlab.io.
+- **Users**: ketupec, nina gaia, Romeo Natur (openhandsdrums), Shangl Hangl, 200ok records (static, still on the GitLab copy hwww/artist until they move to npm); artist.internet4000.com.
 - **Exceptions to savoir-faire**:
   - Interface words are JSON in `src/lib/messages/<locale>.json` merged with the site's `settings/ui.json`, not Paraglide: a package can't own its site's Paraglide compile, and artists change wording in the CMS.
   - The package is plain JavaScript with JSDoc (checked by svelte-check): Node loads `vite.js` and `bin/artist.js` from node_modules, where it won't strip TypeScript, and shipping sources needs no build step.
@@ -16,7 +16,8 @@
 
 - `bun run dev`, `bun run verify` (check, unit tests, build, browser tests). Run verify before every commit.
 - `bun run gate:update` refreshes `e2e/quality.js` from savoir-faire; never edit that copy.
-- Release: bump `version` in package.json, commit, tag `vX.Y.Z`, push the tag: CI publishes to this project's npm registry.
+- Release: bump `version` in package.json, commit, tag `vX.Y.Z`, push the tag: GitHub Actions publishes it on npm (`release.yml`, secret NPM_TOKEN).
+- The app: `cd app`, `bun run dev`, `bun run verify` (types, build for Cloudflare, browser tests on the demo profile `/@demo.test/`); `bun run deploy` (cf, logged in to Internet4000's Cloudflare account), or CI from main once the secret CLOUDFLARE_API_TOKEN exists. Node 22.18 or later (`.nvmrc`): Cloudflare's config loader needs it.
 
 ## Rules that are easy to get wrong
 
@@ -29,5 +30,9 @@
 - Classless: elements, `data-*` and `artist-*` elements; CSS values in `styles/tokens.css`, all CSS in `@layer artist.*` so a site's own CSS wins; a site's colours come from the CMS (`Theme.svelte`), the rest from its optional `src/theme.js`. Custom elements here are light DOM (not shadow DOM): the site's stylesheet must reach into them, in the preview too.
 - The layout comes from nina gaia's site (ninagaia.gitlab.io); she uses the package, so a change to it is a change to her site: look at both.
 - Versions stay pinned to what's at least a week old (`bunfig.toml`); `@playwright/test` matches the CI image.
+
+- **Records and files are one model.** A field added to the content is added to its lexicon too (`scripts/lexicons.py`, then `python3 scripts/lexicons.py`), to `atproto.js` (records → files) and `records.js` (files → records); `atproto.test.js` checks the round trip. A published lexicon field is never changed or removed.
+- **Links go through `href()`** (links.js), which adds the profile's prefix (`/@handle`): never write an internal address by hand.
+- **The app keeps visitors private**: profiles load nothing from another site before Play (pictures and thumbnails come through the Worker), the login is in the browser and asks only for this app's record types (`app/src/lib/client.js`), handles are resolved by the app. The blob route serves images only.
 
 Shared practices: `~/src/hwww/savoir` (savoir-faire skill).

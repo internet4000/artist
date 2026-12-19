@@ -41,19 +41,19 @@
 {#if def?.type === 'object'}
 	<fieldset>
 		<legend>{label(name)}</legend>
-		{#if def.description}<p class="hint">{def.description}</p>{/if}
+		{#if def.description}<p data-hint>{def.description}</p>{/if}
 		{#each Object.entries(def.properties ?? {}) as [key, sub] (key)}
 			<Field name={key} schema={sub} {lexicon} value={value?.[key]} {upload} {picture} required={def.required?.includes(key)} onchange={(v) => onchange({ ...(value ?? {}), [key]: v })} />
 		{/each}
 	</fieldset>
 {:else if schema.type === 'array' && !lines}
-	<fieldset class="list">
+	<fieldset data-list>
 		<legend>{label(name)}</legend>
-		{#if schema.description}<p class="hint">{schema.description}</p>{/if}
+		{#if schema.description}<p data-hint>{schema.description}</p>{/if}
 		{#each value ?? [] as entry, i (i)}
-			<div class="entry">
+			<div data-entry>
 				<Field name={`${label(name)} ${i + 1}`} schema={schema.items} {lexicon} value={entry} {upload} {picture} onchange={(v) => onchange((value ?? []).map((/** @type {any} */ e, /** @type {number} */ j) => (j === i ? v : e)))} />
-				<div class="tools">
+				<div data-tools>
 					<button type="button" disabled={i === 0} onclick={() => move(i, -1)} aria-label="Move up">↑</button>
 					<button type="button" disabled={i === (value?.length ?? 0) - 1} onclick={() => move(i, 1)} aria-label="Move down">↓</button>
 					<button type="button" onclick={() => onchange((value ?? []).filter((/** @type {any} */ _, /** @type {number} */ j) => j !== i))}>Remove</button>
@@ -63,36 +63,36 @@
 		<button type="button" onclick={() => onchange([...(value ?? []), {}])}>Add</button>
 	</fieldset>
 {:else}
-	<div class="field">
+	<div data-field>
 		<label for={id}>{label(name)}{required ? ' *' : ''}</label>
 		{#if lines}
 			<textarea {id} rows="3" value={(value ?? []).join('\n')} oninput={(e) => onchange(e.currentTarget.value.split('\n').map((l) => l.trim()).filter(Boolean))}></textarea>
-			<p class="hint">{schema.description} One per line.</p>
+			<p data-hint>{schema.description} One per line.</p>
 		{:else if schema.type === 'blob'}
 			{#if value}<img src={chosen || picture(value)} alt="" />{/if}
 			<input {id} type="file" accept={schema.accept?.join(',')} onchange={choose} disabled={sending} />
 			{#if value}<button type="button" onclick={() => ((chosen = ''), onchange(undefined))}>Remove the picture</button>{/if}
-			{#if sending}<p class="hint">Sending…</p>{/if}
-			{#if failed}<p class="problem">{failed}</p>{/if}
-			{#if schema.description}<p class="hint">{schema.description}</p>{/if}
+			{#if sending}<p data-hint>Sending…</p>{/if}
+			{#if failed}<p data-problem>{failed}</p>{/if}
+			{#if schema.description}<p data-hint>{schema.description}</p>{/if}
 		{:else if schema.type === 'boolean'}
 			<input {id} type="checkbox" checked={Boolean(value)} onchange={(e) => onchange(e.currentTarget.checked)} />
-			{#if schema.description}<p class="hint">{schema.description}</p>{/if}
+			{#if schema.description}<p data-hint>{schema.description}</p>{/if}
 		{:else if schema.type === 'integer'}
 			<input {id} type="number" min={schema.minimum} max={schema.maximum} value={value ?? ''} oninput={(e) => onchange(e.currentTarget.value === '' ? undefined : Number(e.currentTarget.value))} />
-			{#if schema.description}<p class="hint">{schema.description}</p>{/if}
+			{#if schema.description}<p data-hint>{schema.description}</p>{/if}
 		{:else if schema.knownValues}
 			<select {id} value={value ?? ''} onchange={(e) => onchange(e.currentTarget.value || undefined)}>
 				<option value="">—</option>
 				{#each schema.knownValues as option (option)}<option value={option}>{option}</option>{/each}
 			</select>
-			{#if schema.description}<p class="hint">{schema.description}</p>{/if}
+			{#if schema.description}<p data-hint>{schema.description}</p>{/if}
 		{:else if long(schema)}
 			<textarea {id} rows="6" value={value ?? ''} oninput={(e) => onchange(e.currentTarget.value)}></textarea>
-			{#if schema.description}<p class="hint">{schema.description}</p>{/if}
+			{#if schema.description}<p data-hint>{schema.description}</p>{/if}
 		{:else}
 			<input {id} type={schema.format === 'uri' ? 'url' : 'text'} value={value ?? ''} {required} oninput={(e) => onchange(e.currentTarget.value)} />
-			{#if schema.description}<p class="hint">{schema.description}</p>{/if}
+			{#if schema.description}<p data-hint>{schema.description}</p>{/if}
 		{/if}
 	</div>
 {/if}

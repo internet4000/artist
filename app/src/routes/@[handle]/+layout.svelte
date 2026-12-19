@@ -1,6 +1,6 @@
 <script>
 	import { Layout } from '@internet4000/artist';
-	import Follow from '$lib/Follow.svelte';
+	import Follow from '#lib/Follow.svelte';
 
 	let { data, children } = $props();
 </script>

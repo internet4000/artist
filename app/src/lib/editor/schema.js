@@ -26,14 +26,16 @@ export const label = (/** @type {string} */ name) => {
 /** Whether a text field deserves several lines. */
 export const long = (/** @type {Schema} */ s) => (s.maxGraphemes ?? 0) >= 1000 || /markdown/i.test(s.description ?? '');
 
-/** A record without its empty fields: nothing is saved that says nothing. */
+/** A record without its empty fields: nothing is saved that says nothing. @returns {any} */
 export function clean(/** @type {any} */ value) {
 	if (Array.isArray(value)) {
+		/** @type {any[]} */
 		const items = value.map(clean).filter((v) => v !== undefined);
 		return items.length ? items : undefined;
 	}
 	if (value && typeof value === 'object' && value.constructor === Object) {
-		const entries = Object.entries(value).map(([k, v]) => [k, clean(v)]).filter(([, v]) => v !== undefined);
+		/** @type {[string, any][]} */
+		const entries = Object.entries(value).map(([k, v]) => /** @type {[string, any]} */ ([k, clean(v)])).filter(([, v]) => v !== undefined);
 		return entries.length ? Object.fromEntries(entries) : undefined;
 	}
 	if (value === '' || value === null || value === undefined || Number.isNaN(value)) return undefined;

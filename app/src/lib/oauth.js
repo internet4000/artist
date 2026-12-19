@@ -1,29 +1,11 @@
 // The atproto login, in the browser: the session stays in this browser (IndexedDB), never on our server. Loaded
 // only where it's used (the editor, the feed, a Follow pressed), never by a profile's visitors who don't log in.
-import { BrowserOAuthClient } from '@atproto/oauth-client-browser';
+import { atprotoLoopbackClientMetadata, BrowserOAuthClient } from '@atproto/oauth-client-browser';
 import { Agent } from '@atproto/api';
-import { NS } from '@internet4000/artist/atproto';
+import { metadata, RETURN, SCOPE } from './client.js';
 
-/** What the app may do in an account: write its own record types and upload pictures; nothing else (no posts, no messages). */
-export const SCOPE = ['atproto', ...['profile', 'work', 'media', 'event', 'project', 'person', 'page', 'follow'].map((t) => `repo:${NS}.${t}`), 'blob:image/*'].join(' ');
-/** Where the login comes back to. */
-export const RETURN = '/edit/';
+export { SCOPE, RETURN };
 const SIGNED = 'artist:did';
-
-/** The description of this app the login servers read (served at /client-metadata.json). */
-export const metadata = (/** @type {string} */ origin) => ({
-	client_id: `${origin}/client-metadata.json`,
-	client_name: 'artist.internet4000.com',
-	client_uri: origin,
-	logo_uri: `${origin}/favicon.svg`,
-	redirect_uris: [`${origin}${RETURN}`],
-	scope: SCOPE,
-	grant_types: ['authorization_code', 'refresh_token'],
-	response_types: ['code'],
-	token_endpoint_auth_method: 'none',
-	application_type: 'web',
-	dpop_bound_access_tokens: true,
-});
 
 /** @type {Promise<{ client: BrowserOAuthClient, agent: Agent | null, did: string, state?: string }> | undefined} */
 let started;
@@ -36,7 +18,8 @@ export function login() {
 			// Handles are resolved by this app (/xrpc/…), so they aren't sent to a third party.
 			handleResolver: location.origin,
 			clientMetadata: loopback
-				? /** @type {any} */ (`http://localhost?redirect_uri=${encodeURIComponent(`http://127.0.0.1:${location.port}${RETURN}`)}&scope=${encodeURIComponent(SCOPE)}`)
+				? // On this computer (vite dev): login servers know this client without reading a description.
+					atprotoLoopbackClientMetadata(`http://localhost?redirect_uri=${encodeURIComponent(`http://127.0.0.1:${location.port}${RETURN}`)}&scope=${encodeURIComponent(SCOPE)}`)
 				: /** @type {any} */ (metadata(location.origin)),
 		});
 		const result = await client.init();

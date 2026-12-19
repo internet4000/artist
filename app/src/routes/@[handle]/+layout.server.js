@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { profileOr404, where } from '$lib/server/profiles.js';
+import { profileOr404, where } from '#lib/server/profiles.js';
 
 export const trailingSlash = 'always';
 

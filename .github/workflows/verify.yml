@@ -1,0 +1,26 @@
+# Every push and pull request: the package (types, unit tests, demo build, browser tests) and the app
+# (artist.internet4000.com: types, build for Cloudflare, browser tests). On main, once both pass, the app is
+# deployed (deploy.yml).
+name: verify
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      # Cloudflare's config loader needs Node 22.18 or later.
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run verify
+      - run: bun run verify
+        working-directory: app
+      # savoir-faire's quality gate is copied, not edited: it must be the published one.
+      - run: bun run gate:check

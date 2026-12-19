@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { metadata } from '$lib/oauth.js';
+import { metadata } from '#lib/client.js';
 
 export const trailingSlash = 'never';
 /** What login servers read about this app before someone logs in to it. */

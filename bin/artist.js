@@ -6,6 +6,9 @@
 //                                  Bandcamp records' player numbers, YouTube videos' thumbnails
 //   artist import-bandcamp <url>   every release of a Bandcamp page, as entries in src/content/records
 //   artist migrate                 a site made for 0.x, changed for 1.0 (records and media)
+//   artist push <handle>           the site's content, as records in that atproto account (docs/atproto.md); the
+//                                  account's app password in ARTIST_APP_PASSWORD. --dry-run says what it would write
+//   artist import-atproto <handle> an account's records, as this site's content files and pictures
 //
 // Fetching is polite: one request at a time, a pause between them, a name that says who asks.
 import fs from 'node:fs';
@@ -15,6 +18,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { playerOf } from '../src/lib/providers/bandcamp.js';
 import { youtubeId } from '../src/lib/providers/youtube.js';
 import { writeImages } from '../src/lib/images.js';
+import { blobPath, didDocument, NS, readAccount, resolveHandle, serviceOf, siteOf } from '../src/lib/atproto.js';
+import { recordsOf } from '../src/lib/records.js';
 
 const CONTENT = 'src/content';
 const MEDIA = 'static/media';
@@ -220,6 +225,88 @@ function migrate() {
 	say(changed ? `${changed} changes: look at them with git diff.` : 'nothing to change.');
 }
 
+
+// ---- atproto: a profile in an account (docs/atproto.md)
+
+const TYPES = /** @type {Record<string, string>} */ ({ '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.avif': 'image/avif' });
+
+/** The site's content, as records in the account: each written whole (an entry deleted here stays there). */
+async function push(/** @type {string | undefined} */ handle, dry = false) {
+	if (!handle) throw new Error('Usage: ARTIST_APP_PASSWORD=… artist push <handle> [--dry-run]');
+	const config = await siteConfig();
+	const { readContent } = await import('../src/lib/vite.js');
+	const drafts = recordsOf(readContent(), config);
+	if (dry) {
+		for (const d of drafts) say(`${NS}.${d.type}/${d.key}`);
+		return say(`${drafts.length} records would be written to ${handle}.`);
+	}
+	const password = process.env.ARTIST_APP_PASSWORD;
+	if (!password) throw new Error('Give the account\'s app password in ARTIST_APP_PASSWORD (Bluesky: Settings › Privacy and security › App passwords), not as an argument.');
+	const did = await resolveHandle(handle);
+	const { pds } = serviceOf(await didDocument(did));
+	const login = await fetch(`${pds}/xrpc/com.atproto.server.createSession`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: did, password }) });
+	if (!login.ok) throw new Error(`Login refused: ${login.status} ${await login.text()}`);
+	const { accessJwt } = await login.json();
+	const auth = { authorization: `Bearer ${accessJwt}` };
+	/** @type {Map<string, unknown>} */
+	const sent = new Map();
+	const upload = async (/** @type {string} */ file) => {
+		if (!sent.has(file)) {
+			const type = TYPES[path.extname(file).toLowerCase()];
+			if (!type || !fs.existsSync(`static${file}`)) return undefined;
+			const response = await fetch(`${pds}/xrpc/com.atproto.repo.uploadBlob`, { method: 'POST', headers: { ...auth, 'content-type': type }, body: fs.readFileSync(`static${file}`) });
+			if (!response.ok) throw new Error(`${file}: ${response.status} ${await response.text()}`);
+			sent.set(file, (await response.json()).blob);
+			say(`${file}: sent`);
+		}
+		return sent.get(file);
+	};
+	for (const d of drafts) {
+		for (const [key, value] of Object.entries(d.value)) if (value && typeof value === 'object' && '$file' in value) d.value[key] = await upload(value.$file);
+		const response = await fetch(`${pds}/xrpc/com.atproto.repo.putRecord`, {
+			method: 'POST',
+			headers: { ...auth, 'content-type': 'application/json' },
+			body: JSON.stringify({ repo: did, collection: `${NS}.${d.type}`, rkey: d.key, record: d.value }),
+		});
+		if (!response.ok) throw new Error(`${d.type}/${d.key}: ${response.status} ${await response.text()}`);
+		say(`${d.type}/${d.key}`);
+		await sleep(200);
+	}
+	say(`${drafts.length} records written. The page: https://artist.internet4000.com/@${handle.replace(/^@/, '')}/`);
+}
+
+/** An account's records, as this site's content files; its pictures in static/media/atproto. */
+async function importAtproto(/** @type {string | undefined} */ handle, force = false) {
+	if (!handle) throw new Error('Usage: artist import-atproto <handle> [--force]');
+	if (!force && fs.existsSync(CONTENT) && fs.globSync(`${CONTENT}/**/*.json`).length) throw new Error(`${CONTENT} has content already: --force writes over it.`);
+	const account = await readAccount(handle);
+	/** @type {Map<string, string>} */
+	const pictures = new Map();
+	const { files, config } = siteOf(account, {
+		url: 'https://example.com',
+		prefix: '',
+		blob: (b) => {
+			const file = blobPath('/media/atproto', b).replace('/blob/', '/');
+			pictures.set(file, b.ref.$link);
+			return file;
+		},
+		thumbnail: () => '',
+	});
+	for (const [name, data] of Object.entries(files)) {
+		const file = path.join(CONTENT, name.replace('./content/', ''));
+		fs.mkdirSync(path.dirname(file), { recursive: true });
+		fs.writeFileSync(file, `${JSON.stringify(data, (_, v) => (v === undefined ? undefined : v), '\t')}\n`);
+	}
+	for (const [file, cid] of pictures) {
+		if (fs.existsSync(`static${file}`)) continue;
+		const response = await get(`${account.pds}/xrpc/com.atproto.sync.getBlob?did=${account.did}&cid=${cid}`);
+		fs.mkdirSync(path.dirname(`static${file}`), { recursive: true });
+		fs.writeFileSync(`static${file}`, Buffer.from(await response.arrayBuffer()));
+		say(`${file}`);
+	}
+	say(`${Object.keys(files).length} files written. In artist.config.js: locales: ${JSON.stringify(config.locales)}${config.sections ? `, sections: ${JSON.stringify(config.sections)}` : ''}${Object.keys(config.paths).length ? `, paths: ${JSON.stringify(config.paths)}` : ''}.`);
+}
+
 // ---- build
 
 async function build() {
@@ -242,13 +329,15 @@ const commands = /** @type {Record<string, () => unknown>} */ ({
 	sync,
 	'import-bandcamp': () => importBandcamp(args[0]),
 	migrate,
+	push: () => push(args.find((a) => !a.startsWith('--')), args.includes('--dry-run')),
+	'import-atproto': () => importAtproto(args.find((a) => !a.startsWith('--')), args.includes('--force')),
 	build: async () => {
 		await sync();
 		await build();
 	},
 });
 if (!command || !(command in commands)) {
-	console.log('Usage: artist build | artist sync | artist import-bandcamp https://name.bandcamp.com | artist migrate');
+	console.log('Usage: artist build | artist sync | artist import-bandcamp https://name.bandcamp.com | artist migrate | artist push <handle> | artist import-atproto <handle>');
 	process.exit(command ? 1 : 0);
 }
 try {

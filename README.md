@@ -1,8 +1,13 @@
 # @internet4000/artist
 
-A website for a musician or a band: records that play in the page, media (videos, sounds, photos), dates, a biography and free pages, in several languages, edited in [Sveltia CMS](https://github.com/sveltia/sveltia-cms) and published as a static site on GitLab Pages, for €0 a month. Visitors are not tracked, and no player (Bandcamp, SoundCloud, Spotify, YouTube) is contacted before they press play.
+A website for someone who makes things (music first; video, photography, handwork next): works that play in the page, media (videos, sounds, photos), dates, a biography and free pages, in several languages. Visitors are not tracked, and no player (Bandcamp, SoundCloud, Spotify, YouTube) is contacted before they press play.
 
-It's a package: each artist's site installs it, holds only its own content, and gets the improvements by updating it. Demo: <https://hwww.gitlab.io/artist/>. Used by <https://ketupec.gitlab.io/>.
+Its content comes from one of two places, and shows the same:
+
+- **Files** in the site's repository, edited in [Sveltia CMS](https://github.com/sveltia/sveltia-cms), built into a static site (GitLab or GitHub Pages, €0 a month). Used by ketupec, nina gaia, Romeo Natur, Shangl Hangl and 200ok records.
+- **Records in the person's own atproto account** (the one their Bluesky handle is): written at <https://artist.internet4000.com/edit/>, shown at `https://artist.internet4000.com/@their.handle`, readable by any app, site or agent. See [docs/atproto.md](docs/atproto.md); the record types are in [lexicons/](lexicons/); the app is in [app/](app/).
+
+`npm i @internet4000/artist`. Demo: <https://artist.internet4000.com/@demo.test/>.
 
 ## What a site gets
 
@@ -22,15 +27,12 @@ It's a package: each artist's site installs it, holds only its own content, and 
 ## Make a site
 
 1. Create a GitLab project named `<group>.gitlab.io` (the site will be at `https://<group>.gitlab.io/`), and copy into it, from this repository: `src/routes/`, `src/app.html`, `src/hooks.server.js`, `src/params.js`, `src/site.js`, `static/favicon.svg`, `vite.config.js`, `tsconfig.json` (its `maxNodeModuleJsDepth` lets TypeScript read the package, which is JavaScript with JSDoc), `.gitignore`, and the `.gitlab-ci.yml` of [ketupec.gitlab.io](https://gitlab.com/ketupec/ketupec.gitlab.io) (it has no publish job).
-2. Tell Bun where the package is, in `bunfig.toml`:
+2. In `bunfig.toml`, install only versions a week old, except this package's:
 
    ```toml
    [install]
    minimumReleaseAge = 604800
    minimumReleaseAgeExcludes = ["@internet4000/artist"]
-
-   [install.scopes]
-   hwww = "https://gitlab.com/api/v4/projects/90079481/packages/npm/"
    ```
 
 3. `bun add @internet4000/artist` and `bun add -d @sveltejs/kit @sveltejs/adapter-static @sveltejs/vite-plugin-svelte svelte vite svelte-check typescript`, then in `package.json`: `"dev": "vite dev"`, `"build": "artist build"`, `"check": "svelte-kit sync && svelte-check"`.
@@ -54,7 +56,7 @@ It's a package: each artist's site installs it, holds only its own content, and 
    });
    ```
 
-5. Content: `bunx artist import-bandcamp https://name.bandcamp.com` brings every release (title, date, cover, tracks, credits, player); the rest is written in the CMS.
+5. Content: `bunx artist import-bandcamp https://name.bandcamp.com` brings every release (title, date, cover, tracks, credits, player); the rest is written in the CMS. Or from an atproto account: `bunx artist import-atproto their.handle`. And the other way: `ARTIST_APP_PASSWORD=… bunx artist push their.handle` writes the site's content to the account (an app password, never in a file).
 6. The CMS signs in with GitLab: in GitLab, *Edit profile › Applications › Add new application*, name it after the site, redirect URI `https://name.gitlab.io/admin/`, **not** confidential, scope `api`. Put its *Application ID* in `cms.appId`. Editors need Developer access to the project. `/admin/?test=true` opens the CMS on a throwaway copy, without signing in.
 
 ## Make it look like the artist

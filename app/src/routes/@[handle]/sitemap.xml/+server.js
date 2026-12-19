@@ -1,4 +1,4 @@
-import { profileOr404 } from '$lib/server/profiles.js';
+import { profileOr404 } from '#lib/server/profiles.js';
 
 export const trailingSlash = 'never';
 export const GET = async ({ params, url }) =>

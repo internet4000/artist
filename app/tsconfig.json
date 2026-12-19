@@ -1,6 +1,17 @@
 {
 	"extends": "$app/tsconfig",
-	"include": ["src", "*"],
-	"exclude": ["src/service-worker"],
-	"compilerOptions": { "allowJs": true, "checkJs": true, "strict": true, "resolveJsonModule": true }
+	"include": [
+		"src",
+		"*",
+		"../src/lib/preview/ambient.d.ts"
+	],
+	"exclude": [
+		"src/service-worker"
+	],
+	"compilerOptions": {
+		"allowJs": true,
+		"checkJs": true,
+		"strict": true,
+		"resolveJsonModule": true
+	}
 }

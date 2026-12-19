@@ -51,15 +51,15 @@
 </script>
 
 {#if state === 'self'}
-	<a class="follow" href="/edit/">Edit</a>
+	<a data-follow href="/edit/">Edit</a>
 {:else if state !== 'unknown'}
-	<button class="follow" type="button" aria-pressed={state === 'yes'} disabled={state === 'busy'} onclick={toggle} title={`Follow @${handle}: see what they publish in your feed`}>
+	<button data-follow type="button" aria-pressed={state === 'yes'} disabled={state === 'busy'} onclick={toggle} title={`Follow @${handle}: see what they publish in your feed`}>
 		{state === 'yes' ? 'Following' : 'Follow'}
 	</button>
 {/if}
 
 <style>
-	.follow {
+	[data-follow] {
 		position: fixed;
 		z-index: 30;
 		top: 0.75rem;
@@ -76,7 +76,7 @@
 		cursor: pointer;
 		min-height: 2rem;
 	}
-	.follow[aria-pressed='true'] {
+	[data-follow][aria-pressed='true'] {
 		background: var(--highlight, CanvasText);
 		color: var(--on-highlight, Canvas);
 	}

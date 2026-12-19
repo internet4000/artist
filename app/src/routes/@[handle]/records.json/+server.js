@@ -1,5 +1,5 @@
 import { json } from '@sveltejs/kit';
-import { profileOr404 } from '$lib/server/profiles.js';
+import { profileOr404 } from '#lib/server/profiles.js';
 
 export const trailingSlash = 'never';
 /** The profile's records as they are in the account (public there too), for agents and other sites. */

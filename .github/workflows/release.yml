@@ -1,0 +1,27 @@
+# A tag v1.2.3 publishes @internet4000/artist on npm, with provenance (npm shows which commit and workflow built it).
+# Needs the repository's secret NPM_TOKEN (an npm automation token of an owner of @internet4000), until npm's
+# trusted publishing is set for this workflow.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+      - run: bun install --frozen-lockfile
+      - run: bun run check && bun run test
+      # The tag and the package's version must say the same.
+      - run: test "v$(node -p 'require(`./package.json`).version')" = "$GITHUB_REF_NAME"
+      - run: npm publish --provenance --access public --tag "$(node -p 'require(`./package.json`).version.includes(`-`) ? `next` : `latest`')"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

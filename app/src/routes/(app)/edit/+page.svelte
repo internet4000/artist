@@ -4,9 +4,9 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { NS } from '@internet4000/artist/atproto';
-	import { login, signIn, signOut } from '$lib/oauth.js';
-	import Field from '$lib/editor/Field.svelte';
-	import { clean, fieldsOf, lexiconOf, problem, slug } from '$lib/editor/schema.js';
+	import { login, signIn, signOut } from '#lib/oauth.js';
+	import Field from '#lib/editor/Field.svelte';
+	import { clean, fieldsOf, lexiconOf, problem, slug } from '#lib/editor/schema.js';
 
 	const TYPES = /** @type {const} */ ([
 		['profile', 'Profile'],
@@ -145,50 +145,50 @@
 	const record = $derived(fieldsOf(tab));
 </script>
 
-<svelte:head><title>Edit your page · artist.internet4000.com</title></svelte:head>
+<svelte:head><title>Edit your page · artist.internet4000.com</title><meta name="description" content="Log in with your atproto account and write your page: works, media, dates, projects, people, pages, in your languages." /></svelte:head>
 
 {#if status === 'starting'}
 	<p>…</p>
 {:else if status === 'out'}
 	<h1>Your page</h1>
 	<p>Log in with your atproto account (your Bluesky handle works). What you write is kept in your account, not here.</p>
-	<form class="login" onsubmit={start}>
+	<form data-login onsubmit={start}>
 		<label for="handle">Your handle</label>
 		<input id="handle" name="handle" bind:value={handleInput} placeholder="you.bsky.social" autocomplete="username" required />
 		<button type="submit">Log in</button>
 	</form>
-	{#if failed}<p class="problem">{failed}</p>{/if}
-	<p class="hint">This app may only write its own kinds of records in your account (profile, works, media, dates, projects, people, pages, follows) and upload pictures: no posts, no messages.</p>
+	{#if failed}<p data-problem>{failed}</p>{/if}
+	<p data-hint>This app may only write its own kinds of records in your account (profile, works, media, dates, projects, people, pages, follows) and upload pictures: no posts, no messages.</p>
 {:else}
-	<header class="editor">
+	<header data-editor>
 		<h1>@{handle}</h1>
 		<p><a href={`/@${handle}/`}>See your page</a> · <a href="/feed/">Feed</a> · <button type="button" onclick={() => signOut().then(() => location.reload())}>Log out</button></p>
 	</header>
-	<nav class="tabs" aria-label="What to edit">
+	<nav data-tabs aria-label="What to edit">
 		{#each TYPES as [t, name] (t)}
 			<button type="button" aria-current={tab === t ? 'page' : undefined} onclick={() => open(t)}>{name}</button>
 		{/each}
 	</nav>
-	{#if message}<p class="message" role="status">{message}</p>{/if}
+	{#if message}<p data-message role="status">{message}</p>{/if}
 
 	{#if tab !== 'profile' && !editing}
-		<p class="hint">{lexiconOf(tab).defs.main.description}</p>
-		<ul class="records">
+		<p data-hint>{lexiconOf(tab).defs.main.description}</p>
+		<ul data-records>
 			{#each lists[tab] ?? [] as r (r.key)}
 				<li><button type="button" onclick={() => (editing = { key: r.key, isNew: false, value: structuredClone($state.snapshot(r.value)) })}>{titleOf(r.value) || r.key}</button> <small>{r.key}</small></li>
 			{:else}
-				<li class="hint">None yet.</li>
+				<li data-hint>None yet.</li>
 			{/each}
 		</ul>
 		<button type="button" onclick={() => (editing = { key: '', isNew: true, value: {} })}>New</button>
 	{:else if editing}
-		<form class="record" onsubmit={save}>
+		<form data-record onsubmit={save}>
 			{#if tab !== 'profile'}
-				<div class="field">
+				<div data-field>
 					<label for="key">Address</label>
 					{#if editing.isNew}
 						<input id="key" bind:value={editing.key} placeholder={slug(titleOf(editing.value)) || 'from-its-title'} pattern="[a-z0-9][a-z0-9\-]*" />
-						<p class="hint">The end of its page's address, in small letters and dashes. Others name it by this. It can't be changed later.</p>
+						<p data-hint>The end of its page's address, in small letters and dashes. Others name it by this. It can't be changed later.</p>
 					{:else}
 						<p><code>{editing.key}</code></p>
 					{/if}
@@ -197,10 +197,10 @@
 			{#each Object.entries(record.properties) as [key, schema] (key)}
 				<Field name={key} {schema} lexicon={lexiconOf(tab)} value={editing.value[key]} {upload} {picture} required={record.required?.includes(key)} onchange={(v) => editing && (editing.value[key] = v)} />
 			{/each}
-			<p class="actions">
+			<p data-actions>
 				<button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save'}</button>
 				{#if tab !== 'profile'}<button type="button" onclick={() => (editing = null)}>Back</button>{/if}
-				{#if !editing.isNew && tab !== 'profile'}<button type="button" class="danger" onclick={remove}>Delete</button>{/if}
+				{#if !editing.isNew && tab !== 'profile'}<button type="button" data-danger onclick={remove}>Delete</button>{/if}
 			</p>
 		</form>
 	{/if}

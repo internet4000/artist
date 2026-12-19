@@ -3,6 +3,7 @@
 import { error } from '@sveltejs/kit';
 import { createSite, defineArtist } from '@internet4000/artist';
 import { cleanHandle, readAccount, siteOf } from '@internet4000/artist/atproto';
+import { DEMO, demoAccount } from './demo.js';
 
 const TTL = 60_000;
 /** @type {Map<string, { at: number, value: Promise<{ account: import('@internet4000/artist/atproto').Account, site: import('@internet4000/artist/site').Site }> }>} */
@@ -14,7 +15,7 @@ export function profile(handle, origin) {
 	const now = Date.now();
 	const hit = kept.get(key);
 	if (hit && now - hit.at < TTL) return hit.value;
-	const value = readAccount(key).then((account) => {
+	const value = (key === DEMO ? Promise.resolve(demoAccount()) : readAccount(key)).then((account) => {
 		const prefix = `/@${account.handle}`;
 		const { files, config } = siteOf(account, { url: `${origin}${prefix}`, prefix });
 		return { account, site: createSite(defineArtist(config), files) };

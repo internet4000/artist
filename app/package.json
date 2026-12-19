@@ -3,13 +3,17 @@
 	"private": true,
 	"type": "module",
 	"description": "artist.internet4000.com: profiles read from atproto accounts, their editor and their feed, on a Cloudflare Worker.",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"test:e2e": "playwright test",
-		"deploy": "vite build && wrangler deploy"
+		"deploy": "vite build && cf deploy --prebuilt",
+		"verify": "bun run check && vite build && playwright test"
 	},
 	"dependencies": {
 		"@atproto/api": "~0.34.0",
@@ -25,6 +29,8 @@
 		"svelte-check": "^4.7.8",
 		"typescript": "^6",
 		"vite": "^8.3.6",
-		"wrangler": "^4"
+		"cf": "1.1.0",
+		"@playwright/test": "1.65.0",
+		"@axe-core/playwright": "^4.14.0"
 	}
 }

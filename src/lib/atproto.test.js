@@ -92,3 +92,38 @@ describe('a profile in an atproto account', () => {
 		expect(blobPath('/@a', { ref: { $link: 'c' }, mimeType: 'image/webp' })).toBe('/@a/blob/c.webp');
 	});
 });
+
+describe('a site made of files, as records', async () => {
+	const { recordsOf } = await import('./records.js');
+	const { readContent } = await import('./vite.js');
+	const config = (await import('../../artist.config.js')).default;
+	const drafts = recordsOf(readContent(), config);
+	const picture = { $type: 'blob', ref: { $link: 'bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku' }, mimeType: 'image/jpeg', size: 1 };
+	/** Its pictures as if uploaded. */
+	const sent = (/** @type {unknown} */ v) => JSON.parse(JSON.stringify(v), (_, x) => (x && typeof x === 'object' && '$file' in x ? picture : x));
+
+	test('every record is valid', () => {
+		const lex = new Lexicons();
+		for (const file of fs.readdirSync('lexicons')) lex.add(JSON.parse(fs.readFileSync(`lexicons/${file}`, 'utf8')));
+		expect(drafts.filter((d) => d.type === 'profile')).toHaveLength(1);
+		for (const d of drafts) expect(() => lex.assertValidRecord(`${NS}.${d.type}`, jsonToLex(sent(d.value))), `${d.type}/${d.key}`).not.toThrow();
+	});
+
+	test('and shows as the same site', () => {
+		const account = {
+			did,
+			handle: 'demo.example.com',
+			pds,
+			profile: sent(drafts.find((d) => d.type === 'profile')?.value),
+			records: /** @type {any} */ (Object.fromEntries(['work', 'media', 'event', 'project', 'person', 'page'].map((t) => [t, drafts.filter((d) => d.type === t).map((d) => ({ uri: `at://${did}/${NS}.${t}/${d.key}`, cid: 'x', value: sent(d.value) }))]))),
+		};
+		const { files, config: again } = siteOf(account, { url: 'https://x/@demo.example.com', prefix: '/@demo.example.com' });
+		const before = createSite(config, readContent());
+		const after = createSite(defineArtist(again), files);
+		for (const locale of config.locales) {
+			const strip = (/** @type {any} */ l) => ({ nav: l.nav, name: l.artist.name, tagline: l.artist.tagline, legal: l.legal, queue: l.queue.map((/** @type {any} */ q) => q.title) });
+			expect(strip(after.layout(locale))).toEqual(strip(before.layout(locale)));
+		}
+		expect(after.paths()).toEqual(before.paths());
+	});
+});
