@@ -11,7 +11,7 @@
 <artist-media>
 	{#each media as medium (medium.slug)}
 		<article data-kind={medium.kind}>
-			{#if medium.picture}<Img src={medium.picture} alt={medium.kind === 'photo' ? medium.pictureAlt : ''} sizes="(min-width: 48rem) 24rem, 92vw" />{/if}
+			{#if medium.picture}<Img src={medium.picture} alt={medium.kind === 'photo' ? medium.pictureAlt : ''} sizes="(min-width: 48rem) 24rem, 92vw" place="media" />{/if}
 			<svelte:element this={`h${level}`}><a href={medium.url}>{medium.title}</a></svelte:element>
 			{#if medium.embed}<PlayButton item={{ slug: medium.slug, title: medium.title, kind: medium.kind === 'video' ? 'video' : 'track', href: medium.url, embed: medium.embed }} {ui} />{/if}
 		</article>

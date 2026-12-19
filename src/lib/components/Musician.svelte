@@ -10,7 +10,7 @@
 </script>
 
 <artist-project data-musician>
-	{#if musician.image}<Img src={musician.image} alt={musician.imageAlt} sizes="(min-width: 48rem) 45vw, 92vw" eager />{/if}
+	{#if musician.image}<Img src={musician.image} alt={musician.imageAlt} sizes="(min-width: 48rem) 45vw, 92vw" place="musician" eager />{/if}
 	<div>
 		<header>
 			<h1>{musician.title}</h1>

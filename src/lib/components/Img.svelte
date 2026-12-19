@@ -2,12 +2,16 @@
 	// An image of the site: the browser picks the width it needs (`sizes`: how wide it's shown), its space is
 	// kept, and a blurred stand-in shows until it's there; then it sharpens (motion.css). Loaded when scrolled
 	// to, or at once (`eager`) for what is on screen first. An image it has no widths of (an outside address, one just added in the
-	// CMS) is shown as it is.
+	// CMS) is shown as it is. A site that shows a kind of picture at another width says so in its theme
+	// (`sizes`, by `place`): else the browser would pick a copy too small, or too large.
+	import { getContext } from 'svelte';
 	import images from 'virtual:artist-images';
 	import { media } from '../links.js';
 
-	/** @type {{ src: string, alt?: string, sizes: string, eager?: boolean }} */
-	let { src, alt = '', sizes, eager = false } = $props();
+	/** @type {{ src: string, alt?: string, sizes: string, place?: import('../theme.js').Place, eager?: boolean }} */
+	let { src, alt = '', sizes: given, place, eager = false } = $props();
+	const own = /** @type {(() => Partial<Record<string, string>>) | undefined} */ (getContext('artist:sizes'));
+	const sizes = $derived((place && own?.()[place]) || given);
 	const url = $derived(media(src));
 	const image = $derived(url.endsWith(src) ? images[src] : undefined);
 	let waiting = $state(false);

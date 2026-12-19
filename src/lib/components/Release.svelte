@@ -23,7 +23,7 @@
 </script>
 
 <artist-release>
-	{#if release.cover}<Img src={release.cover} alt={release.coverAlt} sizes="(min-width: 48rem) 45vw, 92vw" eager />{/if}
+	{#if release.cover}<Img src={release.cover} alt={release.coverAlt} sizes="(min-width: 48rem) 45vw, 92vw" place="release" eager />{/if}
 	<div>
 		<header>
 			<h1>{release.title}</h1>

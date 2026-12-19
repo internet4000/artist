@@ -17,6 +17,7 @@
 	let { data, theme = {}, path: given, children } = $props();
 	setContext('artist:icons', () => theme.icons ?? {});
 	setContext('artist:views', () => theme.views ?? {});
+	setContext('artist:sizes', () => theme.sizes ?? {});
 
 	// A site linked to an atproto account: its visitors' browsers read the account again, and show what changed since the build.
 	$effect(() => follow(data.live));

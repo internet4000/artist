@@ -3,10 +3,13 @@
 //   icons: its own icons, by provider id, as SVG markup ({ residentadvisor: '<svg …>…</svg>' });
 //   views: its own component for a kind of page, given the same data as the package's ({ home: Wall }: J. Ballard's
 //   works on a wall in 3D). The rest of the page (head, menu, player, the way on) stays the package's;
+//   sizes: how wide a kind of picture is shown, when the site's CSS changes it ({ works: '100vw' }: one work per
+//   screen), so the browser picks a copy of the right width (the package's are for its own layout);
 //   previews: for the CMS preview, a component per collection of the site's own (its src/cms.js), drawn in
 //   the site's frame and given the entry's fields in the language being edited ({ offers: OfferPreview }).
 // Its stylesheet is imported there too, after the package's, so it can change any token or rule.
 
 /** @typedef {'home' | 'works' | 'artwork' | 'projects' | 'project' | 'musicians' | 'musician' | 'music' | 'release' | 'dates' | 'about' | 'contact' | 'page' | 'notfound'} View */
-/** @typedef {{ Background?: import('svelte').Component, icons?: Record<string, string>, views?: Partial<Record<View, import('svelte').Component<{ data: any }>>>, previews?: Record<string, import('svelte').Component<{ fields: any, slug: string, data: any }>> }} Theme */
+/** @typedef {'works' | 'artwork' | 'pictures' | 'projects' | 'project' | 'release' | 'releases' | 'home' | 'about' | 'musician' | 'media'} Place */
+/** @typedef {{ sizes?: Partial<Record<Place, string>>, Background?: import('svelte').Component, icons?: Record<string, string>, views?: Partial<Record<View, import('svelte').Component<{ data: any }>>>, previews?: Record<string, import('svelte').Component<{ fields: any, slug: string, data: any }>> }} Theme */
 export {};

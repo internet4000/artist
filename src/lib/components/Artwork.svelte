@@ -13,7 +13,7 @@
 </script>
 
 <artist-artwork>
-	{#if work.image}<Img src={work.image} alt={work.imageAlt} sizes="(min-width: 48rem) 60vw, 100vw" eager />{/if}
+	{#if work.image}<Img src={work.image} alt={work.imageAlt} sizes="(min-width: 48rem) 60vw, 100vw" place="artwork" eager />{/if}
 	<div>
 		<header>
 			<h1>{work.title}</h1>
@@ -29,7 +29,7 @@
 {#if work.images.length > 1}
 	<section aria-label={ui.pictures}>
 		<ul data-pictures>
-			{#each work.images.slice(1) as picture (picture.src)}<li><Img src={picture.src} alt={picture.alt} sizes="(min-width: 48rem) 45vw, 100vw" /></li>{/each}
+			{#each work.images.slice(1) as picture (picture.src)}<li><Img src={picture.src} alt={picture.alt} sizes="(min-width: 48rem) 45vw, 100vw" place="pictures" /></li>{/each}
 		</ul>
 	</section>
 {/if}

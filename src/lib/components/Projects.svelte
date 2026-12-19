@@ -12,7 +12,7 @@
 <ol data-releases data-view="grid" data-projects>
 	{#each data.projects as project, i (project.slug)}
 		<li data-cover={project.image ? '' : undefined}>
-			{#if project.image}<artist-cover><Img src={project.image} alt={project.imageAlt} sizes="(min-width: 48rem) 18rem, 46vw" eager={i < 4} /></artist-cover>{/if}
+			{#if project.image}<artist-cover><Img src={project.image} alt={project.imageAlt} sizes="(min-width: 48rem) 18rem, 46vw" place="projects" eager={i < 4} /></artist-cover>{/if}
 			<a href={href(data, `${data.paths.projects}/${project.slug}`)}>
 				<h2>{project.title}</h2>
 				<small>{data.ui[project.kind]}</small>

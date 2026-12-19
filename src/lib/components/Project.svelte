@@ -21,7 +21,7 @@
 </script>
 
 <artist-project>
-	{#if project.image}<Img src={project.image} alt={project.imageAlt} sizes="(min-width: 48rem) 45vw, 92vw" eager />{/if}
+	{#if project.image}<Img src={project.image} alt={project.imageAlt} sizes="(min-width: 48rem) 45vw, 92vw" place="project" eager />{/if}
 	<div>
 		<header>
 			<h1>{project.title}</h1>

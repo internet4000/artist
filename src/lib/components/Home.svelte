@@ -34,7 +34,7 @@
 		<artist-latest data-cover={latest.cover ? '' : undefined}>
 			{#if latest.cover}
 				<artist-cover>
-					<Img src={latest.cover} alt={latest.coverAlt} sizes="(min-width: 48rem) 13rem, 34vw" eager />
+					<Img src={latest.cover} alt={latest.coverAlt} sizes="(min-width: 48rem) 13rem, 34vw" place="home" eager />
 					{@render play()}
 				</artist-cover>
 			{:else}{@render play()}{/if}
@@ -46,7 +46,7 @@
 		</artist-latest>
 	{:else if work}
 		<artist-latest data-cover={work.image ? '' : undefined}>
-			{#if work.image}<artist-cover><Img src={work.image} alt={work.imageAlt} sizes="(min-width: 48rem) 13rem, 34vw" eager /></artist-cover>{/if}
+			{#if work.image}<artist-cover><Img src={work.image} alt={work.imageAlt} sizes="(min-width: 48rem) 13rem, 34vw" place="home" eager /></artist-cover>{/if}
 			<a href={href(data, `${data.paths.works}/${work.slug}`)}>
 				<span>{ui.latestWork}</span>
 				<strong>{work.title}</strong>

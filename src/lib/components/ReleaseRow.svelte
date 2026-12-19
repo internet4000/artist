@@ -18,7 +18,7 @@
 <li data-cover={release.cover ? '' : undefined}>
 	{#if release.cover}
 		<artist-cover>
-			<Img src={release.cover} alt={release.coverAlt} sizes={SIZES[view]} {eager} />
+			<Img src={release.cover} alt={release.coverAlt} sizes={SIZES[view]} place="releases" {eager} />
 			{#if item}<PlayButton {item} ui={where.ui} />{/if}
 		</artist-cover>
 	{:else if item}

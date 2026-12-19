@@ -10,7 +10,7 @@
 </script>
 
 <artist-about>
-	{#if artist.image}<Img src={artist.image} alt={artist.imageAlt} sizes="(min-width: 48rem) 50vw, 100vw" eager />{/if}
+	{#if artist.image}<Img src={artist.image} alt={artist.imageAlt} sizes="(min-width: 48rem) 50vw, 100vw" place="about" eager />{/if}
 	<div>
 		<PageHead section title={data.ui.about} intro={data.text.intro} />
 		{#if artist.bio}<div data-prose>{@html artist.bio}</div>{/if}
