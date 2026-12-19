@@ -16,8 +16,8 @@
 
 - `bun run dev`, `bun run verify` (check, unit tests, build, browser tests). Run verify before every commit.
 - `bun run gate:update` refreshes `e2e/quality.js` from savoir-faire; never edit that copy.
-- Release: bump `version` in package.json, commit, tag `vX.Y.Z`, push the tag: GitHub Actions publishes it on npm (`release.yml`, secret NPM_TOKEN).
-- The app: `cd app`, `bun run dev`, `bun run verify` (types, build for Cloudflare, browser tests on the demo profile `/@demo.test/`); `bun run deploy` (cf, logged in to Internet4000's Cloudflare account), or CI from main once the secret CLOUDFLARE_API_TOKEN exists. Node 22.18 or later (`.nvmrc`): Cloudflare's config loader needs it.
+- Release: bump `version` in package.json, commit, tag `vX.Y.Z`, push the tag: GitHub Actions publishes it on npm (`release.yml`, trusted publishing: no secret).
+- The app: `cd app`, `bun run dev`, `bun run verify` (types, build for Cloudflare, browser tests on the demo profile `/@demo.test/`); Cloudflare builds and deploys main itself (Workers Builds, root `app`); by hand: `bun run deploy` (cf, logged in to Internet4000's Cloudflare account). Node 22.18 or later (`.nvmrc`): Cloudflare's config loader needs it.
 
 ## Rules that are easy to get wrong
 

@@ -1,6 +1,6 @@
 # Every push and pull request: the package (types, unit tests, demo build, browser tests) and the app
-# (artist.internet4000.com: types, build for Cloudflare, browser tests). On main, once both pass, the app is
-# deployed (deploy.yml).
+# (artist.internet4000.com: types, build for Cloudflare, browser tests). Cloudflare builds and deploys the app
+# from main itself (Workers Builds, connected to this repository).
 name: verify
 on:
   push:

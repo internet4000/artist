@@ -1,6 +1,5 @@
-# A tag v1.2.3 publishes @internet4000/artist on npm, with provenance (npm shows which commit and workflow built it).
-# Needs the repository's secret NPM_TOKEN (an npm automation token of an owner of @internet4000), until npm's
-# trusted publishing is set for this workflow.
+# A tag v1.2.3 publishes @internet4000/artist on npm. No secret: npm trusts this workflow of this repository
+# (trusted publishing, `npm trust github`), and shows which commit built each version (provenance).
 name: release
 on:
   push:
@@ -21,7 +20,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check && bun run test
       # The tag and the package's version must say the same.
-      - run: test "v$(node -p 'require(`./package.json`).version')" = "$GITHUB_REF_NAME"
-      - run: npm publish --provenance --access public --tag "$(node -p 'require(`./package.json`).version.includes(`-`) ? `next` : `latest`')"
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - run: |
+          version="$(node -p 'require("./package.json").version')"
+          test "v$version" = "$GITHUB_REF_NAME"
+          case "$version" in *-*) tag=next ;; *) tag=latest ;; esac
+          npm publish --access public --tag "$tag"
