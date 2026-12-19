@@ -147,6 +147,17 @@ describe('a site of its own, linked to an account', () => {
 		expect(fingerprint({ ...again, profile: { ...again.profile, name: 'Ana' } })).not.toBe(fingerprint(built));
 	});
 
+	test('a server out of reach is not an empty account: the built pages stay', async () => {
+		const built = await readAccount('ana.example.com', /** @type {any} */ (network));
+		const down = /** @type {any} */ (async (/** @type {string} */ url) => (url.includes('listRecords') ? Promise.reject(new TypeError('Failed to fetch')) : network(url)));
+		await expect(readAgain(built, down, true)).rejects.toThrow('Failed to fetch');
+		const busy = /** @type {any} */ (async () => new Response('', { status: 503 }));
+		await expect(readAgain(built, busy, true)).rejects.toThrow('503');
+		// No profile yet, said by the account itself: that is an answer.
+		const none = /** @type {any} */ (async (/** @type {string} */ url) => (url.includes('getRecord') ? new Response('{}', { status: 400 }) : network(url)));
+		expect((await readAgain(built, none, true)).profile).toBeNull();
+	});
+
 	test('pictures the build downloaded are the site’s; one added since comes from the account', async () => {
 		const account = await readAccount('ana.example.com', /** @type {any} */ (network));
 		const atBuild = linkedSiteOf(account, 'https://ana.example.com');

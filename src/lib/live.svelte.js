@@ -21,7 +21,7 @@ let asked = false;
 export function follow(linked) {
 	if (asked || !linked || typeof window === 'undefined') return;
 	asked = true;
-	readAgain(linked)
+	readAgain(linked, fetch, true)
 		.then((account) => {
 			if (fingerprint(account) === linked.fingerprint) return;
 			const { files, config } = linkedSiteOf(account, linked.config.url, linked);

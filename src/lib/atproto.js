@@ -89,14 +89,23 @@ export async function readAccount(handle, get = fetch) {
 
 /**
  * An account read again where it was found (a site that knows it already, since its build): its records only, no
- * handle to resolve.
+ * handle to resolve. `sure`: only what the account answers counts (no profile: it said so); a request that fails
+ * fails it all, so that a server out of reach is never taken for an empty account.
  * @param {{ did: string, handle: string, pds: string }} where @param {Fetch} [get]
  * @returns {Promise<Account>}
  */
-export async function readAgain({ did, handle, pds }, get = fetch) {
+export async function readAgain({ did, handle, pds }, get = fetch, sure = false) {
+	const missing = (/** @type {Error} */ e) => {
+		if (sure && !/: 400$/.test(e.message)) throw e;
+		return null;
+	};
+	const none = (/** @type {Error} */ e) => {
+		if (sure) throw e;
+		return /** @type {Entry[]} */ ([]);
+	};
 	const [profile, ...lists] = await Promise.all([
-		json(get, `${pds}/xrpc/com.atproto.repo.getRecord?repo=${did}&collection=${NS}.profile&rkey=self`).then((r) => r.value, () => null),
-		...Object.keys(COLLECTIONS).map((type) => listRecords(pds, did, `${NS}.${type}`, get).catch(() => [])),
+		json(get, `${pds}/xrpc/com.atproto.repo.getRecord?repo=${did}&collection=${NS}.profile&rkey=self`).then((r) => r.value, missing),
+		...Object.keys(COLLECTIONS).map((type) => listRecords(pds, did, `${NS}.${type}`, get).catch(none)),
 	]);
 	const records = /** @type {Account['records']} */ (Object.fromEntries(Object.keys(COLLECTIONS).map((type, i) => [type, lists[i]])));
 	return { did, handle, pds, profile, records };
