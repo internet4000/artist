@@ -80,6 +80,7 @@ Sections in this order: Dates, Records, Media, Shows, News, Projects, Musicians,
 
 7. **The advanced player for Zico too**, though he chose a simpler one on 16 December: to be told to him.
 8. **Never a scheduled job.** What depends on today (a date coming or past, the next one on the home page, a tour under way) is decided in the visitor's browser by a small script; the build writes every date, sorted as on the day it was built, so a page without JavaScript is still complete. Zico's daily publish goes. Today every site's dates are split into coming and past at build (`Dates.svelte`): a site not published for a while shows past concerts as coming, so this is a fix for all.
+9. **A site can leave the package** (`artist eject`): the package's code is copied into the site (`src/artist/`), its imports point there, the routes and the CMS config become the site's own files, and the dependency goes. The site is then complete in its repository, built and edited as before, and gets no more updates: from then on its developer changes anything. One way only (back into the package means converting it again). Possible because the package ships its sources (JavaScript, Svelte, CSS), without a build step. The copied code stays GPL-3.0. A test ejects the demo and builds it, so that it keeps working.
 
 ## Still to decide
 
