@@ -210,7 +210,7 @@ function migrate() {
 	for (const file of own) {
 		const lines = fs.readFileSync(`src/${file}`, 'utf8').split('\n');
 		lines.forEach((line, i) => {
-			if (/content\/(releases|videos)|media\/(releases|videos)|artist-videos|\.videos\b|view === 'videos'|videoOf|\.upcoming\b|\.past\b/.test(line)) say(`to change by hand: src/${file}:${i + 1}: ${line.trim().slice(0, 100)}`);
+			if (/content\/(releases|videos)|media\/(releases|videos)|artist-videos|\.videos\b|view === 'videos'|videoOf|(?<!ui)\.upcoming\b|(?<!ui)\.past\b/.test(line)) say(`to change by hand: src/${file}:${i + 1}: ${line.trim().slice(0, 100)}`);
 		});
 	}
 	say(changed ? `${changed} changes: look at them with git diff.` : 'nothing to change.');
