@@ -52,7 +52,7 @@ export function artistOf(/** @type {Data} */ s) {
 export function sectionsOf(/** @type {Data} */ s) {
 	/** @type {Record<string, { intro: string, description: string, searchTitle: string }>} */
 	const out = {};
-	for (const name of ['home', 'projects', 'music', 'dates', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '', searchTitle: s[name]?.searchTitle ?? '' };
+	for (const name of ['home', 'projects', 'musicians', 'music', 'dates', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '', searchTitle: s[name]?.searchTitle ?? '' };
 	return out;
 }
 
@@ -96,6 +96,22 @@ export function projectOf(/** @type {string} */ slug, /** @type {Data} */ p) {
 		title: p.title ?? slug,
 		kind: /** @type {typeof PROJECT_KINDS[number]} */ (PROJECT_KINDS.includes(p.kind) ? p.kind : 'band'),
 		tagline: p.tagline ?? '',
+		image: p.image ?? '',
+		imageAlt: p.imageAlt ?? '',
+		about: html(p.about),
+		links: list(p.links).map((url) => link(url)),
+		/** Who plays in it, in this order (`people`). */
+		people: list(p.people),
+		order: Number(p.order ?? 100),
+	};
+}
+
+/** A musician: who plays in the projects, with their page. */
+export function personOf(/** @type {string} */ slug, /** @type {Data} */ p) {
+	return {
+		slug,
+		title: p.title ?? slug,
+		instrument: p.instrument ?? '',
 		image: p.image ?? '',
 		imageAlt: p.imageAlt ?? '',
 		about: html(p.about),
@@ -169,5 +185,6 @@ export function groups(/** @type {ReturnType<typeof releaseOf>[]} */ releases) {
 /** @typedef {ReturnType<typeof releaseOf>} Release */
 /** @typedef {ReturnType<typeof mediumOf>} Medium */
 /** @typedef {ReturnType<typeof projectOf>} Project */
+/** @typedef {ReturnType<typeof personOf>} Person */
 /** @typedef {ReturnType<typeof eventOf>} Event */
 /** @typedef {ReturnType<typeof pageOf>} FreePage */

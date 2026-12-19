@@ -1,7 +1,7 @@
 // The few settings that are code, not content: the site's address, its languages, its sections,
 // where the CMS saves. Everything else (name, bio, colours, releases…) is content, edited in the CMS.
 
-/** @typedef {'home' | 'projects' | 'music' | 'dates' | 'about' | 'contact'} Section */
+/** @typedef {'home' | 'projects' | 'musicians' | 'music' | 'dates' | 'about' | 'contact'} Section */
 
 /**
  * @typedef {object} ArtistOptions
@@ -10,6 +10,8 @@
  * @property {Section[]} [sections] The menu, in order. A section without content (no dates yet) is left out until it has some.
  *   `home` puts the home page in the menu too. `projects` gives the artist's bands, line-ups and aliases a page each
  *   (Projects in the CMS), and lets records, media and dates say whose they are; without it, the site is one artist.
+ *   `musicians` lists the musicians on a page of its own: without it, each still has a page, reached from their projects
+ *   (or from About, on a site without projects).
  * @property {Partial<Record<Exclude<Section, 'home'>, string>>} [paths] Another address for a section: `{ dates: 'events' }`.
  * @property {boolean} [next] Ends each page with a link to the next one in the menu.
  * @property {'grid' | 'list' | 'slides'} [musicView] The music page in this view only; without it, visitors choose.

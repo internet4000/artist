@@ -9,6 +9,7 @@ qualityTests([
 	{ name: 'release', path: '/music/first-light/' },
 	{ name: 'dates', path: '/dates/' },
 	{ name: 'about', path: '/fr/about/' },
+	{ name: 'musician', path: '/musicians/ana/' },
 	{ name: 'contact', path: '/contact/' },
 	{ name: 'page', path: '/press/' },
 	{ name: 'not found', path: '/not-found/' },

@@ -5,7 +5,7 @@
 import { error } from '@sveltejs/kit';
 import { messages, languageNames } from './i18n.js';
 import { pathIn } from './paths.js';
-import { artistOf, byDate, eventOf, groups, localDay, localize, pageOf, plain, playing as playable, projectOf, releaseOf, sectionsOf, mediumOf, split } from './content.js';
+import { artistOf, byDate, eventOf, groups, localDay, localize, pageOf, plain, playing as playable, personOf, projectOf, releaseOf, sectionsOf, mediumOf, split } from './content.js';
 
 /** @typedef {import('./config.js').ArtistConfig} ArtistConfig */
 /** @typedef {import('./content.js').Data} Data */
@@ -44,6 +44,13 @@ export function createSite(config, files, own = {}) {
 		config.sections.includes('projects')
 			? each('projects', locale).map(({ slug, data }) => projectOf(slug, data)).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
 			: [];
+	/** The musicians, in their order, then by name. Each has a page; on a site without projects, About lists them. */
+	const people = (/** @type {string} */ locale) => each('people', locale).map(({ slug, data }) => personOf(slug, data)).sort((a, b) => a.order - b.order || a.title.localeCompare(b.title));
+	/** A project's musicians, in the project's order: only those that exist. */
+	const membersOf = (/** @type {string} */ locale, /** @type {string[]} */ slugs) => {
+		const all = people(locale);
+		return slugs.flatMap((slug) => all.filter((m) => m.slug === slug));
+	};
 	/** What an entry names as its projects, as links: only those that exist. */
 	const whose = (/** @type {string} */ locale, /** @type {string[]} */ slugs) => projects(locale).filter((p) => slugs.includes(p.slug)).map((p) => ({ slug: p.slug, title: p.title }));
 	const pages = (/** @type {string} */ locale) =>
@@ -56,7 +63,7 @@ export function createSite(config, files, own = {}) {
 
 	/** The address of a section, in no language ('' for home). */
 	const at = (/** @type {Section} */ name) => (name === 'home' ? '' : (config.paths[name] ?? name));
-	const reserved = () => [...['projects', 'music', 'dates', 'about', 'contact'].map((n) => at(/** @type {Section} */ (n))), 'admin', 'not-found'];
+	const reserved = () => [...['projects', 'musicians', 'music', 'dates', 'about', 'contact'].map((n) => at(/** @type {Section} */ (n))), 'admin', 'not-found'];
 
 	/** @returns {Record<Section, boolean>} */
 	const exists = () => {
@@ -64,6 +71,7 @@ export function createSite(config, files, own = {}) {
 		return {
 			home: true,
 			projects: projects(defaultLocale).length > 0,
+			musicians: people(defaultLocale).length > 0,
 			music: releases(defaultLocale).length + media(defaultLocale).length > 0,
 			dates: events(defaultLocale).length > 0,
 			about: true,
@@ -80,6 +88,7 @@ export function createSite(config, files, own = {}) {
 			...s.filter((name) => name !== 'home').map(at),
 			...(s.includes('music') ? releases(defaultLocale).map((r) => `${at('music')}/${r.slug}`) : []),
 			...(s.includes('projects') ? projects(defaultLocale).map((p) => `${at('projects')}/${p.slug}`) : []),
+			...people(defaultLocale).map((m) => `${at('musicians')}/${m.slug}`),
 			'not-found',
 			...pages(defaultLocale).map((p) => p.slug),
 			...(own.paths?.() ?? []),
@@ -95,7 +104,7 @@ export function createSite(config, files, own = {}) {
 		const ui = messages(locale, defaultLocale in words ? (words[locale] ?? {}) : words);
 		// The music page is « Media » when it has no records.
 		const music = releases(defaultLocale).length ? ui.music : ui.media;
-		const label = /** @type {Record<Section, string>} */ ({ home: ui.home, projects: ui.projects, music, dates: ui.dates, about: ui.about, contact: ui.contact });
+		const label = /** @type {Record<Section, string>} */ ({ home: ui.home, projects: ui.projects, musicians: ui.musicians, music, dates: ui.dates, about: ui.about, contact: ui.contact });
 		const nav = [
 			...shown().map((name) => ({ section: name, path: at(name), label: label[name] })),
 			...pages(locale)
@@ -120,7 +129,7 @@ export function createSite(config, files, own = {}) {
 			legal: pages(locale).filter((p) => p.place === 'footer').map((p) => ({ path: p.slug, label: p.title })),
 			next: config.next,
 			musicView: config.musicView,
-			paths: { projects: at('projects'), music: at('music'), dates: at('dates'), about: at('about'), contact: at('contact') },
+			paths: { projects: at('projects'), musicians: at('musicians'), music: at('music'), dates: at('dates'), about: at('about'), contact: at('contact') },
 			queue: [
 				// An EP of separate videos: each of its tracks.
 				...playing.flatMap((r) => playable(r).map(({ href, ...item }) => item)),
@@ -158,10 +167,19 @@ export function createSite(config, files, own = {}) {
 					path: clean,
 					text: texts.projects,
 					project,
+					musicians: membersOf(locale, project.people),
 					groups: s.includes('music') ? groups(releases(locale).filter(its)) : [],
 					media: s.includes('music') ? media(locale).filter(its) : [],
 					events: s.includes('dates') ? events(locale).filter(its) : [],
 				};
+			}
+		}
+		if (is('musicians')) return { view: /** @type {const} */ ('musicians'), path: clean, text: texts.musicians, musicians: people(locale) };
+		if (clean.startsWith(`${at('musicians')}/`)) {
+			const musician = people(locale).find((m) => m.slug === clean.slice(at('musicians').length + 1));
+			if (musician) {
+				const theirs = projects(locale).filter((p) => p.people.includes(musician.slug)).map((p) => ({ slug: p.slug, title: p.title }));
+				return { view: /** @type {const} */ ('musician'), path: clean, text: texts.musicians, musician, projects: theirs };
 			}
 		}
 		if (is('music')) return { view: /** @type {const} */ ('music'), path: clean, text: texts.music, groups: groups(releases(locale)), media: media(locale) };
@@ -178,7 +196,8 @@ export function createSite(config, files, own = {}) {
 			}
 		}
 		if (is('dates')) return { view: /** @type {const} */ ('dates'), path: clean, text: texts.dates, events: events(locale), pages: pages(locale).filter((p) => p.place === 'dates') };
-		if (clean === at('about')) return { view: /** @type {const} */ ('about'), path: clean, text: texts.about };
+		// A site without projects is one band: its musicians are on About.
+		if (clean === at('about')) return { view: /** @type {const} */ ('about'), path: clean, text: texts.about, musicians: config.sections.includes('projects') ? [] : people(locale) };
 		if (is('contact')) return { view: /** @type {const} */ ('contact'), path: clean, text: texts.contact, pages: pages(locale).filter((p) => p.place === 'contact') };
 		// Built once, then copied to 404.html (artist build), which GitLab Pages serves for unknown addresses.
 		if (clean === 'not-found') return { view: /** @type {const} */ ('notfound'), path: clean, text: { intro: '', description: '', searchTitle: '' } };
@@ -215,6 +234,8 @@ export function createSite(config, files, own = {}) {
 		if (a.bio) lines.push(plain(a.bio), '');
 		const p = projects(defaultLocale);
 		if (p.length) lines.push('## Projects', '', ...p.map((x) => `- [${x.title}](${url(`${at('projects')}/${x.slug}`)}) (${x.kind})`), '');
+		const m = people(defaultLocale);
+		if (m.length) lines.push('## Musicians', '', ...m.map((x) => `- [${x.title}](${url(`${at('musicians')}/${x.slug}`)})${x.instrument ? `: ${x.instrument}` : ''}`), '');
 		const r = releases(defaultLocale);
 		if (r.length) lines.push('## Music', '', ...r.map((x) => `- [${x.title}](${url(`${at('music')}/${x.slug}`)}) (${x.kind}, ${x.date})`), '');
 		const e = split(events(defaultLocale), built).upcoming;
@@ -230,7 +251,7 @@ export function createSite(config, files, own = {}) {
 	/** What the CMS preview needs besides the entry: the layout of each language, as at the last build. */
 	const preview = () => Object.fromEntries(config.locales.map((locale) => [locale, { ...layout(locale), texts: sectionTexts(locale) }]));
 
-	return { config, layout, page, entries, paths, sitemap, llms, robots, preview, releases, media, events, artist, projects };
+	return { config, layout, page, entries, paths, sitemap, llms, robots, preview, releases, media, events, artist, projects, people };
 }
 
 /** What a page may say of itself to search engines, over what the package says. @typedef {{ title?: string, description?: string, image?: string, things?: Record<string, unknown>[] }} Head */
@@ -240,5 +261,6 @@ export function createSite(config, files, own = {}) {
 /** @typedef {import('./content.js').Release} Release */
 /** @typedef {import('./content.js').Medium} Medium */
 /** @typedef {import('./content.js').Project} Project */
+/** @typedef {import('./content.js').Person} Person */
 /** @typedef {import('./content.js').Event} Event */
 /** @typedef {import('./content.js').FreePage} FreePage */

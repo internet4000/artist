@@ -95,3 +95,24 @@ test('dates split on the day given: the build splits them, the browser again on 
 	expect(split(events, '2028-01-01').past.map((e) => e.date)).toEqual(['2027-06-21', '2026-01-01', '2025-05-01']);
 	expect(localDay(new Date(2026, 0, 2, 23, 30))).toBe('2026-01-02');
 });
+
+test('musicians: a page each; on a project in its order, with the projects they play in; on About without projects', () => {
+	const content = {
+		'./content/people/ana.json': { en: { title: 'Ana', instrument: 'Voice', order: 2 } },
+		'./content/people/leo.json': { en: { title: 'Leo', instrument: 'Drums', order: 1 } },
+		'./content/projects/duo.json': { en: { title: 'Duo', people: ['ana', 'gone', 'leo'] } },
+	};
+	const site = createSite(defineArtist({ url: 'https://a.example', sections: ['projects', 'about'] }), content);
+	const duo = site.page('en', 'projects/duo/');
+	expect(duo?.view === 'project' && duo.musicians.map((m) => m.title)).toEqual(['Ana', 'Leo']);
+	const ana = site.page('en', 'musicians/ana/');
+	expect(ana?.view === 'musician' && [ana.musician.instrument, ana.projects]).toEqual(['Voice', [{ slug: 'duo', title: 'Duo' }]]);
+	expect(site.entries()).toContain('/musicians/leo/');
+	expect(site.layout('en').nav.map((n) => n.section)).not.toContain('musicians');
+	const about = site.page('en', 'about/');
+	expect(about?.view === 'about' && about.musicians).toEqual([]);
+	const band = createSite(defineArtist({ url: 'https://a.example', sections: ['about', 'musicians'] }), content);
+	const bandAbout = band.page('en', 'about/');
+	expect(bandAbout?.view === 'about' && bandAbout.musicians.map((m) => m.title)).toEqual(['Leo', 'Ana']);
+	expect(band.layout('en').nav.map((n) => n.section)).toEqual(['about', 'musicians']);
+});

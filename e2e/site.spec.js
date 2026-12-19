@@ -270,3 +270,11 @@ test('a date becomes past on its own, in the visitor’s browser, without publis
 	await page.goto('/');
 	await expect(page.locator('main [data-events]')).toHaveCount(0);
 });
+
+test('a band’s musicians are on About, each leading to their page', async ({ page }) => {
+	await page.goto('/fr/about/');
+	await page.locator('[data-musicians]').getByRole('link', { name: 'Ana' }).click();
+	await expect(page).toHaveURL(/\/fr\/musicians\/ana\/$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ana');
+	await expect(page.getByText('Voix et guitare')).toBeVisible();
+});

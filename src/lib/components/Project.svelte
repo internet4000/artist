@@ -4,6 +4,7 @@
 	import Icon from './Icon.svelte';
 	import EventRow from './EventRow.svelte';
 	import Media from './Media.svelte';
+	import Members from './Members.svelte';
 	import { split } from '../content.js';
 	import { today } from '../today.svelte.js';
 	import PlayButton from './PlayButton.svelte';
@@ -26,6 +27,7 @@
 			<p>{[ui[project.kind], project.tagline].filter(Boolean).join(' · ')}</p>
 		</header>
 		{#if project.about}<div data-prose>{@html project.about}</div>{/if}
+		{#if data.musicians.length}<Members {data} musicians={data.musicians} />{/if}
 		{#if project.links.length}
 			<artist-actions role="group" aria-label={ui.follow}>
 				{#each project.links as l (l.url)}<a href={l.url} rel="noopener"><Icon provider={l.provider} />{l.name}<span aria-hidden="true">↗</span></a>{/each}

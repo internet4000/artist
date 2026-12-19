@@ -32,6 +32,11 @@
 				const p = data.project;
 				return { title: p.title, description: excerpt(`${p.title}: ${[ui[p.kind], p.tagline].filter(Boolean).join(', ')}. ${p.about || [artist.name, artist.tagline].filter(Boolean).join(': ')}`), image: p.image };
 			}
+			case 'musicians': return { title: ui.musicians };
+			case 'musician': {
+				const m = data.musician;
+				return { title: m.title, description: excerpt(`${m.title}${m.instrument ? `, ${m.instrument}` : ''}. ${m.about || artist.name}`), image: m.image };
+			}
 			case 'music': return { title: data.groups.length ? ui.music : ui.media };
 			case 'dates': return { title: ui.dates };
 			case 'about': return { title: ui.about };
@@ -41,7 +46,7 @@
 			default: return {};
 		}
 	});
-	const name = $derived(data.head?.title || (data.view === 'release' || data.view === 'project' ? '' : data.text.searchTitle) || own.title || '');
+	const name = $derived(data.head?.title || (data.view === 'release' || data.view === 'project' || data.view === 'musician' ? '' : data.text.searchTitle) || own.title || '');
 	/** The artist's name ends every title, unless it is already in it. */
 	const title = $derived(
 		name ? (name.includes(artist.name) ? name : `${name} · ${artist.name}`) : [artist.name, artist.tagline || summary].filter(Boolean).join(' · '),
@@ -86,8 +91,14 @@
 			case 'project': {
 				const p = data.project;
 				return [
-					{ '@type': 'MusicGroup', name: p.title, url, description, ...(p.image ? { image: file(p.image) } : {}), ...(p.links.length ? { sameAs: p.links.map((l) => l.url) } : {}), member: by },
+					{ '@type': 'MusicGroup', name: p.title, url, description, ...(p.image ? { image: file(p.image) } : {}), ...(p.links.length ? { sameAs: p.links.map((l) => l.url) } : {}), member: data.musicians.length ? data.musicians.map((m) => ({ '@type': 'Person', name: m.title, url: absolute(`${data.paths.musicians}/${m.slug}`) })) : by },
 					trail([ui.projects, data.paths.projects], [p.title, data.path]),
+				];
+			}
+			case 'musician': {
+				const m = data.musician;
+				return [
+					{ '@type': 'ProfilePage', url, mainEntity: { '@type': 'Person', name: m.title, url, ...(m.image ? { image: file(m.image) } : {}), ...(m.instrument ? { jobTitle: m.instrument } : {}), ...(m.links.length ? { sameAs: m.links.map((l) => l.url) } : {}) } },
 				];
 			}
 			case 'dates':

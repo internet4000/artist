@@ -53,7 +53,27 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 			{ name: 'tagline', label: 'In one line', widget: 'string', required: false, i18n: true, hint: 'Optional: under the name, like Hip hop from Berlin.' },
 			...image('image', 'Photo'),
 			{ name: 'about', label: 'About', widget: 'markdown', required: false, i18n: true, hint: 'Optional: who plays, what it sounds like, its story.' },
+			{ name: 'people', label: 'Musicians', widget: 'relation', collection: 'people', value_field: '{{slug}}', search_fields: ['title'], display_fields: ['title'], multiple: true, required: false, hint: 'Optional: who plays in it, in this order (add them under Musicians first). Each one leads to their page.' },
 			links('Profiles', 'Optional: its own Bandcamp, YouTube, Instagram…'),
+			{ name: 'order', label: 'Position', widget: 'number', value_type: 'int', required: false, hint: 'Optional: smaller comes first.' },
+		],
+	};
+	const people = {
+		name: 'people',
+		label: 'Musicians',
+		label_singular: 'Musician',
+		description: hasProjects ? 'Who plays in your projects: each one has a page, reached from the projects they play in.' : 'Who plays with you: each one has a page, listed on the About page.',
+		...folder('people'),
+		...media('people'),
+		slug: '{{title}}',
+		identifier_field: 'title',
+		summary: '{{title}} · {{instrument}}',
+		fields: [
+			{ name: 'title', label: 'Name', widget: 'string' },
+			{ name: 'instrument', label: 'What they play', widget: 'string', required: false, i18n: true, hint: 'Optional, like Drums, or Voice and guitar.' },
+			...image('image', 'Photo'),
+			{ name: 'about', label: 'About', widget: 'markdown', required: false, i18n: true, hint: 'Optional: their story, in a few lines.' },
+			links('Profiles', 'Optional: their own website, Instagram…'),
 			{ name: 'order', label: 'Position', widget: 'number', value_type: 'int', required: false, hint: 'Optional: smaller comes first.' },
 		],
 	};
@@ -75,6 +95,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 		i18n: { structure: 'single_file', locales, default_locale: defaultLocale },
 		collections: [
 			...(hasProjects ? [projects] : []),
+			people,
 			{
 				name: 'records',
 				label: 'Records',
@@ -209,7 +230,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 						file: 'src/content/settings/sections.json',
 							i18n: true,
 							editor: { preview: false },
-						fields: /** @type {const} */ (['home', ...(hasProjects ? /** @type {const} */ (['projects']) : []), 'music', 'dates', 'about', 'contact']).map((section) => ({
+						fields: /** @type {const} */ (['home', ...(hasProjects ? /** @type {const} */ (['projects']) : []), ...(config.sections.includes('musicians') ? /** @type {const} */ (['musicians']) : []), 'music', 'dates', 'about', 'contact']).map((section) => ({
 							name: section,
 							label: en[section],
 							widget: 'object',

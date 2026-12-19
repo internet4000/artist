@@ -330,6 +330,10 @@
 	:is(artist-release, artist-project) { display: grid; gap: var(--space-l) clamp(1.5rem, 5cqi, 5rem); align-items: start; }
 	:is(artist-release, artist-project) > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-s); }
 	artist-project > img { aspect-ratio: auto; }
+	[data-musicians] { display: grid; gap: var(--space-xs); }
+	[data-musicians] li { display: flex; flex-wrap: wrap; gap: 0 var(--space-s); align-items: baseline; }
+	[data-musicians] a { display: inline-block; padding-block: var(--space-xs); min-width: 1.5rem; }
+	[data-musicians] span { color: var(--muted); font-size: var(--text-xs); }
 	:is(artist-release, artist-project) > div { display: grid; gap: var(--space-l); min-width: 0; }
 	:is(artist-release, artist-project) header { display: grid; gap: var(--space-s); }
 	:is(artist-release, artist-project) header > p { color: var(--muted); font-size: var(--text-xs); }

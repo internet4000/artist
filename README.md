@@ -12,6 +12,7 @@ It's a package: each artist's site installs it, holds only its own content, and 
 - **A player that keeps playing** while visitors move around the site, with a queue of every release that can play, previous, next and shuffle. It appears with the first Play. The profiles that play as a whole (Spotify, SoundCloud) are at the end of the music page. It plays the first address of a release that can be embedded: Bandcamp, SoundCloud, Spotify or YouTube; SoundCloud, YouTube and Spotify show their time and are controlled from the bar.
 - **Dates** (upcoming, or where to follow them; past ones; pages for organisers such as a rider), **About**, **Contact** (profiles, booking), and **free pages**, each in the menu, on the dates or contact page, in the footer (legal notice, privacy), or only at their address. A section without content stays out of the menu until it has some.
 - **Projects** (optional, `sections: ['projects', …]`): an artist's bands, line-ups (solo, duo, trio) and aliases, each with its page: photo, story, profiles, then the music, videos and dates that name it (their « Projects » field in the CMS). A release says whose it is. A project without a photo shows its newest cover. Without the section, a site is one artist, as before.
+- **Musicians**: who plays, each with their page (photo, instrument, story, profiles, the projects they play in), listed on their projects' pages, or on About for a site without projects; `sections: ['musicians', …]` gives them a page of their own in the menu.
 - **Languages**: English, Spanish, French, German and Romanian interface out of the box; any other can be added and translated in the CMS. The first language lives at `/`, the others at `/es/`, `/fr/`…
 - **For search engines and agents**: canonical and hreflang links, sitemap.xml, robots.txt, llms.txt.
 - **Small movements**: the frame closes around the page at the first load, each page's parts rise into place, a site's background changes colour from page to page; none of it for visitors who ask for less motion (`--enter`, `--stagger`, `--veil-duration`).
@@ -110,6 +111,7 @@ Files in `src/content/`, one JSON per entry, written by the CMS. Translated fiel
 | Folder | One file per | Fields |
 | --- | --- | --- |
 | `records/` | album, EP, single, track, mix | title, date, kind, label, cover, coverAlt*, links (addresses, the first playable one is the player), about*, tracks { title, duration, links }, player (Bandcamp's number, filled by `artist sync`) |
+| `people/` | musician | title, instrument*, image, imageAlt*, about*, links, order; a project lists its own (`people`), in its order |
 | `events/` | date | date, title*, venue, city, country, url |
 | `media/` | video, sound, photo | title*, url (YouTube, SoundCloud…), file (a photo), fileAlt*, date, thumbnail (filled by `artist sync`); the kind comes from the address or the file |
 | `pages/` | page at `/<file name>/` | title*, body*, place (menu, dates, contact, footer, none), order, searchTitle*, description* |

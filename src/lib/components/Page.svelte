@@ -4,6 +4,8 @@
 	import Home from './Home.svelte';
 	import Projects from './Projects.svelte';
 	import Project from './Project.svelte';
+	import Musicians from './Musicians.svelte';
+	import Musician from './Musician.svelte';
 	import Music from './Music.svelte';
 	import Release from './Release.svelte';
 	import Dates from './Dates.svelte';
@@ -25,6 +27,10 @@
 	<Projects {data} />
 {:else if data.view === 'project'}
 	<Project {data} />
+{:else if data.view === 'musicians'}
+	<Musicians {data} />
+{:else if data.view === 'musician'}
+	<Musician {data} />
 {:else if data.view === 'music'}
 	<Music {data} />
 {:else if data.view === 'release'}
