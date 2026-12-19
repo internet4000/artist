@@ -51,7 +51,8 @@ export function defineArtist(options) {
 		url: options.url.replace(/\/$/, ''),
 		locales,
 		defaultLocale: locales[0],
-		sections: options.sections ?? /** @type {Section[]} */ (['works', 'music', 'dates', 'about', 'contact']),
+		// Without sections: a musician's site, as before 1.0.0-next.8. Works only on a site that asks for them.
+		sections: options.sections ?? /** @type {Section[]} */ (['music', 'dates', 'about', 'contact']),
 		/** @type {Partial<Record<Exclude<Section, 'home'>, string>>} */
 		paths: options.paths ?? {},
 		next: options.next ?? false,

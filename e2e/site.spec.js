@@ -175,6 +175,10 @@ test('the CMS opens without errors, and previews an entry as the site shows it',
 	const preview = page.frameLocator('iframe.preview');
 	await expect(preview.getByRole('heading', { level: 1 })).toHaveText('Night Songs');
 	await expect(preview.getByRole('link', { name: 'Dates' })).toBeVisible();
+	// In another language's tab: the same record (its title isn't translated), in that language's frame.
+	await page.getByRole('radio', { name: 'German' }).first().click();
+	await expect(preview.getByRole('heading', { level: 1 })).toHaveText('Night Songs');
+	await expect(preview.getByRole('link', { name: 'Termine' })).toBeVisible();
 	expect(problems).toEqual([]);
 });
 

@@ -1,18 +1,18 @@
 // The CMS preview: the site's own components, shown in Sveltia's preview pane with the entry being edited.
 // <artist-view> is a custom element (light DOM, so the site's stylesheet applies), defined in the preview's
 // frame; its `data` is a page's data, as the build would give it. The page around it (frame, menu,
-// player bar) and the site's theme (background, icons, its CSS) are the same as on the site.
+// player bar) and the site's theme (background, icons, its CSS) are the same as on the site, in the language
+// being edited. A site's own collections are shown by its theme's `previews` (src/theme.js).
 /* global __ARTIST_PREVIEW__, CMS */
 import { mount, unmount } from 'svelte';
 import theme from 'virtual:artist-theme';
 import { assets } from './paths.js';
 import View from './View.svelte';
-import { artistOf, eventOf, mediumOf, pageOf, personOf, projectOf, releaseOf, artworkOf } from '../content.js';
+import { artistOf, eventOf, localize, mediumOf, pageOf, personOf, projectOf, releaseOf, artworkOf } from '../content.js';
 
 /** @typedef {import('../site.js').LayoutData & { texts: Record<string, { intro: string, description: string }>, home: any }} Layout */
 const layouts = /** @type {Record<string, Layout>} */ (__ARTIST_PREVIEW__);
-const locale = Object.keys(layouts)[0];
-const layout = layouts[locale];
+const locales = Object.keys(layouts);
 
 /** @param {Window & typeof globalThis} win */
 function define(win) {
@@ -42,27 +42,39 @@ function define(win) {
 	);
 }
 
-/** An entry's fields, as plain data. */
-const fieldsOf = (/** @type {any} */ entry) => entry.getIn(['data'])?.toJS?.() ?? {};
-const slugOf = (/** @type {any} */ entry) => entry.get('slug') || 'new';
+/**
+ * The language being edited, and the entry's fields in it as the site reads them. Sveltia gives the fields
+ * of the language in its editor's tab, and the other languages under `i18n`: the one missing there is this
+ * one; its untranslated fields come from the default language, as on the site (localize).
+ * @param {any} entry
+ */
+function read(entry) {
+	const all = entry.toJS?.() ?? {};
+	const others = Object.keys(all.i18n ?? {});
+	const locale = locales.find((l) => !others.includes(l)) ?? locales[0];
+	const file = { ...Object.fromEntries(others.map((l) => [l, all.i18n[l]?.data ?? {}])), [locale]: all.data ?? {} };
+	return { locale, fields: others.length ? localize(file, locale, locales[0]) : (all.data ?? {}), slug: entry.get('slug') || 'new' };
+}
 
+/** @typedef {(slug: string, fields: any, layout: Layout) => Record<string, any>} ToPage */
 /** What each collection's entry looks like on the site. */
-const pages = {
-	records: (/** @type {any} */ entry) => {
-		const release = releaseOf(slugOf(entry), fieldsOf(entry));
+const pages = /** @type {Record<string, ToPage>} */ ({
+	records: (slug, fields, layout) => {
+		const release = releaseOf(slug, fields);
 		return { view: 'release', path: `${layout.paths.music}/${release.slug}`, text: layout.texts.music, release, others: [] };
 	},
-	events: (/** @type {any} */ entry) => {
-		const event = eventOf(slugOf(entry), fieldsOf(entry));
-		return { view: 'dates', path: layout.paths.dates, text: layout.texts.dates, events: [event], pages: [] };
-	},
-	artworks: (/** @type {any} */ entry) => ({ view: 'artwork', path: `${layout.paths.works}/${slugOf(entry)}`, text: layout.texts.works, work: artworkOf(slugOf(entry), fieldsOf(entry)), others: [], by: [] }),
-	projects: (/** @type {any} */ entry) => ({ view: 'project', path: `${layout.paths.projects}/${slugOf(entry)}`, text: layout.texts.projects, project: projectOf(slugOf(entry), fieldsOf(entry)), musicians: [], works: [], groups: [], media: [], events: [] }),
-	people: (/** @type {any} */ entry) => ({ view: 'musician', path: `${layout.paths.musicians}/${slugOf(entry)}`, text: layout.texts.musicians, musician: personOf(slugOf(entry), fieldsOf(entry)), projects: [] }),
-	media: (/** @type {any} */ entry) => ({ view: 'music', path: layout.paths.music, text: layout.texts.music, groups: [], media: [mediumOf(slugOf(entry), fieldsOf(entry))] }),
-	pages: (/** @type {any} */ entry) => ({ view: 'page', path: slugOf(entry), text: { intro: '', description: '' }, page: pageOf(slugOf(entry), fieldsOf(entry)) }),
-	site: (/** @type {any} */ entry) => ({ ...layout.home, artist: artistOf(fieldsOf(entry)) }),
-};
+	events: (slug, fields, layout) => ({ view: 'dates', path: layout.paths.dates, text: layout.texts.dates, events: [eventOf(slug, fields)], pages: [] }),
+	artworks: (slug, fields, layout) => ({ view: 'artwork', path: `${layout.paths.works}/${slug}`, text: layout.texts.works, work: artworkOf(slug, fields), others: [], by: [] }),
+	projects: (slug, fields, layout) => ({ view: 'project', path: `${layout.paths.projects}/${slug}`, text: layout.texts.projects, project: projectOf(slug, fields), musicians: [], works: [], groups: [], media: [], events: [] }),
+	people: (slug, fields, layout) => ({ view: 'musician', path: `${layout.paths.musicians}/${slug}`, text: layout.texts.musicians, musician: personOf(slug, fields), projects: [] }),
+	media: (slug, fields, layout) => ({ view: 'music', path: layout.paths.music, text: layout.texts.music, groups: [], media: [mediumOf(slug, fields)] }),
+	pages: (slug, fields) => ({ view: 'page', path: slug, text: { intro: '', description: '' }, page: pageOf(slug, fields) }),
+	site: (slug, fields, layout) => ({ ...layout.home, artist: artistOf(fields) }),
+	// A site's own collections: its component, in the frame, given the entry's fields (theme.previews).
+	...Object.fromEntries(
+		Object.keys(theme.previews ?? {}).map((name) => [name, (/** @type {string} */ slug, /** @type {any} */ fields) => ({ view: 'own', own: name, path: '', text: { intro: '', description: '' }, slug, fields })]),
+	),
+});
 
 const h = /** @type {any} */ (window).h;
 for (const [name, toPage] of Object.entries(pages)) {
@@ -76,7 +88,9 @@ for (const [name, toPage] of Object.entries(pages)) {
 					const url = getAsset(src)?.url;
 					return url && url !== src ? url : undefined;
 				};
-				const page = toPage(entry);
+				const { locale, fields, slug } = read(entry);
+				const layout = layouts[locale];
+				const page = toPage(slug, fields, layout);
 				el.data = { ...layout, ...page, ...(page.artist ? { artist: page.artist } : {}) };
 			},
 		});

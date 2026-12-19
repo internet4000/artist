@@ -193,3 +193,9 @@ test('the home page shows what the artist chose, in their order, else the newest
 	const music = chosen.page('en', 'music');
 	expect(music?.view === 'music' && music.groups.map((g) => g.kind)).toEqual(['album', 'live']);
 });
+
+test('a site that names no sections is a musician’s: its CMS has no Works', async () => {
+	const { cmsConfig } = await import('./cms.js');
+	const names = cmsConfig(defineArtist({ url: 'https://a.example', cms: { repo: 'a/b' } })).collections.map((c) => c.name);
+	expect(names).toEqual(['people', 'records', 'events', 'media', 'pages', 'settings']);
+});

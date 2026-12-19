@@ -8,5 +8,8 @@
 </script>
 
 {#if data}
-	<Layout {data} {theme} path={data.path}><Page {data} /></Layout>
+	{@const Own = data.view === 'own' ? theme.previews?.[data.own] : undefined}
+	<Layout {data} {theme} path={data.path}>
+		{#if Own}<Own fields={data.fields} slug={data.slug} {data} />{:else}<Page {data} />{/if}
+	</Layout>
 {/if}
