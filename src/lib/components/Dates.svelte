@@ -19,7 +19,7 @@
 {#if upcoming.length}
 	<section>
 		<h2>{ui.upcoming}</h2>
-		<ol data-events>{#each upcoming as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}</ol>
+		<ol data-events>{#each upcoming as event (event.slug)}<EventRow {event} locale={data.dates} ui={data.ui} />{/each}</ol>
 	</section>
 {:else}
 	<artist-empty>
@@ -35,7 +35,7 @@
 {#if past.length}
 	<section>
 		<h2>{ui.past}</h2>
-		<ol data-events>{#each past as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}</ol>
+		<ol data-events>{#each past as event (event.slug)}<EventRow {event} locale={data.dates} ui={data.ui} />{/each}</ol>
 	</section>
 {/if}
 

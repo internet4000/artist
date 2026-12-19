@@ -8,8 +8,8 @@ import { youtubeId } from './providers/youtube.js';
 /** @typedef {Record<string, any>} Data */
 
 export const KINDS = /** @type {const} */ (['album', 'ep', 'single', 'track', 'mix']);
-/** What a project is: a band, a line-up of the artist (solo, duo, trio), or a name the artist also releases under. */
-export const PROJECT_KINDS = /** @type {const} */ (['band', 'lineup', 'alias']);
+/** What a project is: a band, a line-up of the artist (solo, duo, trio), a name the artist also releases under, or a series of works. */
+export const PROJECT_KINDS = /** @type {const} */ (['band', 'lineup', 'alias', 'series']);
 /** @typedef {typeof KINDS[number]} Kind */
 
 /** A file's fields in one language: the default language's, with the translated ones on top. */
@@ -52,7 +52,7 @@ export function artistOf(/** @type {Data} */ s) {
 export function sectionsOf(/** @type {Data} */ s) {
 	/** @type {Record<string, { intro: string, description: string, searchTitle: string }>} */
 	const out = {};
-	for (const name of ['home', 'projects', 'musicians', 'music', 'dates', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '', searchTitle: s[name]?.searchTitle ?? '' };
+	for (const name of ['home', 'works', 'projects', 'musicians', 'music', 'dates', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '', searchTitle: s[name]?.searchTitle ?? '' };
 	return out;
 }
 
@@ -147,9 +147,57 @@ export function mediumOf(/** @type {string} */ slug, /** @type {Data} */ m) {
 }
 export const MEDIA_KINDS = /** @type {const} */ (['video', 'sound', 'photo', 'link']);
 
+/** What a date is: a concert (the default), an exhibition, a performance, a screening. */
+export const EVENT_KINDS = /** @type {const} */ (['concert', 'exhibition', 'performance', 'screening']);
+
+/** A date. One that lasts (an exhibition) has an end, and stays coming until then. */
 export function eventOf(/** @type {string} */ slug, /** @type {Data} */ e) {
-	return { slug, title: e.title ?? '', date: day(e.date), venue: e.venue ?? '', city: e.city ?? '', country: e.country ?? '', url: e.url ?? '', projects: list(e.projects) };
+	const date = day(e.date);
+	const end = day(e.end);
+	return {
+		slug,
+		title: e.title ?? '',
+		kind: /** @type {typeof EVENT_KINDS[number]} */ (EVENT_KINDS.includes(e.kind) ? e.kind : 'concert'),
+		date,
+		/** The last day, or '' for a date of one day. */
+		end: end > date ? end : '',
+		venue: e.venue ?? '',
+		city: e.city ?? '',
+		country: e.country ?? '',
+		url: e.url ?? '',
+		projects: list(e.projects),
+	};
 }
+
+/** What an artwork is, when it's said. */
+export const ARTWORK_KINDS = /** @type {const} */ (['painting', 'drawing', 'photograph', 'print', 'sculpture', 'installation']);
+
+/**
+ * An artwork: a painting, a drawing, a photograph… (`src/content/artworks`, Works in the CMS). Its picture, and more
+ * when it has some (details, other views); what it is, made how, how large; the series (project) it belongs to.
+ */
+export function artworkOf(/** @type {string} */ slug, /** @type {Data} */ w) {
+	const more = (Array.isArray(w.more) ? w.more : []).filter((/** @type {Data} */ m) => m?.image).map((/** @type {Data} */ m) => ({ src: String(m.image), alt: m.alt ?? '' }));
+	return {
+		slug,
+		title: w.title ?? slug,
+		/** A year (2024), a month or a day: only what is known. */
+		date: day(w.date),
+		kind: /** @type {typeof ARTWORK_KINDS[number] | ''} */ (ARTWORK_KINDS.includes(w.kind) ? w.kind : ''),
+		technique: w.technique ?? '',
+		size: w.size ?? '',
+		image: w.image ?? '',
+		imageAlt: w.imageAlt ?? '',
+		/** Every picture, the main one first. */
+		images: [...(w.image ? [{ src: String(w.image), alt: w.imageAlt ?? '' }] : []), ...more],
+		about: html(w.about),
+		projects: list(w.projects),
+		order: Number(w.order ?? 100),
+	};
+}
+
+/** Works in their order, then newest first. */
+export const byOrder = (/** @type {{ order: number, date: string }} */ a, /** @type {{ order: number, date: string }} */ b) => a.order - b.order || b.date.localeCompare(a.date);
 
 /** A free page. `place`: in the menu, on the dates page (for organisers), on the contact page, in the footer (legal notice, privacy), or only at its address. */
 export function pageOf(/** @type {string} */ slug, /** @type {Data} */ p) {
@@ -168,7 +216,9 @@ export const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMo
  */
 export function split(events, today) {
 	const all = [...events].sort((a, b) => a.date.localeCompare(b.date));
-	return { upcoming: all.filter((e) => e.date >= today), past: all.filter((e) => e.date < today).reverse() };
+	/** Its last day: an exhibition is coming (or on) until it closes. */
+	const last = (/** @type {E & { end?: string }} */ e) => e.end || e.date;
+	return { upcoming: all.filter((e) => last(e) >= today), past: all.filter((e) => last(e) < today).reverse() };
 }
 
 /** Newest first. */
@@ -188,4 +238,5 @@ export function groups(/** @type {ReturnType<typeof releaseOf>[]} */ releases) {
 /** @typedef {ReturnType<typeof projectOf>} Project */
 /** @typedef {ReturnType<typeof personOf>} Person */
 /** @typedef {ReturnType<typeof eventOf>} Event */
+/** @typedef {ReturnType<typeof artworkOf>} Artwork */
 /** @typedef {ReturnType<typeof pageOf>} FreePage */

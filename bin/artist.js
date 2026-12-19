@@ -262,7 +262,14 @@ async function push(/** @type {string | undefined} */ handle, dry = false) {
 		return sent.get(file);
 	};
 	for (const d of drafts) {
-		for (const [key, value] of Object.entries(d.value)) if (value && typeof value === 'object' && '$file' in value) d.value[key] = await upload(value.$file);
+		// Pictures, wherever they are in the record (an artwork's other pictures are in a list).
+		const send = async (/** @type {any} */ value) => {
+			if (!value || typeof value !== 'object') return value;
+			if ('$file' in value) return upload(value.$file);
+			for (const [key, inner] of Object.entries(value)) value[key] = await send(inner);
+			return value;
+		};
+		d.value = await send(d.value);
 		const response = await fetch(`${pds}/xrpc/com.atproto.repo.putRecord`, {
 			method: 'POST',
 			headers: { ...auth, 'content-type': 'application/json' },

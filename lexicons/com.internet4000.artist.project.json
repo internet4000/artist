@@ -5,7 +5,7 @@
 		"main": {
 			"type": "record",
 			"key": "any",
-			"description": "A band, a line-up, an alias, a collective they are part of.",
+			"description": "A band, a line-up, an alias, a collective they are part of, or a series of works.",
 			"record": {
 				"type": "object",
 				"required": [
@@ -27,7 +27,8 @@
 							"band",
 							"lineup",
 							"alias",
-							"collective"
+							"collective",
+							"series"
 						]
 					},
 					"tagline": {

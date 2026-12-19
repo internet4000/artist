@@ -3,7 +3,7 @@
 import { NS } from '@internet4000/artist/atproto';
 
 /** What the app may do in an account: write its own record types and upload pictures; nothing else (no posts, no messages). */
-export const SCOPE = ['atproto', ...['profile', 'work', 'media', 'event', 'project', 'person', 'page', 'follow'].map((t) => `repo:${NS}.${t}`), 'blob:image/*'].join(' ');
+export const SCOPE = ['atproto', ...['profile', 'work', 'artwork', 'media', 'event', 'project', 'person', 'page', 'follow'].map((t) => `repo:${NS}.${t}`), 'blob:image/*'].join(' ');
 /** Where the login comes back to. */
 export const RETURN = '/edit/';
 

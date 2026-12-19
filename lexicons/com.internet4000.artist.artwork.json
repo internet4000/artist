@@ -1,0 +1,179 @@
+{
+	"lexicon": 1,
+	"id": "com.internet4000.artist.artwork",
+	"defs": {
+		"main": {
+			"type": "record",
+			"key": "any",
+			"description": "A piece they made: a painting, a drawing, a photograph, a print, a sculpture, an installation.",
+			"record": {
+				"type": "object",
+				"required": [
+					"title"
+				],
+				"properties": {
+					"title": {
+						"type": "string",
+						"maxLength": 3000,
+						"maxGraphemes": 300,
+						"description": "Its title."
+					},
+					"date": {
+						"type": "string",
+						"maxLength": 10,
+						"description": "When it was made. YYYY, YYYY-MM or YYYY-MM-DD: only what is known."
+					},
+					"kind": {
+						"type": "string",
+						"maxLength": 200,
+						"maxGraphemes": 20,
+						"description": "What it is.",
+						"knownValues": [
+							"painting",
+							"drawing",
+							"photograph",
+							"print",
+							"sculpture",
+							"installation"
+						]
+					},
+					"technique": {
+						"type": "string",
+						"maxLength": 2000,
+						"maxGraphemes": 200,
+						"description": "Made how: \"Acrylic on canvas\"."
+					},
+					"size": {
+						"type": "string",
+						"maxLength": 1000,
+						"maxGraphemes": 100,
+						"description": "How large: \"60 × 70 cm\"."
+					},
+					"image": {
+						"type": "blob",
+						"accept": [
+							"image/png",
+							"image/jpeg",
+							"image/webp",
+							"image/gif",
+							"image/avif"
+						],
+						"maxSize": 5000000,
+						"description": "The whole piece."
+					},
+					"imageAlt": {
+						"type": "string",
+						"maxLength": 10000,
+						"maxGraphemes": 1000,
+						"description": "What the picture shows, for those who cannot see it."
+					},
+					"more": {
+						"type": "array",
+						"maxLength": 20,
+						"items": {
+							"type": "ref",
+							"ref": "#picture"
+						},
+						"description": "More pictures: details, other sides, the piece in place."
+					},
+					"about": {
+						"type": "string",
+						"maxLength": 300000,
+						"maxGraphemes": 30000,
+						"description": "About it. Markdown."
+					},
+					"projects": {
+						"type": "array",
+						"maxLength": 50,
+						"items": {
+							"type": "string",
+							"maxLength": 1000,
+							"maxGraphemes": 100,
+							"description": ""
+						},
+						"description": "The keys of the series or projects it belongs to of this profile."
+					},
+					"order": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 10000,
+						"description": "Its place in lists: lower first."
+					},
+					"translations": {
+						"type": "array",
+						"maxLength": 20,
+						"items": {
+							"type": "ref",
+							"ref": "#translation"
+						},
+						"description": "The same record in the profile's other languages."
+					}
+				}
+			}
+		},
+		"translation": {
+			"type": "object",
+			"required": [
+				"lang"
+			],
+			"description": "The fields it translates, in one more language.",
+			"properties": {
+				"lang": {
+					"type": "string",
+					"format": "language",
+					"description": "The language of these fields."
+				},
+				"title": {
+					"type": "string",
+					"maxLength": 3000,
+					"maxGraphemes": 300,
+					"description": ""
+				},
+				"technique": {
+					"type": "string",
+					"maxLength": 2000,
+					"maxGraphemes": 200,
+					"description": ""
+				},
+				"imageAlt": {
+					"type": "string",
+					"maxLength": 10000,
+					"maxGraphemes": 1000,
+					"description": "What the picture shows, for those who cannot see it."
+				},
+				"about": {
+					"type": "string",
+					"maxLength": 300000,
+					"maxGraphemes": 30000,
+					"description": " Markdown."
+				}
+			}
+		},
+		"picture": {
+			"type": "object",
+			"required": [
+				"image"
+			],
+			"properties": {
+				"image": {
+					"type": "blob",
+					"accept": [
+						"image/png",
+						"image/jpeg",
+						"image/webp",
+						"image/gif",
+						"image/avif"
+					],
+					"maxSize": 5000000,
+					"description": ""
+				},
+				"alt": {
+					"type": "string",
+					"maxLength": 10000,
+					"maxGraphemes": 1000,
+					"description": "What the picture shows, for those who cannot see it."
+				}
+			}
+		}
+	}
+}

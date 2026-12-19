@@ -68,5 +68,22 @@
 	"nextDates": "Voir {name} en live",
 	"nextAbout": "En savoir plus sur {name}",
 	"nextContact": "Contacter {name}",
-	"nothingYet": "Rien pour l’instant."
+	"nothingYet": "Rien pour l’instant.",
+	"works": "Œuvres",
+	"people": "Personnes",
+	"latestWork": "Dernière œuvre",
+	"painting": "Peinture",
+	"drawing": "Dessin",
+	"photograph": "Photographie",
+	"print": "Estampe",
+	"sculpture": "Sculpture",
+	"installation": "Installation",
+	"concert": "Concert",
+	"exhibition": "Exposition",
+	"performance": "Performance",
+	"screening": "Projection",
+	"nextWorks": "Les œuvres de {name}",
+	"nextPeople": "Avec {name}",
+	"pictures": "Images",
+	"series": "Série"
 }

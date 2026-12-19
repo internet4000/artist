@@ -1,0 +1,15 @@
+{
+	"en": {
+		"title": "Red Field",
+		"date": "2024-06",
+		"kind": "painting",
+		"technique": "Oil on canvas",
+		"size": "80 × 55 cm",
+		"image": "/media/artworks/red-field.jpg",
+		"imageAlt": "Red and orange shapes drifting across a pale ground",
+		"more": [{ "image": "/media/artworks/red-field-detail.jpg", "alt": "A detail: the orange meets the red" }]
+	},
+	"fr": { "title": "Champ rouge", "technique": "Huile sur toile" },
+	"es": { "title": "Campo rojo", "technique": "Óleo sobre lienzo" },
+	"de": { "title": "Rotes Feld", "technique": "Öl auf Leinwand" }
+}

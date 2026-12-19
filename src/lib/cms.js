@@ -33,15 +33,21 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 	const en = messages('en');
 	// Projects (bands, line-ups, aliases), only on a site that has them (sections: 'projects').
 	const hasProjects = config.sections.includes('projects');
+	// A musician's site has records and media; an artist's has works. Each CMS shows only what its site uses, in its words.
+	const hasMusic = config.sections.includes('music');
+	const hasWorks = config.sections.includes('works');
+	const hasDates = config.sections.includes('dates');
 	const whose = (/** @type {string} */ what) =>
 		hasProjects
 			? [{ name: 'projects', label: 'Projects', widget: 'relation', collection: 'projects', value_field: '{{slug}}', search_fields: ['title'], display_fields: ['title'], multiple: true, required: false, hint: `Optional: whose ${what} it is. It shows on their page too.` }]
 			: [];
 	const projects = {
 		name: 'projects',
-		label: 'Projects',
-		label_singular: 'Project',
-		description: 'Your bands, line-ups (solo, duo, trio) and the other names you release under. Each one has its page, with the records, media and dates that name it.',
+		label: hasMusic ? 'Projects' : 'Series',
+		label_singular: hasMusic ? 'Project' : 'Series',
+		description: hasMusic
+			? 'Your bands, line-ups (solo, duo, trio) and the other names you release under. Each one has its page, with the records, media and dates that name it.'
+			: 'Your series and projects: each one has its page, with the works and dates that name it.',
 		...folder('projects'),
 		...media('projects'),
 		slug: '{{title}}',
@@ -49,7 +55,9 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 		summary: '{{title}}',
 		fields: [
 			{ name: 'title', label: 'Name', widget: 'string' },
-			{ name: 'kind', label: 'Kind', widget: 'select', default: 'band', options: [{ label: 'Band', value: 'band' }, { label: 'Line-up of yours (solo, duo, trio)', value: 'lineup' }, { label: 'Alias: another name you release under', value: 'alias' }] },
+			hasMusic
+				? { name: 'kind', label: 'Kind', widget: 'select', default: 'band', options: [{ label: 'Band', value: 'band' }, { label: 'Line-up of yours (solo, duo, trio)', value: 'lineup' }, { label: 'Alias: another name you release under', value: 'alias' }, ...(hasWorks ? [{ label: 'Series of works', value: 'series' }] : [])] }
+				: { name: 'kind', label: 'Kind', widget: 'hidden', default: 'series' },
 			{ name: 'tagline', label: 'In one line', widget: 'string', required: false, i18n: true, hint: 'Optional: under the name, like Hip hop from Berlin.' },
 			...image('image', 'Photo'),
 			{ name: 'about', label: 'About', widget: 'markdown', required: false, i18n: true, hint: 'Optional: who plays, what it sounds like, its story.' },
@@ -60,9 +68,11 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 	};
 	const people = {
 		name: 'people',
-		label: 'Musicians',
-		label_singular: 'Musician',
-		description: hasProjects ? 'Who plays in your projects: each one has a page, reached from the projects they play in.' : 'Who plays with you: each one has a page, listed on the About page.',
+		label: hasMusic ? 'Musicians' : 'People',
+		label_singular: hasMusic ? 'Musician' : 'Person',
+		description: hasMusic
+			? hasProjects ? 'Who plays in your projects: each one has a page, reached from the projects they play in.' : 'Who plays with you: each one has a page, listed on the About page.'
+			: 'Who works with you: each one has a page, listed on the About page.',
 		...folder('people'),
 		...media('people'),
 		slug: '{{title}}',
@@ -70,11 +80,49 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 		summary: '{{title}} · {{instrument}}',
 		fields: [
 			{ name: 'title', label: 'Name', widget: 'string' },
-			{ name: 'instrument', label: 'What they play', widget: 'string', required: false, i18n: true, hint: 'Optional, like Drums, or Voice and guitar.' },
+			hasMusic
+				? { name: 'instrument', label: 'What they play', widget: 'string', required: false, i18n: true, hint: 'Optional, like Drums, or Voice and guitar.' }
+				: { name: 'instrument', label: 'What they do', widget: 'string', required: false, i18n: true, hint: 'Optional, like Curator, or Photographs.' },
 			...image('image', 'Photo'),
 			{ name: 'about', label: 'About', widget: 'markdown', required: false, i18n: true, hint: 'Optional: their story, in a few lines.' },
 			links('Profiles', 'Optional: their own website, Instagram…'),
 			{ name: 'order', label: 'Position', widget: 'number', value_type: 'int', required: false, hint: 'Optional: smaller comes first.' },
+		],
+	};
+	const artworks = {
+		name: 'artworks',
+		label: 'Works',
+		label_singular: 'Work',
+		description: 'Paintings, drawings, photographs, prints, sculptures, installations: one entry per piece, on the Works page, each with its own page.',
+		...folder('artworks'),
+		...media('artworks'),
+		slug: '{{title}}',
+		identifier_field: 'title',
+		summary: '{{title}} · {{date | date(\'YYYY\')}}',
+		sortable_fields: { fields: ['order', 'date', 'title'], default: { field: 'date', direction: 'descending' } },
+		fields: [
+			{ name: 'title', label: 'Title', widget: 'string', i18n: true },
+			{ name: 'image', label: 'Picture', widget: 'image', hint: 'The whole piece, as large as you have it: the site makes it light.' },
+			{ name: 'imageAlt', label: 'What the picture shows', widget: 'string', required: false, i18n: true, hint: 'For people who can’t see it, like Four crouching figures in blue wash.' },
+			{ name: 'date', label: 'Year', widget: 'string', required: false, pattern: ['^\\d{4}(-\\d{2}){0,2}$', 'A year (2024), or a month or a day (2024-03, 2024-03-15)'], hint: 'Optional: when it was made. A year is enough.' },
+			{ name: 'kind', label: 'Kind', widget: 'select', required: false, options: ['painting', 'drawing', 'photograph', 'print', 'sculpture', 'installation'].map((value) => ({ label: en[/** @type {'painting'} */ (value)], value })) },
+			{ name: 'technique', label: 'Technique', widget: 'string', required: false, i18n: true, hint: 'Optional, like Acrylic on canvas, or Ink and watercolour on paper.' },
+			{ name: 'size', label: 'Size', widget: 'string', required: false, hint: 'Optional, like 60 × 70 cm.' },
+			{ name: 'about', label: 'About', widget: 'markdown', required: false, i18n: true, hint: 'Optional: its story, where it was shown.' },
+			{
+				name: 'more',
+				label: 'More pictures',
+				widget: 'list',
+				required: false,
+				hint: 'Optional: details, other sides, the piece in place. Shown under it, on its page.',
+				summary: '{{fields.alt}}',
+				fields: [
+					{ name: 'image', label: 'Picture', widget: 'image' },
+					{ name: 'alt', label: 'What it shows', widget: 'string', required: false },
+				],
+			},
+			...(hasProjects ? [{ name: 'projects', label: 'Series', widget: 'relation', collection: 'projects', value_field: '{{slug}}', search_fields: ['title'], display_fields: ['title'], multiple: true, required: false, hint: 'Optional: the series or project it belongs to. It shows on its page too.' }] : []),
+			{ name: 'order', label: 'Position', widget: 'number', value_type: 'int', required: false, hint: 'Optional: smaller comes first; without it, the newest first.' },
 		],
 	};
 	return {
@@ -95,8 +143,9 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 		i18n: { structure: 'single_file', locales, default_locale: defaultLocale },
 		collections: [
 			...(hasProjects ? [projects] : []),
+			...(hasWorks ? [artworks] : []),
 			people,
-			{
+			...(hasMusic ? [{
 				name: 'records',
 				label: 'Records',
 				label_singular: 'Record',
@@ -119,28 +168,30 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 					...whose('music'),
 					{ name: 'player', label: 'Bandcamp player', widget: 'hidden' },
 				],
-			},
-			{
+			}] : []),
+			...(hasDates ? [{
 				name: 'events',
 				label: 'Dates',
 				label_singular: 'Date',
-				description: 'Concerts and appearances. Past ones stay, listed under past dates.',
+				description: hasMusic ? 'Concerts, exhibitions and appearances. Past ones stay, listed under past dates.' : 'Exhibitions, performances and screenings. Past ones stay, listed under past dates.',
 				...folder('events'),
 				slug: '{{date}}-{{title}}',
 				identifier_field: 'title',
 				summary: '{{date | date(\'YYYY-MM-DD\')}} · {{title}} · {{city}}',
 				sortable_fields: { fields: ['date', 'title'], default: { field: 'date', direction: 'descending' } },
 				fields: [
-					date,
-					{ name: 'title', label: 'Event', widget: 'string', i18n: true, hint: 'As announced, like Fête de la musique' },
+					{ ...date, label: 'Date', hint: 'The day it is, or opens.' },
+					{ name: 'end', label: 'Until', widget: 'datetime', time_format: false, format: 'YYYY-MM-DD', required: false, hint: 'Optional: the last day, for what lasts (an exhibition). It stays under coming dates until then.' },
+					{ name: 'kind', label: 'Kind', widget: 'select', default: hasMusic ? 'concert' : 'exhibition', options: [{ label: 'Concert', value: 'concert' }, { label: 'Exhibition', value: 'exhibition' }, { label: 'Performance', value: 'performance' }, { label: 'Screening', value: 'screening' }] },
+					{ name: 'title', label: 'Event', widget: 'string', i18n: true, hint: hasMusic ? 'As announced, like Fête de la musique' : 'As announced, like Ten years of the gallery (group show)' },
 					{ name: 'venue', label: 'Venue', widget: 'string', required: false },
 					{ name: 'city', label: 'City', widget: 'string', required: false },
 					{ name: 'country', label: 'Country', widget: 'string', required: false },
 					{ name: 'url', label: 'Link', widget: 'string', required: false, hint: 'Optional: tickets or the event’s page.' },
 					...whose('date'),
 				],
-			},
-			{
+			}] : []),
+			...(hasMusic ? [{
 				name: 'media',
 				label: 'Media',
 				label_singular: 'Video, sound or photo',
@@ -158,7 +209,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 					...whose('medium'),
 					{ name: 'thumbnail', label: 'Thumbnail', widget: 'hidden' },
 				],
-			},
+			}] : []),
 			{
 				name: 'pages',
 				label: 'Pages',
@@ -230,9 +281,9 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 						file: 'src/content/settings/sections.json',
 							i18n: true,
 							editor: { preview: false },
-						fields: /** @type {const} */ (['home', ...(hasProjects ? /** @type {const} */ (['projects']) : []), ...(config.sections.includes('musicians') ? /** @type {const} */ (['musicians']) : []), 'music', 'dates', 'about', 'contact']).map((section) => ({
+						fields: /** @type {const} */ (['home', ...(hasWorks ? /** @type {const} */ (['works']) : []), ...(hasProjects ? /** @type {const} */ (['projects']) : []), ...(config.sections.includes('musicians') ? /** @type {const} */ (['musicians']) : []), ...(hasMusic ? /** @type {const} */ (['music']) : []), ...(hasDates ? /** @type {const} */ (['dates']) : []), 'about', 'contact']).map((section) => ({
 							name: section,
-							label: en[section],
+							label: section === 'musicians' && !hasMusic ? en.people : en[section],
 							widget: 'object',
 							required: false,
 							collapsed: true,

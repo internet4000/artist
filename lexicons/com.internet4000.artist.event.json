@@ -18,10 +18,27 @@
 						"maxGraphemes": 300,
 						"description": "What it is."
 					},
+					"kind": {
+						"type": "string",
+						"maxLength": 200,
+						"maxGraphemes": 20,
+						"description": "A concert (without it), an exhibition, a performance, a screening.",
+						"knownValues": [
+							"concert",
+							"exhibition",
+							"performance",
+							"screening"
+						]
+					},
 					"date": {
 						"type": "string",
 						"maxLength": 10,
-						"description": "Its day. YYYY, YYYY-MM or YYYY-MM-DD: only what is known."
+						"description": "Its day, or the day it opens. YYYY, YYYY-MM or YYYY-MM-DD: only what is known."
+					},
+					"end": {
+						"type": "string",
+						"maxLength": 10,
+						"description": "Its last day, for what lasts (an exhibition). YYYY, YYYY-MM or YYYY-MM-DD: only what is known."
 					},
 					"venue": {
 						"type": "string",

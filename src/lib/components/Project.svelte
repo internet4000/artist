@@ -9,6 +9,7 @@
 	import { today } from '../today.svelte.js';
 	import PlayButton from './PlayButton.svelte';
 	import ReleaseRow from './ReleaseRow.svelte';
+	import ArtworkCard from './ArtworkCard.svelte';
 
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'project' }> }} */
 	let { data } = $props();
@@ -36,6 +37,12 @@
 	</div>
 </artist-project>
 
+{#if data.works.length}
+	<section>
+		<h2>{ui.works}</h2>
+		<ol data-works>{#each data.works as work (work.slug)}<ArtworkCard {work} where={data} />{/each}</ol>
+	</section>
+{/if}
 {#if releases.length}
 	<section>
 		<h2>{ui.music}</h2>
@@ -53,12 +60,12 @@
 {#if upcoming.length}
 	<section>
 		<h2>{ui.upcoming}</h2>
-		<ol data-events>{#each upcoming as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}</ol>
+		<ol data-events>{#each upcoming as event (event.slug)}<EventRow {event} locale={data.dates} ui={data.ui} />{/each}</ol>
 	</section>
 {/if}
 {#if past.length}
 	<section>
 		<h2>{ui.past}</h2>
-		<ol data-events>{#each past as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}</ol>
+		<ol data-events>{#each past as event (event.slug)}<EventRow {event} locale={data.dates} ui={data.ui} />{/each}</ol>
 	</section>
 {/if}

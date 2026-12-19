@@ -55,7 +55,7 @@ test('the CMS has projects only on a site that has them', async () => {
 	const names = (/** @type {any} */ c) => c.collections.map((/** @type {any} */ x) => x.name);
 	const fields = (/** @type {any} */ c, /** @type {string} */ name) => c.collections.find((/** @type {any} */ x) => x.name === name).fields.map((/** @type {any} */ f) => f.name);
 	const without = cmsConfig(defineArtist({ url: 'https://a.example', cms: { repo: 'a/a' } }));
-	const withProjects = cmsConfig(defineArtist({ url: 'https://a.example', cms: { repo: 'a/a' }, sections: ['projects', 'music'] }));
+	const withProjects = cmsConfig(defineArtist({ url: 'https://a.example', cms: { repo: 'a/a' }, sections: ['projects', 'music', 'dates'] }));
 	expect(names(without)).not.toContain('projects');
 	expect(fields(without, 'records')).not.toContain('projects');
 	expect(names(withProjects)[0]).toBe('projects');
@@ -133,4 +133,48 @@ test('analytics: off by default; when on, one script tag, its host allowed and n
 	expect(site.preview().en.analytics).toBe('');
 	expect(on.analytics?.origin).toBe('https://eu.umami.is');
 	expect(() => defineArtist({ url: 'https://a.example', analytics: { script: 'http://x.example/s.js' } })).toThrow();
+});
+
+test('works: a page each, in their order then newest first; the home shows the newest when there are no records', () => {
+	const site = createSite(defineArtist({ url: 'https://a.example', sections: ['works', 'dates', 'about', 'contact'] }), {
+		'./content/artworks/old.json': { en: { title: 'Old', date: '2019', image: '/media/artworks/old.jpg', kind: 'painting', technique: 'Oil on canvas', size: '60 × 70 cm' } },
+		'./content/artworks/new.json': { en: { title: 'New', date: '2024-03', image: '/media/artworks/new.jpg', more: [{ image: '/media/artworks/new-2.jpg', alt: 'A detail' }] } },
+		'./content/artworks/first.json': { en: { title: 'First', date: '2010', order: 1 } },
+		'./content/records/a.json': { en: { title: 'A record', date: '2025-01-01' } },
+	});
+	const works = site.page('en', 'works');
+	expect(works?.view === 'works' && works.works.map((w) => w.title)).toEqual(['First', 'New', 'Old']);
+	const piece = site.page('en', 'works/new');
+	expect(piece?.view === 'artwork' && piece.work.images.map((i) => i.alt)).toEqual(['', 'A detail']);
+	expect(piece?.view === 'artwork' && piece.others.map((w) => w.title)).toEqual(['Old', 'First']);
+	expect(site.entries()).toContain('/works/old/');
+	// No music section: its records aren't read, the home shows the newest work.
+	const home = site.page('en', '');
+	expect(home?.view === 'home' && [home.latest, home.work?.title]).toEqual([null, 'New']);
+	expect(site.layout('en').nav.map((n) => n.label)).toEqual(['Works', 'About']);
+	expect(site.llms()).toContain('[Old](https://a.example/works/old/) (painting, Oil on canvas, 60 × 70 cm, 2019)');
+});
+
+test('an exhibition stays coming until its last day', async () => {
+	const { split, eventOf } = await import('./content.js');
+	const show = eventOf('show', { title: 'Show', kind: 'exhibition', date: '2026-12-01', end: '2027-01-15' });
+	expect(show.kind).toBe('exhibition');
+	expect(split([show], '2026-12-19').upcoming).toHaveLength(1);
+	expect(split([show], '2027-01-16').past).toHaveLength(1);
+	// An end before the start is no end.
+	expect(eventOf('x', { date: '2026-12-01', end: '2026-11-01' }).end).toBe('');
+});
+
+test("the CMS shows what the site uses, in its words: a painter's has works and people, no records or media", async () => {
+	const { cmsConfig } = await import('./cms.js');
+	const names = (/** @type {import('./config.js').ArtistOptions['sections']} */ sections) =>
+		cmsConfig(defineArtist({ url: 'https://a.example', sections, cms: { repo: 'a/b' } })).collections.map((c) => `${c.name}:${c.label}`);
+	expect(names(['works', 'dates', 'about', 'contact'])).toEqual(['artworks:Works', 'people:People', 'events:Dates', 'pages:Pages', 'settings:Settings']);
+	expect(names(['music', 'dates', 'about', 'contact'])).toEqual(['people:Musicians', 'records:Records', 'events:Dates', 'media:Media', 'pages:Pages', 'settings:Settings']);
+	expect(names(['works', 'projects', 'about'])).toEqual(['projects:Series', 'artworks:Works', 'people:People', 'pages:Pages', 'settings:Settings']);
+});
+
+test('a language the package has no words for is named in itself', async () => {
+	const { languageName } = await import('./i18n.js');
+	expect([languageName('ko'), languageName('de'), languageName('zz')]).toEqual(['한국어', 'Deutsch', 'zz']);
 });

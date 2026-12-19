@@ -68,5 +68,22 @@
 	"nextDates": "See {name} live",
 	"nextAbout": "Learn more about {name}",
 	"nextContact": "Contact {name}",
-	"nothingYet": "Nothing here yet."
+	"nothingYet": "Nothing here yet.",
+	"works": "Works",
+	"people": "People",
+	"latestWork": "Latest work",
+	"painting": "Painting",
+	"drawing": "Drawing",
+	"photograph": "Photograph",
+	"print": "Print",
+	"sculpture": "Sculpture",
+	"installation": "Installation",
+	"concert": "Concert",
+	"exhibition": "Exhibition",
+	"performance": "Performance",
+	"screening": "Screening",
+	"nextWorks": "{name}’s works",
+	"nextPeople": "{name}’s people",
+	"pictures": "Pictures",
+	"series": "Series"
 }

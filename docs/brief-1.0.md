@@ -83,6 +83,8 @@ Sections in this order: Dates, Records, Media, Shows, News, Projects, Musicians,
 9. **A site can leave the package** (`artist eject`): the package's code is copied into the site (`src/artist/`), its imports point there, the routes and the CMS config become the site's own files, and the dependency goes. The site is then complete in its repository, built and edited as before, and gets no more updates: from then on its developer changes anything. One way only (back into the package means converting it again). Possible because the package ships its sources (JavaScript, Svelte, CSS), without a build step. The copied code stays GPL-3.0. A test ejects the demo and builds it, so that it keeps working.
 10. **Visitor numbers are a site's choice** (4www, 19 December): `analytics` in `artist.config.js` names one cookieless script (Umami, for 200okrecords); off by default. A site whose owner forbids it (Romeo's) leaves it off.
 
+11. **Visual artists too** (4www, 19 December): painters and photographers asked (J. Ballard, Clara Lane Lens, Isa Mendoza), so principle 3 opens. One package, as long as each artist only meets their own trade: *Works* (`artworks/`: painting, drawing, photograph, print, sculpture, installation; technique, size, more pictures; a series is a project), exhibitions as dates with a kind and an end. The CMS shows only the collections of the site's sections, and a site without music says People, not Musicians, and has no records, media or player. Any language a site lists is named in itself; its words are the site's (Settings › Interface words) where the package has none.
+
 ## Still to decide
 
 7. **Romeo's shop**: one Etsy section (a setting), when he names it.

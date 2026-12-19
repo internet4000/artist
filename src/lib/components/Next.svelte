@@ -5,13 +5,14 @@
 
 	/** @type {{ data: import('../site.js').LayoutData & { path: string } }} */
 	let { data } = $props();
-	const sentences = /** @type {Record<string, keyof import('../i18n.js').Messages>} */ ({ home: 'nextHome', projects: 'nextProjects', musicians: 'nextMusicians', music: 'nextMusic', dates: 'nextDates', about: 'nextAbout', contact: 'nextContact' });
+	const sentences = /** @type {Record<string, keyof import('../i18n.js').Messages>} */ ({ home: 'nextHome', works: 'nextWorks', projects: 'nextProjects', musicians: 'nextMusicians', music: 'nextMusic', dates: 'nextDates', about: 'nextAbout', contact: 'nextContact' });
 	const next = $derived.by(() => {
 		const nav = data.nav.some((n) => n.path === '') ? data.nav : [{ section: 'home', path: '', label: data.ui.home }, ...data.nav];
 		const at = nav.findIndex((n) => (n.path === '' ? data.path === '' : data.path === n.path || data.path.startsWith(`${n.path}/`)));
 		return nav[(at + 1) % nav.length];
 	});
-	const text = $derived(next.section in sentences ? fill(data.ui[sentences[next.section]], { name: data.artist.name }) : next.label);
+	const sentence = $derived(next.section === 'musicians' && !data.music ? 'nextPeople' : sentences[next.section]);
+	const text = $derived(sentence ? fill(data.ui[sentence], { name: data.artist.name }) : next.label);
 </script>
 
 <nav aria-label={data.ui.nextLabel} data-next>

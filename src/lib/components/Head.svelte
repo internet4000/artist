@@ -27,6 +27,12 @@
 				const facts = [ui[kind], date.slice(0, 4), label].filter(Boolean).join(', ');
 				return { title, description: excerpt(`${title} (${facts}). ${about || [artist.name, summary].filter(Boolean).join(', ')}`), image: cover };
 			}
+			case 'works': return { title: ui.works };
+			case 'artwork': {
+				const { title, kind, technique, size, date, about, image } = data.work;
+				const facts = [kind ? ui[kind] : '', technique, size, date.slice(0, 4)].filter(Boolean).join(', ');
+				return { title, description: excerpt(`${title}${facts ? ` (${facts})` : ''}. ${about || [artist.name, summary].filter(Boolean).join(', ')}`), image };
+			}
 			case 'projects': return { title: ui.projects };
 			case 'project': {
 				const p = data.project;
@@ -46,7 +52,7 @@
 			default: return {};
 		}
 	});
-	const name = $derived(data.head?.title || (data.view === 'release' || data.view === 'project' || data.view === 'musician' ? '' : data.text.searchTitle) || own.title || '');
+	const name = $derived(data.head?.title || (data.view === 'release' || data.view === 'artwork' || data.view === 'project' || data.view === 'musician' ? '' : data.text.searchTitle) || own.title || '');
 	/** The artist's name ends every title, unless it is already in it. */
 	const title = $derived(
 		name ? (name.includes(artist.name) ? name : `${name} · ${artist.name}`) : [artist.name, artist.tagline || summary].filter(Boolean).join(' · '),
@@ -88,10 +94,29 @@
 						: { '@type': ['track', 'mix'].includes(r.kind) ? 'MusicRecording' : 'MusicAlbum', ...what, ...(r.date ? { datePublished: r.date } : {}), byArtist: by };
 				return [thing, trail([ui.music, data.paths.music], [r.title, data.path])];
 			}
+			case 'artwork': {
+				const w = data.work;
+				const kinds = /** @type {Record<string, string>} */ ({ painting: 'Painting', drawing: 'Drawing', photograph: 'Photograph', sculpture: 'Sculpture' });
+				return [
+					{
+						'@type': 'VisualArtwork',
+						name: w.title,
+						url,
+						description,
+						creator: by,
+						...(w.image ? { image: file(w.image) } : {}),
+						...(w.kind ? { artform: kinds[w.kind] ?? ui[w.kind] } : {}),
+						...(w.technique ? { artMedium: w.technique } : {}),
+						...(w.size ? { size: w.size } : {}),
+						...(w.date ? { dateCreated: w.date } : {}),
+					},
+					trail([ui.works, data.paths.works], [w.title, data.path]),
+				];
+			}
 			case 'project': {
 				const p = data.project;
 				return [
-					{ '@type': 'MusicGroup', name: p.title, url, description, ...(p.image ? { image: file(p.image) } : {}), ...(p.links.length ? { sameAs: p.links.map((l) => l.url) } : {}), member: data.musicians.length ? data.musicians.map((m) => ({ '@type': 'Person', name: m.title, url: absolute(`${data.paths.musicians}/${m.slug}`) })) : by },
+					{ '@type': p.kind === 'series' ? 'CreativeWorkSeries' : 'MusicGroup', name: p.title, url, description, ...(p.image ? { image: file(p.image) } : {}), ...(p.links.length ? { sameAs: p.links.map((l) => l.url) } : {}), member: data.musicians.length ? data.musicians.map((m) => ({ '@type': 'Person', name: m.title, url: absolute(`${data.paths.musicians}/${m.slug}`) })) : by },
 					trail([ui.projects, data.paths.projects], [p.title, data.path]),
 				];
 			}
@@ -106,9 +131,10 @@
 				return split(data.events, data.today).upcoming
 					.filter((e) => e.venue || e.city)
 					.map((e) => ({
-						'@type': 'MusicEvent',
+						'@type': ({ concert: 'MusicEvent', exhibition: 'ExhibitionEvent', performance: 'TheaterEvent', screening: 'ScreeningEvent' })[e.kind],
 						name: e.title || artist.name,
 						startDate: e.date,
+						...(e.end ? { endDate: e.end } : {}),
 						url: e.url || url,
 						location: {
 							'@type': 'Place',

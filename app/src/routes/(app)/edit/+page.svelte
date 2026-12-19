@@ -17,7 +17,8 @@
 
 	const KINDS = /** @type {const} */ ([
 		['profile', 'Profile', ''],
-		['work', 'Works', 'work'],
+		['work', 'Records', 'record'],
+		['artwork', 'Works', 'work'],
 		['media', 'Media', 'media'],
 		['event', 'Dates', 'date'],
 		['project', 'Projects', 'project'],
@@ -62,7 +63,7 @@
 	const titleOf = (/** @type {any} */ v) => v?.title || v?.name || v?.date || '';
 	/** A record's line under its title, and its picture, in the lists. */
 	const detailOf = (/** @type {Kind} */ k, /** @type {any} */ v) =>
-		({ work: [v.kind, v.date], media: [v.date], event: [v.date, v.city], project: [v.kind], person: [v.instrument], page: [v.place] })[k === 'profile' ? 'page' : k]?.filter(Boolean).join(' · ') ?? '';
+		({ work: [v.kind, v.date], artwork: [v.kind, v.technique, v.date], media: [v.date], event: [v.date, v.city], project: [v.kind], person: [v.instrument], page: [v.place] })[k === 'profile' ? 'page' : k]?.filter(Boolean).join(' · ') ?? '';
 	const coverOf = (/** @type {any} */ v) => picture(v.cover ?? v.image ?? v.file);
 	const sorted = (/** @type {{ key: string, value: any }[]} */ list) =>
 		[...list].sort((a, b) => String(b.value.date ?? '').localeCompare(String(a.value.date ?? '')) || titleOf(a.value).localeCompare(titleOf(b.value)));

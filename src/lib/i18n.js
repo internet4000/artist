@@ -17,6 +17,17 @@ export const builtIn = { en, es, fr, de, ro };
 /** @type {Record<string, string>} */
 export const languageNames = { en: 'English', es: 'Español', fr: 'Français', de: 'Deutsch', it: 'Italiano', pt: 'Português', nl: 'Nederlands', ro: 'Română' };
 
+/** A language's name in itself: the browser knows every language's (한국어 for ko); ours first. */
+export function languageName(/** @type {string} */ code) {
+	if (languageNames[code]) return languageNames[code];
+	try {
+		const name = new Intl.DisplayNames([code], { type: 'language' }).of(code);
+		return name && name !== code ? name.charAt(0).toLocaleUpperCase(code) + name.slice(1) : code;
+	} catch {
+		return code;
+	}
+}
+
 /** The words for one language: the package's, with the site's own on top. */
 export function messages(/** @type {string} */ locale, /** @type {Partial<Messages>} */ overrides = {}) {
 	const own = Object.fromEntries(Object.entries(overrides).filter(([, v]) => typeof v === 'string' && v.trim()));

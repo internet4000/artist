@@ -5,8 +5,8 @@
 /** The record types, under this name (lexicons/). */
 export const NS = 'com.internet4000.artist';
 /** The record types a profile is made of, and the content folder each one becomes. */
-export const COLLECTIONS = /** @type {const} */ ({ work: 'records', media: 'media', event: 'events', project: 'projects', person: 'people', page: 'pages' });
-const SECTIONS = ['home', 'projects', 'musicians', 'music', 'dates', 'about', 'contact'];
+export const COLLECTIONS = /** @type {const} */ ({ work: 'records', artwork: 'artworks', media: 'media', event: 'events', project: 'projects', person: 'people', page: 'pages' });
+const SECTIONS = ['home', 'works', 'projects', 'musicians', 'music', 'dates', 'about', 'contact'];
 const EXTENSIONS = /** @type {Record<string, string>} */ ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' });
 
 /** @typedef {Record<string, any>} Data */
@@ -208,7 +208,8 @@ export function siteOf(account, where) {
 	put('settings/sections', languages(texts(sections), p, (t) => texts((t.sections ?? []).filter((/** @type {Data} */ s) => SECTIONS.includes(s.name)))));
 
 	for (const [type, folder] of Object.entries(COLLECTIONS)) {
-		for (const { uri, value } of account.records[/** @type {keyof typeof COLLECTIONS} */ (type)]) {
+		// An account read before a type existed has none of it.
+		for (const { uri, value } of account.records[/** @type {keyof typeof COLLECTIONS} */ (type)] ?? []) {
 			const { translations: _, ...r } = value;
 			if (type === 'work') Object.assign(r, { cover: picture(r.cover), tracks: r.parts ?? [], parts: undefined });
 			if (type === 'media') {
@@ -216,6 +217,7 @@ export function siteOf(account, where) {
 				Object.assign(r, { file: picture(r.file), thumbnail: id ? thumbnail(id) : '' });
 			}
 			if (type === 'project' || type === 'person') r.image = picture(r.image);
+			if (type === 'artwork') Object.assign(r, { image: picture(r.image), more: (Array.isArray(r.more) ? r.more : []).map((/** @type {Data} */ m) => ({ image: picture(m?.image), alt: m?.alt ?? '' })) });
 			put(`${folder}/${keyOf(uri)}`, languages(r, value));
 		}
 	}

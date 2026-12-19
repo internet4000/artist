@@ -18,6 +18,13 @@ export const year = (/** @type {string} */ date) => date.slice(0, 4);
  * A date in the page's language. A record known only by its year (2013) or its month (2013-03) is written so, never
  * with a day nobody gave it.
  */
+/** From one day to another, as the language writes it: 7 Dec 2024 – 12 Jan 2025, or 3 – 9 March 2026. */
+export function dateRange(/** @type {string} */ from, /** @type {string} */ to, /** @type {string} */ locale) {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return [longDate(from, locale), longDate(to, locale)].filter(Boolean).join(' – ');
+	const at = (/** @type {string} */ d) => new Date(`${d}T00:00:00Z`);
+	return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).formatRange(at(from), at(to));
+}
+
 export function longDate(/** @type {string} */ date, /** @type {string} */ locale) {
 	if (!date) return '';
 	if (/^\d{4}$/.test(date)) return date;

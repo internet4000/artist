@@ -1,0 +1,15 @@
+{
+	"en": {
+		"title": "Blue Figures",
+		"date": "2025",
+		"kind": "painting",
+		"technique": "Ink and acrylic on paper",
+		"size": "40 × 50 cm",
+		"image": "/media/artworks/blue-figures.jpg",
+		"imageAlt": "Soft blue shapes, like figures gathered, on a pale ground",
+		"about": "An example work: the cover of a record, painted first."
+	},
+	"fr": { "title": "Figures bleues", "technique": "Encre et acrylique sur papier", "imageAlt": "Des formes bleues, comme des silhouettes réunies, sur un fond pâle", "about": "Une œuvre d’exemple : la pochette d’un disque, peinte d’abord." },
+	"es": { "title": "Figuras azules", "technique": "Tinta y acrílico sobre papel" },
+	"de": { "title": "Blaue Figuren", "technique": "Tusche und Acryl auf Papier" }
+}

@@ -115,7 +115,9 @@ test('each page says what it is to search engines', async ({ page }) => {
 	await page.goto('/');
 	expect(await things(page)).toEqual(['WebSite', 'Person']);
 	await page.goto('/dates/');
-	expect(await things(page)).toEqual(['MusicEvent']);
+	expect(await things(page)).toEqual(['ExhibitionEvent', 'MusicEvent']);
+	await page.goto('/works/red-field/');
+	expect(await things(page)).toEqual(['VisualArtwork', 'BreadcrumbList']);
 	await page.goto('/music/');
 	const seen = new Set();
 	for (const link of await page.locator('[data-releases] > li > a').evaluateAll((l) => l.map((a) => /** @type {HTMLAnchorElement} */ (a).href))) {
@@ -261,7 +263,11 @@ test('the slideshow goes to the edges of the page, and moves with its buttons', 
 test('a date becomes past on its own, in the visitor’s browser, without publishing again', async ({ page }) => {
 	await page.goto('/dates/');
 	const upcoming = page.locator('section').filter({ has: page.getByRole('heading', { name: 'Upcoming dates' }) });
-	await expect(upcoming.locator('[data-events] time')).toHaveAttribute('datetime', '2027-06-21');
+	await expect(upcoming.locator('[data-events] time')).toHaveText([/March 5\s–\s28, 2027/, 'June 21, 2027']);
+	// An exhibition stays coming while it's on, until its last day.
+	await page.clock.setFixedTime(new Date('2027-03-20T12:00:00'));
+	await page.reload();
+	await expect(upcoming.locator('[data-events] time').first()).toHaveAttribute('datetime', '2027-03-05');
 	await page.clock.setFixedTime(new Date('2027-07-01T12:00:00'));
 	await page.reload();
 	await expect(page.getByRole('heading', { name: 'Upcoming dates' })).toHaveCount(0);
@@ -277,4 +283,18 @@ test('a band’s musicians are on About, each leading to their page', async ({ p
 	await expect(page).toHaveURL(/\/fr\/musicians\/ana\/$/);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ana');
 	await expect(page.getByText('Voix et guitare')).toBeVisible();
+});
+
+test('works: each piece at its own proportions, leading to its page, with its facts and its other pictures', async ({ page }) => {
+	await page.goto('/works/');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Works');
+	await page.locator('[data-works]').getByRole('link', { name: /Red Field/ }).click();
+	await expect(page).toHaveURL(/\/works\/red-field\/$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Red Field');
+	await expect(page.locator('artist-artwork header p').first()).toHaveText('Painting · Oil on canvas · 80 × 55 cm · June 2024');
+	await expect(page.getByRole('img', { name: 'A detail: the orange meets the red' })).toBeVisible();
+	// In French, the translated facts.
+	await page.goto('/fr/works/red-field/');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Champ rouge');
+	await expect(page.locator('artist-artwork header p').first()).toContainText('Peinture · Huile sur toile');
 });

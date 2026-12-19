@@ -15,6 +15,7 @@
 	/** The next three. */
 	const upcoming = $derived(split(data.events, day.value).upcoming.slice(0, 3));
 	const link = $derived(latest ? href(data, `${data.paths.music}/${latest.slug}`) : '');
+	const work = $derived(data.work);
 </script>
 
 {#snippet play()}
@@ -43,6 +44,15 @@
 				<small>{latest.cover ? year(latest.date) : longDate(latest.date, data.dates)}</small>
 			</a>
 		</artist-latest>
+	{:else if work}
+		<artist-latest data-cover={work.image ? '' : undefined}>
+			{#if work.image}<artist-cover><Img src={work.image} alt={work.imageAlt} sizes="(min-width: 48rem) 13rem, 34vw" eager /></artist-cover>{/if}
+			<a href={href(data, `${data.paths.works}/${work.slug}`)}>
+				<span>{ui.latestWork}</span>
+				<strong>{work.title}</strong>
+				{#if work.date}<small>{year(work.date)}</small>{/if}
+			</a>
+		</artist-latest>
 	{/if}
 </artist-home>
 
@@ -50,7 +60,7 @@
 	<section>
 		<h2><a href={href(data, data.paths.dates)}>{ui.upcoming}</a></h2>
 		<ol data-events>
-			{#each upcoming as event (event.slug)}<EventRow {event} locale={data.dates} />{/each}
+			{#each upcoming as event (event.slug)}<EventRow {event} locale={data.dates} ui={data.ui} />{/each}
 		</ol>
 	</section>
 {/if}

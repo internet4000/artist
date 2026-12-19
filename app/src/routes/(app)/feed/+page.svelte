@@ -28,10 +28,11 @@
 		const profile = await fetch(`${pds}/xrpc/com.atproto.repo.getRecord?repo=${did}&collection=${NS}.profile&rkey=self`).then((r) => (r.ok ? r.json() : null)).then((r) => r?.value ?? {}, () => ({}));
 		const at = (/** @type {string} */ section) => profile.sections?.find((/** @type {any} */ s) => s.name === section)?.path || section;
 		const prefix = `/@${handle}`;
-		const [works, media, events] = await Promise.all([get('work'), get('media'), get('event')]);
+		const [works, artworks, media, events] = await Promise.all([get('work'), get('artwork'), get('media'), get('event')]);
 		/** @type {Item[]} */
 		const mine = [
 			...works.map((r) => ({ type: r.value.kind || 'work', key: keyOf(r.uri), title: r.value.title, date: r.value.date ?? '', picture: blobPath(prefix, r.value.cover), href: `${prefix}/${at('music')}/${keyOf(r.uri)}/` })),
+			...artworks.map((r) => ({ type: r.value.kind || 'work', key: keyOf(r.uri), title: r.value.title, date: r.value.date ?? '', picture: blobPath(prefix, r.value.image), href: `${prefix}/${at('works')}/${keyOf(r.uri)}/` })),
 			...media.map((r) => ({ type: 'media', key: keyOf(r.uri), title: r.value.title, date: r.value.date ?? '', picture: blobPath(prefix, r.value.file), href: `${prefix}/${at('music')}/` })),
 			...events.map((r) => ({ type: 'date', key: keyOf(r.uri), title: [r.value.title, r.value.city].filter(Boolean).join(', '), date: r.value.date ?? '', picture: '', href: `${prefix}/${at('dates')}/` })),
 		].map((i) => ({ ...i, handle, name: profile.name || handle }));

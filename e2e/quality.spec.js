@@ -7,6 +7,8 @@ qualityTests([
 	{ name: 'music as a grid', path: '/music/?view=grid' },
 	{ name: 'music as a slideshow', path: '/music/?view=slides' },
 	{ name: 'release', path: '/music/first-light/' },
+	{ name: 'works', path: '/works/' },
+	{ name: 'artwork', path: '/works/red-field/' },
 	{ name: 'dates', path: '/dates/' },
 	{ name: 'about', path: '/fr/about/' },
 	{ name: 'musician', path: '/musicians/ana/' },

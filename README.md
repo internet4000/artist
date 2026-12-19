@@ -115,7 +115,8 @@ Files in `src/content/`, one JSON per entry, written by the CMS. Translated fiel
 | --- | --- | --- |
 | `records/` | album, EP, single, track, mix | title, date, kind, label, cover, coverAlt*, links (addresses, the first playable one is the player), about*, tracks { title, duration, links }, player (Bandcamp's number, filled by `artist sync`) |
 | `people/` | musician | title, instrument*, image, imageAlt*, about*, links, order; a project lists its own (`people`), in its order |
-| `events/` | date | date, title*, venue, city, country, url |
+| `artworks/` | painting, drawing, photograph, print, sculpture, installation (Works in the CMS, section `works`) | title*, date (a year is enough), kind, technique*, size, image, imageAlt*, more { image, alt }, about*, projects (its series), order |
+| `events/` | date: a concert, an exhibition, a performance, a screening | date, end (what lasts stays coming until then), kind, title*, venue, city, country, url |
 | `media/` | video, sound, photo | title*, url (YouTube, SoundCloud…), file (a photo), fileAlt*, date, thumbnail (filled by `artist sync`); the kind comes from the address or the file |
 | `pages/` | page at `/<file name>/` | title*, body*, place (menu, dates, contact, footer, none), order, searchTitle*, description* |
 | `settings/site.json` | | name, role*, genres, tagline*, bio*, image, imageAlt*, location, email, links, theme { paper, ink, accent } |

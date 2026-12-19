@@ -3,9 +3,9 @@
 // the layout and the page, and everything is resolved at build time: no content ships as JavaScript.
 // Each entry is read by content.js, which the CMS preview uses too.
 import { error } from '@sveltejs/kit';
-import { messages, languageNames } from './i18n.js';
+import { messages, languageName } from './i18n.js';
 import { pathIn } from './paths.js';
-import { artistOf, byDate, eventOf, groups, localDay, localize, pageOf, plain, playing as playable, personOf, projectOf, releaseOf, sectionsOf, mediumOf, split } from './content.js';
+import { artistOf, artworkOf, byDate, byOrder, eventOf, groups, localDay, localize, pageOf, plain, playing as playable, personOf, projectOf, releaseOf, sectionsOf, mediumOf, split } from './content.js';
 
 /** @typedef {import('./config.js').ArtistConfig} ArtistConfig */
 /** @typedef {import('./content.js').Data} Data */
@@ -40,6 +40,8 @@ export function createSite(config, files, own = {}) {
 	const releases = (/** @type {string} */ locale) => each('records', locale).map(({ slug, data }) => releaseOf(slug, data)).sort(byDate);
 	/** Media: videos, sounds, photos (`src/content/media`), after the records on the music page. */
 	const media = (/** @type {string} */ locale) => each('media', locale).map(({ slug, data }) => mediumOf(slug, data)).sort(byDate);
+	/** Artworks (`src/content/artworks`, Works in the CMS), in their order, then newest first. */
+	const artworks = (/** @type {string} */ locale) => (config.sections.includes('works') ? each('artworks', locale).map(({ slug, data }) => artworkOf(slug, data)).sort(byOrder) : []);
 	/** Every date, soonest first. Pages get them all: which are coming is decided on the visitor's day (`split`). */
 	const events = (/** @type {string} */ locale) => each('events', locale).map(({ slug, data }) => eventOf(slug, data)).sort((a, b) => a.date.localeCompare(b.date));
 	/** The day of the build. */
@@ -68,13 +70,14 @@ export function createSite(config, files, own = {}) {
 
 	/** The address of a section, in no language ('' for home). */
 	const at = (/** @type {Section} */ name) => (name === 'home' ? '' : (config.paths[name] ?? name));
-	const reserved = () => [...['projects', 'musicians', 'music', 'dates', 'about', 'contact'].map((n) => at(/** @type {Section} */ (n))), 'admin', 'not-found'];
+	const reserved = () => [...['works', 'projects', 'musicians', 'music', 'dates', 'about', 'contact'].map((n) => at(/** @type {Section} */ (n))), 'admin', 'not-found'];
 
 	/** @returns {Record<Section, boolean>} */
 	const exists = () => {
 		const a = artist(defaultLocale);
 		return {
 			home: true,
+			works: artworks(defaultLocale).length > 0,
 			projects: projects(defaultLocale).length > 0,
 			musicians: people(defaultLocale).length > 0,
 			music: releases(defaultLocale).length + media(defaultLocale).length > 0,
@@ -91,6 +94,7 @@ export function createSite(config, files, own = {}) {
 		return [
 			'',
 			...s.filter((name) => name !== 'home').map(at),
+			...(s.includes('works') ? artworks(defaultLocale).map((w) => `${at('works')}/${w.slug}`) : []),
 			...(s.includes('music') ? releases(defaultLocale).map((r) => `${at('music')}/${r.slug}`) : []),
 			...(s.includes('projects') ? projects(defaultLocale).map((p) => `${at('projects')}/${p.slug}`) : []),
 			...people(defaultLocale).map((m) => `${at('musicians')}/${m.slug}`),
@@ -109,7 +113,8 @@ export function createSite(config, files, own = {}) {
 		const ui = messages(locale, defaultLocale in words ? (words[locale] ?? {}) : words);
 		// The music page is « Media » when it has no records.
 		const music = releases(defaultLocale).length ? ui.music : ui.media;
-		const label = /** @type {Record<Section, string>} */ ({ home: ui.home, projects: ui.projects, musicians: ui.musicians, music, dates: ui.dates, about: ui.about, contact: ui.contact });
+		// Musicians are People on a site without music.
+		const label = /** @type {Record<Section, string>} */ ({ home: ui.home, works: ui.works, projects: ui.projects, musicians: config.sections.includes('music') ? ui.musicians : ui.people, music, dates: ui.dates, about: ui.about, contact: ui.contact });
 		const nav = [
 			...shown().map((name) => ({ section: name, path: at(name), label: label[name] })),
 			...pages(locale)
@@ -125,7 +130,9 @@ export function createSite(config, files, own = {}) {
 			defaultLocale,
 			/** The build's day, until the visitor's browser says which day it is (today.svelte.js). */
 			today: built,
-			locales: config.locales.map((code) => ({ code, name: languageNames[code] ?? code })),
+			locales: config.locales.map((code) => ({ code, name: languageName(code) })),
+			/** Whether the site is a musician's: its words (Musicians or People), its player. */
+			music: config.sections.includes('music'),
 			url: config.url,
 			/** What its addresses start with: `/@handle` for a profile served by the app, '' for a site of its own. */
 			prefix: config.prefix,
@@ -140,7 +147,7 @@ export function createSite(config, files, own = {}) {
 			musicView: config.musicView,
 			/** Where the site's account is, for visitors' browsers to show what changed since the build (null without one). */
 			live,
-			paths: { projects: at('projects'), musicians: at('musicians'), music: at('music'), dates: at('dates'), about: at('about'), contact: at('contact') },
+			paths: { works: at('works'), projects: at('projects'), musicians: at('musicians'), music: at('music'), dates: at('dates'), about: at('about'), contact: at('contact') },
 			queue: [
 				// An EP of separate videos: each of its tracks.
 				...playing.flatMap((r) => playable(r).map(({ href, ...item }) => item)),
@@ -157,15 +164,19 @@ export function createSite(config, files, own = {}) {
 		const texts = sectionTexts(locale);
 		const is = (/** @type {Section} */ name) => s.includes(name) && clean === at(name);
 		if (clean === '') {
-			const r = releases(locale);
-			return { view: /** @type {const} */ ('home'), path: '', text: texts.home, latest: r[0] ?? null, events: split(events(locale), built).upcoming };
+			const r = s.includes('music') ? releases(locale) : [];
+			// A site without records shows its newest work instead.
+			const w = r.length ? [] : [...artworks(locale)].sort(byDate);
+			return { view: /** @type {const} */ ('home'), path: '', text: texts.home, latest: r[0] ?? null, work: w[0] ?? null, events: split(events(locale), built).upcoming };
 		}
 		if (is('projects')) {
 			// A project without a photo shows the cover of its newest release.
 			const r = releases(locale);
 			const pictured = projects(locale).map((p) => {
 				const cover = p.image ? null : r.find((x) => x.cover && x.projects.includes(p.slug));
-				return cover ? { ...p, image: cover.cover, imageAlt: cover.coverAlt } : p;
+				if (cover) return { ...p, image: cover.cover, imageAlt: cover.coverAlt };
+				const work = p.image ? null : artworks(locale).find((w) => w.image && w.projects.includes(p.slug));
+				return work ? { ...p, image: work.image, imageAlt: work.imageAlt } : p;
 			});
 			return { view: /** @type {const} */ ('projects'), path: clean, text: texts.projects, projects: pictured };
 		}
@@ -179,10 +190,22 @@ export function createSite(config, files, own = {}) {
 					text: texts.projects,
 					project,
 					musicians: membersOf(locale, project.people),
+					works: s.includes('works') ? artworks(locale).filter(its) : [],
 					groups: s.includes('music') ? groups(releases(locale).filter(its)) : [],
 					media: s.includes('music') ? media(locale).filter(its) : [],
 					events: s.includes('dates') ? events(locale).filter(its) : [],
 				};
+			}
+		}
+		if (is('works')) return { view: /** @type {const} */ ('works'), path: clean, text: texts.works, works: artworks(locale) };
+		if (s.includes('works') && clean.startsWith(`${at('works')}/`)) {
+			const slug = clean.slice(at('works').length + 1);
+			const all = artworks(locale);
+			const i = all.findIndex((w) => w.slug === slug);
+			if (i >= 0) {
+				// The four that follow, from the top again after the last.
+				const others = [...all.slice(i + 1), ...all.slice(0, i)].slice(0, 4);
+				return { view: /** @type {const} */ ('artwork'), path: clean, text: texts.works, work: all[i], others, by: whose(locale, all[i].projects) };
 			}
 		}
 		if (is('musicians')) return { view: /** @type {const} */ ('musicians'), path: clean, text: texts.musicians, musicians: people(locale) };
@@ -247,10 +270,12 @@ export function createSite(config, files, own = {}) {
 		if (p.length) lines.push('## Projects', '', ...p.map((x) => `- [${x.title}](${url(`${at('projects')}/${x.slug}`)}) (${x.kind})`), '');
 		const m = people(defaultLocale);
 		if (m.length) lines.push('## Musicians', '', ...m.map((x) => `- [${x.title}](${url(`${at('musicians')}/${x.slug}`)})${x.instrument ? `: ${x.instrument}` : ''}`), '');
+		const w = artworks(defaultLocale);
+		if (w.length) lines.push('## Works', '', ...w.map((x) => `- [${x.title}](${url(`${at('works')}/${x.slug}`)})${[x.kind, x.technique, x.size, x.date.slice(0, 4)].filter(Boolean).length ? ` (${[x.kind, x.technique, x.size, x.date.slice(0, 4)].filter(Boolean).join(', ')})` : ''}`), '');
 		const r = releases(defaultLocale);
 		if (r.length) lines.push('## Music', '', ...r.map((x) => `- [${x.title}](${url(`${at('music')}/${x.slug}`)}) (${x.kind}, ${x.date})`), '');
 		const e = split(events(defaultLocale), built).upcoming;
-		if (e.length) lines.push('## Upcoming dates', '', ...e.map((x) => `- ${x.date}: ${x.title}${x.city ? `, ${x.city}` : ''}`), '');
+		if (e.length) lines.push('## Upcoming dates', '', ...e.map((x) => `- ${x.date}${x.end ? ` to ${x.end}` : ''}: ${x.title}${x.venue ? `, ${x.venue}` : ''}${x.city ? `, ${x.city}` : ''}`), '');
 		if (a.links.length) lines.push('## Elsewhere', '', ...a.links.map((l) => `- [${l.name}](${l.url})`), '');
 		if (a.email) lines.push('## Contact', '', `- ${a.email}`, '');
 		return lines.join('\n');
@@ -263,7 +288,7 @@ export function createSite(config, files, own = {}) {
 	// The CMS counts no visitors.
 	const preview = () => Object.fromEntries(config.locales.map((locale) => [locale, { ...layout(locale), analytics: '', texts: sectionTexts(locale) }]));
 
-	return { config, layout, page, entries, paths, sitemap, llms, robots, preview, releases, media, events, artist, projects, people };
+	return { config, layout, page, entries, paths, sitemap, llms, robots, preview, releases, media, events, artworks, artist, projects, people };
 }
 
 const attribute = (/** @type {string} */ value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -283,4 +308,5 @@ const scriptTag = (a) =>
 /** @typedef {import('./content.js').Project} Project */
 /** @typedef {import('./content.js').Person} Person */
 /** @typedef {import('./content.js').Event} Event */
+/** @typedef {import('./content.js').Artwork} Artwork */
 /** @typedef {import('./content.js').FreePage} FreePage */

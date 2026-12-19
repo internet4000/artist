@@ -7,7 +7,7 @@ import { mount, unmount } from 'svelte';
 import theme from 'virtual:artist-theme';
 import { assets } from './paths.js';
 import View from './View.svelte';
-import { artistOf, eventOf, mediumOf, pageOf, personOf, projectOf, releaseOf } from '../content.js';
+import { artistOf, eventOf, mediumOf, pageOf, personOf, projectOf, releaseOf, artworkOf } from '../content.js';
 
 /** @typedef {import('../site.js').LayoutData & { texts: Record<string, { intro: string, description: string }>, home: any }} Layout */
 const layouts = /** @type {Record<string, Layout>} */ (__ARTIST_PREVIEW__);
@@ -56,7 +56,8 @@ const pages = {
 		const event = eventOf(slugOf(entry), fieldsOf(entry));
 		return { view: 'dates', path: layout.paths.dates, text: layout.texts.dates, events: [event], pages: [] };
 	},
-	projects: (/** @type {any} */ entry) => ({ view: 'project', path: `${layout.paths.projects}/${slugOf(entry)}`, text: layout.texts.projects, project: projectOf(slugOf(entry), fieldsOf(entry)), musicians: [], groups: [], media: [], events: [] }),
+	artworks: (/** @type {any} */ entry) => ({ view: 'artwork', path: `${layout.paths.works}/${slugOf(entry)}`, text: layout.texts.works, work: artworkOf(slugOf(entry), fieldsOf(entry)), others: [], by: [] }),
+	projects: (/** @type {any} */ entry) => ({ view: 'project', path: `${layout.paths.projects}/${slugOf(entry)}`, text: layout.texts.projects, project: projectOf(slugOf(entry), fieldsOf(entry)), musicians: [], works: [], groups: [], media: [], events: [] }),
 	people: (/** @type {any} */ entry) => ({ view: 'musician', path: `${layout.paths.musicians}/${slugOf(entry)}`, text: layout.texts.musicians, musician: personOf(slugOf(entry), fieldsOf(entry)), projects: [] }),
 	media: (/** @type {any} */ entry) => ({ view: 'music', path: layout.paths.music, text: layout.texts.music, groups: [], media: [mediumOf(slugOf(entry), fieldsOf(entry))] }),
 	pages: (/** @type {any} */ entry) => ({ view: 'page', path: slugOf(entry), text: { intro: '', description: '' }, page: pageOf(slugOf(entry), fieldsOf(entry)) }),

@@ -25,8 +25,9 @@ def record(name, desc, key, required, props, translated=None, extra_defs=None):
     defs.update(extra_defs or {})
     return {'lexicon': 1, 'id': f'{NS}.{name}', 'defs': defs}
 
-WORDS = ["skipToContent", "menu", "language", "home", "projects", "musicians", "music", "videos", "media", "dates", "about", "contact", "player", "play", "pause", "playVideo", "nowPlaying", "openPlayer", "closePlayer", "previous", "next", "shuffle", "queue", "duration", "unavailable", "playerPrivacy", "listenOn", "tracklist", "label", "album", "ep", "single", "track", "mix", "albums", "eps", "singles", "tracks", "mixes", "band", "lineup", "alias", "by", "view", "viewList", "viewGrid", "viewSlides", "latestRelease", "upcoming", "past", "noUpcoming", "noUpcomingText", "followDates", "tickets", "forOrganisers", "follow", "bookingVia", "book", "notFound", "backHome", "nextLabel", "nextHome", "nextProjects", "nextMusicians", "playsIn", "nextMusic", "nextDates", "nextAbout", "nextContact", "nothingYet"]
-SECTIONS = ['home', 'projects', 'musicians', 'music', 'dates', 'about', 'contact']
+# Every word of the pages, from the package's English ones.
+WORDS = list(json.load(open('src/lib/messages/en.json')))
+SECTIONS = ['home', 'works', 'projects', 'musicians', 'music', 'dates', 'about', 'contact']
 section_texts = {
     'intro': TEXT('Its introduction, at the top of its page.'),
     'searchTitle': S('Its title for search engines.', 70),
@@ -83,6 +84,21 @@ types = [
             'title': S('', 300), 'duration': S('As 3:14.', 10), 'links': LIST('Where this part plays on its own.', 10, {'type': 'string', 'format': 'uri'}),
         }},
     }),
+    record('artwork', 'A piece they made: a painting, a drawing, a photograph, a print, a sculpture, an installation.', 'any', ['title'], {
+        'title': S('Its title.', 300),
+        'date': DATE('When it was made.'),
+        'kind': S('What it is.', 20, knownValues=['painting', 'drawing', 'photograph', 'print', 'sculpture', 'installation']),
+        'technique': S('Made how: "Acrylic on canvas".', 200),
+        'size': S('How large: "60 × 70 cm".', 100),
+        'image': PICTURE('The whole piece.'),
+        'imageAlt': ALT(),
+        'more': LIST('More pictures: details, other sides, the piece in place.', 20, {'type': 'ref', 'ref': '#picture'}),
+        'about': TEXT('About it.'),
+        'projects': SLUGS('the series or projects it belongs to'),
+        'order': ORDER(),
+    }, {'title': S('', 300), 'technique': S('', 200), 'imageAlt': ALT(), 'about': TEXT('')}, {
+        'picture': {'type': 'object', 'required': ['image'], 'properties': {'image': PICTURE(''), 'alt': ALT()}},
+    }),
     record('media', 'A video, a sound, a photo or a link, besides the works.', 'any', ['title'], {
         'title': S('Its title.', 300),
         'url': {'type': 'string', 'format': 'uri', 'description': 'A video or a sound elsewhere (YouTube, SoundCloud…), which plays in the page.'},
@@ -93,14 +109,16 @@ types = [
     }, {'title': S('', 300), 'fileAlt': ALT()}),
     record('event', 'A date: a concert, an exhibition, a workshop.', 'any', ['date'], {
         'title': S('What it is.', 300),
-        'date': DATE('Its day.'),
+        'kind': S('A concert (without it), an exhibition, a performance, a screening.', 20, knownValues=['concert', 'exhibition', 'performance', 'screening']),
+        'date': DATE('Its day, or the day it opens.'),
+        'end': DATE('Its last day, for what lasts (an exhibition).'),
         'venue': S('Where.', 200), 'city': S('', 100), 'country': S('', 100),
         'url': {'type': 'string', 'format': 'uri', 'description': 'Its page, or where to get tickets.'},
         'projects': SLUGS('the projects playing'),
     }, {'title': S('', 300)}),
-    record('project', 'A band, a line-up, an alias, a collective they are part of.', 'any', ['title'], {
+    record('project', 'A band, a line-up, an alias, a collective they are part of, or a series of works.', 'any', ['title'], {
         'title': S('Its name.', 100),
-        'kind': S('What it is.', 20, knownValues=['band', 'lineup', 'alias', 'collective']),
+        'kind': S('What it is.', 20, knownValues=['band', 'lineup', 'alias', 'collective', 'series']),
         'tagline': S('One line about it.', 200),
         'image': PICTURE('Its photo.'), 'imageAlt': ALT(),
         'about': TEXT('About it.'),

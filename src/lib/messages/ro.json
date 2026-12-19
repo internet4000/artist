@@ -68,5 +68,22 @@
 	"nextDates": "Vezi {name} live",
 	"nextAbout": "Află mai multe despre {name}",
 	"nextContact": "Contactează {name}",
-	"nothingYet": "Nimic aici deocamdată."
+	"nothingYet": "Nimic aici deocamdată.",
+	"works": "Lucrări",
+	"people": "Oameni",
+	"latestWork": "Cea mai nouă lucrare",
+	"painting": "Pictură",
+	"drawing": "Desen",
+	"photograph": "Fotografie",
+	"print": "Gravură",
+	"sculpture": "Sculptură",
+	"installation": "Instalație",
+	"concert": "Concert",
+	"exhibition": "Expoziție",
+	"performance": "Performance",
+	"screening": "Proiecție",
+	"nextWorks": "Lucrările lui {name}",
+	"nextPeople": "Cu {name}",
+	"pictures": "Imagini",
+	"series": "Serie"
 }

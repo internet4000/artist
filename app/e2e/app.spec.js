@@ -73,7 +73,7 @@ test('logging out forgets the account on this browser at once, even if its serve
 
 test('the editor can be tried without an account: the example page, nothing saved', async ({ page }) => {
 	await page.goto('/edit/?try');
-	await page.getByRole('link', { name: /^Works/ }).click();
+	await page.getByRole('link', { name: /^Records/ }).click();
 	await page.getByRole('link', { name: /First Light/ }).click();
 	await expect(page).toHaveURL(/kind=work&key=first-light/);
 	await page.getByLabel('Title *').first().fill('Renamed'); // The work's own title; then its tracks'.
@@ -89,7 +89,7 @@ test('the editor can be tried without an account: the example page, nothing save
 	await page.goBack();
 	// Back to the list, by the address.
 	await page.goBack();
-	await expect(page.getByRole('heading', { level: 1, name: 'Works' })).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Records' })).toBeVisible();
 });
 
 test('pictures are only images, from the app', async ({ request }) => {

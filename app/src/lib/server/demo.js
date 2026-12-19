@@ -20,6 +20,7 @@ export function demoAccount() {
 		handle: DEMO,
 		pds: '',
 		profile: drafts.find((d) => d.type === 'profile')?.value ?? null,
-		records: { work: of('work'), media: of('media'), event: of('event'), project: of('project'), person: of('person'), page: of('page') },
+		// A musician's profile: the package's example works (pictures it has as files only) stay out.
+		records: { work: of('work'), artwork: [], media: of('media'), event: of('event'), project: of('project'), person: of('person'), page: of('page') },
 	};
 }

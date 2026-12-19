@@ -309,7 +309,24 @@
 						"nextDates",
 						"nextAbout",
 						"nextContact",
-						"nothingYet"
+						"nothingYet",
+						"works",
+						"people",
+						"latestWork",
+						"painting",
+						"drawing",
+						"photograph",
+						"print",
+						"sculpture",
+						"installation",
+						"concert",
+						"exhibition",
+						"performance",
+						"screening",
+						"nextWorks",
+						"nextPeople",
+						"pictures",
+						"series"
 					]
 				},
 				"text": {
@@ -333,6 +350,7 @@
 					"description": "Which section.",
 					"knownValues": [
 						"home",
+						"works",
 						"projects",
 						"musicians",
 						"music",
@@ -380,6 +398,7 @@
 					"description": "",
 					"knownValues": [
 						"home",
+						"works",
 						"projects",
 						"musicians",
 						"music",
