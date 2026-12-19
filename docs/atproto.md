@@ -17,7 +17,9 @@ and no copy.
    Cloudflare Worker from their records, so search engines and link previews read it; nothing loads from another site
    before the visitor presses Play (pictures come through the Worker).
 2. **An editor** at `/edit/`: log in with atproto (OAuth, in the browser), arrange the sections and pages, add works,
-   media, dates, projects and people, in several languages. It writes records to their account.
+   media, dates, projects and people, in several languages. It writes records to their account. Beside the form (over
+   it on a phone), a preview shows the page as visitors will see it, with what is typed and the pictures chosen, before
+   saving: `/preview/`, the same components as `/@handle`, fed by the editor with postMessage, in the browser.
 3. **Following and a feed**: a Follow button on each page writes a `follow` record to the visitor's own account; `/feed/`
    shows what the people they follow published, read from each one's account in the browser.
 4. **Their own domain**, as a paid service: the Worker answers on it too (Cloudflare for SaaS, a domain → handle
@@ -57,7 +59,7 @@ reading.
 - **The package** (`src/lib`) gains `atproto.js`: resolve a handle, find its PDS, list its records, turn them into the
   files and config `createSite` already takes. Links carry the profile's prefix (`config.prefix`, `/@handle`).
 - **The app** (`app/`): SvelteKit on Cloudflare Workers, using the package from this repository. Routes: `/`,
-  `/@handle/…` (pages, `llms.txt`, `records.json`, `blob/<cid>`, YouTube thumbnails), `/edit/`, `/feed/`,
+  `/@handle/…` (pages, `llms.txt`, `records.json`, `blob/<cid>`, YouTube thumbnails), `/edit/`, `/preview/`, `/feed/`,
   `/llms.txt`, `/lexicons/`, `/client-metadata.json` (the OAuth client's description).
 - **Caching**: a profile's records are kept a minute in the Worker's cache, pictures for a year (a blob never changes).
 - **The command** gains `artist import-atproto <handle>` (records → files) and `artist push <handle>` (files →

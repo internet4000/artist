@@ -4,6 +4,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { NS } from '@internet4000/artist/atproto';
+	import { lexToJson } from '@atproto/lexicon';
 	import { login, signIn, signOut } from '#lib/oauth.js';
 	import Field from '#lib/editor/Field.svelte';
 	import { clean, fieldsOf, lexiconOf, problem, slug } from '#lib/editor/schema.js';
@@ -36,6 +37,11 @@
 	let editing = $state(null);
 	let message = $state('');
 	let saving = $state(false);
+	/** Pictures chosen on this computer, by their address in the account: the preview shows them before saving. */
+	/** @type {Record<string, string>} */
+	const pictures = $state({});
+	/** On a phone, the preview opens over the editor. */
+	let previewing = $state(false);
 
 	const collection = (/** @type {Type} */ t) => `${NS}.${t}`;
 	const picture = (/** @type {any} */ blob) => {
@@ -86,6 +92,8 @@
 				const back = state.get('back');
 				if (back?.startsWith('/@')) return (location.href = back);
 			}
+			// Everything, so that the preview shows the whole page.
+			await Promise.all(TYPES.map(([t]) => load(t)));
 			await open('profile');
 		} catch (e) {
 			failed = /** @type {Error} */ (e).message;
@@ -109,6 +117,7 @@
 		if (!agent) throw new Error('Not logged in');
 		if (file.size > 5_000_000) throw new Error('Pictures must be under 5 MB.');
 		const { data } = await agent.uploadBlob(file, { encoding: file.type });
+		pictures[data.blob.ref.toString()] = URL.createObjectURL(file);
 		return data.blob;
 	};
 
@@ -143,8 +152,39 @@
 		await load(tab);
 	}
 	const record = $derived(fieldsOf(tab));
+
+	// The preview: the account as it would be if this were saved, sent to the frame beside the editor.
+	/** @type {HTMLIFrameElement | undefined} */
+	let frame = $state();
+	let ready = $state(false);
+	const plain = (/** @type {any} */ value) => lexToJson($state.snapshot(value));
+	const draft = $derived.by(() => {
+		if (status !== 'in') return null;
+		const key = editing ? editing.key || slug(titleOf(editing.value)) || 'new' : '';
+		/** @type {Record<string, { uri: string, value: any }[]>} */
+		const records = {};
+		for (const [t] of TYPES) {
+			if (t === 'profile') continue;
+			const list = (lists[t] ?? []).filter((r) => !(editing && tab === t && r.key === key)).map((r) => ({ uri: `at://${did}/${collection(t)}/${r.key}`, value: plain(r.value) }));
+			if (editing && tab === t) list.unshift({ uri: `at://${did}/${collection(t)}/${key}`, value: plain(editing.value) });
+			records[t] = list;
+		}
+		const self = lists.profile?.find((r) => r.key === 'self')?.value;
+		const profile = plain(tab === 'profile' && editing ? editing.value : (self ?? null));
+		return { account: { did, handle, pds: '', profile, records }, pictures: { ...pictures }, focus: { type: tab, key: tab === 'profile' ? '' : key } };
+	});
+	$effect(() => {
+		const value = draft;
+		if (!frame?.contentWindow || !ready || !value) return;
+		const send = setTimeout(() => frame?.contentWindow?.postMessage({ type: 'artist:draft', draft: value }, location.origin), 150);
+		return () => clearTimeout(send);
+	});
+	function hear(/** @type {MessageEvent} */ event) {
+		if (event.origin === location.origin && event.source === frame?.contentWindow && event.data?.type === 'artist:ready') ready = true;
+	}
 </script>
 
+<svelte:window onmessage={hear} />
 <svelte:head><title>Edit your page · artist.internet4000.com</title><meta name="description" content="Log in with your atproto account and write your page: works, media, dates, projects, people, pages, in your languages." /></svelte:head>
 
 {#if status === 'starting'}
@@ -160,9 +200,11 @@
 	{#if failed}<p data-problem>{failed}</p>{/if}
 	<p data-hint>This app may only write its own kinds of records in your account (profile, works, media, dates, projects, people, pages, follows) and upload pictures: no posts, no messages.</p>
 {:else}
+<div data-workspace data-previewing={previewing || undefined}>
+<div data-form>
 	<header data-editor>
 		<h1>@{handle}</h1>
-		<p><a href={`/@${handle}/`}>See your page</a> · <a href="/feed/">Feed</a> · <button type="button" onclick={() => signOut().then(() => location.reload())}>Log out</button></p>
+		<p><button type="button" data-show-preview onclick={() => (previewing = true)}>Preview</button> <a href={`/@${handle}/`}>See your page</a> · <a href="/feed/">Feed</a> · <button type="button" onclick={() => signOut().then(() => location.reload())}>Log out</button></p>
 	</header>
 	<nav data-tabs aria-label="What to edit">
 		{#each TYPES as [t, name] (t)}
@@ -204,4 +246,10 @@
 			</p>
 		</form>
 	{/if}
+</div>
+<aside data-preview aria-label="Preview">
+	<p data-preview-bar><span>Preview, before saving</span> <button type="button" data-hide-preview onclick={() => (previewing = false)}>Close</button></p>
+	<iframe bind:this={frame} src="/preview/" title={`Preview of @${handle}`}></iframe>
+</aside>
+</div>
 {/if}

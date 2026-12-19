@@ -58,3 +58,45 @@ test('pictures are only images, from the app', async ({ request }) => {
 	expect((await request.get('/@demo.test/blob/not-a-cid.jpg')).status()).toBe(404);
 	expect((await request.get('/@demo.test/youtube/../../x.jpg')).status()).toBe(404);
 });
+
+test('the editor’s preview shows the page as it would be saved, and moves within itself', async ({ page }) => {
+	/** @type {string[]} */
+	const elsewhere = [];
+	page.on('request', (r) => {
+		if (!r.url().startsWith('http://127.0.0.1')) elsewhere.push(r.url());
+	});
+	const account = await (await page.request.get('/@demo.test/records.json')).json();
+	await page.goto('/');
+	// As the editor does: the frame says it is ready, then gets the account with what is being edited.
+	await page.evaluate((account) => {
+		const frame = document.createElement('iframe');
+		frame.src = '/preview/';
+		frame.title = 'Preview';
+		frame.style.cssText = 'width: 100%; height: 40rem';
+		const send = (/** @type {any} */ draft) => frame.contentWindow?.postMessage({ type: 'artist:draft', draft }, location.origin);
+		addEventListener('message', (e) => {
+			if (e.data?.type === 'artist:ready') send({ account, pictures: {}, focus: { type: 'profile', key: '' } });
+		});
+		/** @type {any} */ (window).send = send;
+		document.body.append(frame);
+	}, account);
+	const preview = page.frameLocator('iframe[src="/preview/"]');
+	await expect(preview.getByRole('heading', { level: 1 })).toHaveText('Example Artist');
+
+	// A name typed, not saved: the preview has it.
+	await page.evaluate((account) => /** @type {any} */ (window).send({ account: { ...account, profile: { ...account.profile, name: 'Renamed' } }, pictures: {}, focus: { type: 'profile', key: '' } }), account);
+	await expect(preview.getByRole('heading', { level: 1 })).toHaveText('Renamed');
+
+	// A work being edited: the preview opens its page.
+	const work = account.records.work[0];
+	const key = work.uri.split('/').pop();
+	await page.evaluate(([account, key]) => /** @type {any} */ (window).send({ account, pictures: {}, focus: { type: 'work', key } }), [account, key]);
+	await expect(preview.getByRole('heading', { level: 1 })).toHaveText(work.value.title);
+
+	// Its links move within the preview, not out of it.
+	await preview.getByRole('navigation').first().getByRole('link', { name: 'Music' }).click();
+	await expect(preview.getByRole('link', { name: new RegExp(work.value.title) }).first()).toBeVisible();
+	expect(page.url()).toMatch(/\/$/);
+	await expect(page.locator('iframe[src="/preview/"]')).toBeVisible();
+	expect(elsewhere).toEqual([]);
+});

@@ -36,10 +36,4 @@ export async function profileOr404(/** @type {string} */ handle, /** @type {stri
 	}
 }
 
-/** The language and the page an address names, after /@handle: `/de/works/` → de, works. */
-export function where(/** @type {import('@internet4000/artist/site').Site} */ site, /** @type {string} */ rest) {
-	const parts = rest.split('/').filter(Boolean);
-	const { locales, defaultLocale } = site.config;
-	const locale = parts[0] && parts[0] !== defaultLocale && locales.includes(parts[0]) ? /** @type {string} */ (parts.shift()) : defaultLocale;
-	return { locale, path: parts.join('/') };
-}
+export { where } from '../where.js';
