@@ -116,3 +116,11 @@ test('musicians: a page each; on a project in its order, with the projects they 
 	expect(bandAbout?.view === 'about' && bandAbout.musicians.map((m) => m.title)).toEqual(['Leo', 'Ana']);
 	expect(band.layout('en').nav.map((n) => n.section)).toEqual(['about', 'musicians']);
 });
+
+test("tracks that all name the album's player play as the album, and keep their own links", async () => {
+	const { releaseOf, playing } = await import('./content.js');
+	const album = 'https://open.spotify.com/album/3gJdEMd54cQkVfZU2SMV9N';
+	const r = releaseOf('ep', { title: 'EP', kind: 'ep', links: [album], tracks: [{ title: 'One', links: [album] }, { title: 'Two', links: [album, 'https://www.beatport.com/track/two/1'] }] });
+	expect(playing(r).map((p) => p.slug)).toEqual(['ep']);
+	expect(r.tracks[1].links.map((l) => l.name)).toContain('Beatport');
+});

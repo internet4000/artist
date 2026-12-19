@@ -379,7 +379,7 @@
 	}
 
 	artist-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-l); }
-	artist-media article { position: relative; display: grid; gap: var(--space-s); }
+	artist-media article { position: relative; display: grid; gap: var(--space-s); align-content: start; }
 	artist-media img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-s); }
 	artist-media :is(h2, h3) { font-size: var(--text-m); font-weight: 600; }
 	artist-media [data-play] { position: absolute; top: var(--space-s); left: var(--space-s); }

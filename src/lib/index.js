@@ -8,5 +8,5 @@ export { default as Layout } from './components/Layout.svelte';
 export { default as Page } from './components/Page.svelte';
 export { default as Head } from './components/Head.svelte';
 export { default as ErrorPage } from './components/Error.svelte';
-export { localize, artistOf, releaseOf, mediumOf, eventOf, pageOf, KINDS, MEDIA_KINDS } from './content.js';
+export { localize, artistOf, releaseOf, mediumOf, personOf, eventOf, pageOf, split, localDay, KINDS, MEDIA_KINDS } from './content.js';
 export { icons } from './icons.js';

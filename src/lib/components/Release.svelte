@@ -42,7 +42,7 @@
 						{#if own}<PlayButton item={own} {ui} />{/if}
 						<span>{track.title}</span>
 						{#if track.duration}<small>{track.duration}</small>{/if}
-						{#if track.links.length && !own}
+						{#if track.links.length}
 							<p aria-label={ui.listenOn}>
 								{#each track.links as l (l.url)}<a href={l.url} rel="noopener"><Icon provider={l.provider} />{l.name}</a>{/each}
 							</p>

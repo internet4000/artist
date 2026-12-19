@@ -77,14 +77,15 @@ export function releaseOf(/** @type {string} */ slug, /** @type {Data} */ r) {
 
 /**
  * What a release's Play plays, in the player's list: the release as one entry (an album's own player), or each
- * of its tracks, when they can play one by one and the release has no player of its own beyond its first track's
- * (an EP whose tracks are separate YouTube videos). Each one's slug says which: `release/2` is its second track.
+ * of its tracks, when each has a player of its own and the release has none beyond its first track's (an EP whose
+ * tracks are separate YouTube videos). Tracks that all name the album's player play as the album. Each one's slug says which: `release/2` is its second track.
  * @param {Release} r @param {string} href The release's page.
  * @returns {import('./player.svelte.js').Playing[]}
  */
 export function playing(r, href = '') {
 	const tracks = r.tracks.flatMap((t, i) => (t.embed ? [{ slug: `${r.slug}/${i + 1}`, title: `${r.title} – ${t.title}`, kind: r.kind, href, cover: r.cover, embed: t.embed }] : []));
-	const byTrack = tracks.length > 1 && (!r.embed || tracks.some((t) => t.embed.src === r.embed?.src));
+	const own = new Set(tracks.map((t) => t.embed.src)).size === tracks.length;
+	const byTrack = tracks.length > 1 && own && (!r.embed || tracks.some((t) => t.embed.src === r.embed?.src));
 	if (byTrack) return tracks;
 	return r.embed ? [{ slug: r.slug, title: r.title, kind: r.kind, href, cover: r.cover, embed: r.embed }] : [];
 }
