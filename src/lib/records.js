@@ -22,7 +22,7 @@ const TRANSLATED = /** @type {Record<string, string[]>} */ ({
 });
 /** Each type's fields, so that nothing else (a thumbnail the build fetched, an old field) is sent. */
 const FIELDS = /** @type {Record<string, string[]>} */ ({
-	profile: ['name', 'role', 'location', 'tagline', 'bio', 'genres', 'image', 'imageAlt', 'email', 'links', 'theme'],
+	profile: ['name', 'role', 'location', 'tagline', 'bio', 'genres', 'image', 'imageAlt', 'featured', 'email', 'links', 'theme'],
 	work: ['title', 'date', 'kind', 'label', 'cover', 'coverAlt', 'about', 'parts', 'links', 'player', 'projects'],
 	artwork: ['title', 'date', 'kind', 'technique', 'size', 'image', 'imageAlt', 'more', 'about', 'projects', 'order'],
 	media: ['title', 'url', 'file', 'fileAlt', 'date', 'projects'],

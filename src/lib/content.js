@@ -7,9 +7,9 @@ import { youtubeId } from './providers/youtube.js';
 
 /** @typedef {Record<string, any>} Data */
 
-export const KINDS = /** @type {const} */ (['album', 'ep', 'single', 'track', 'mix']);
-/** What a project is: a band, a line-up of the artist (solo, duo, trio), a name the artist also releases under, or a series of works. */
-export const PROJECT_KINDS = /** @type {const} */ (['band', 'lineup', 'alias', 'series']);
+export const KINDS = /** @type {const} */ (['album', 'ep', 'single', 'track', 'live', 'mix']);
+/** What a project is: a band, a line-up of the artist (solo, duo, trio), a name the artist also releases under, a series of works, or a production (a film, a stage piece). */
+export const PROJECT_KINDS = /** @type {const} */ (['band', 'lineup', 'alias', 'series', 'production']);
 /** @typedef {typeof KINDS[number]} Kind */
 
 /** A file's fields in one language: the default language's, with the translated ones on top. */
@@ -42,6 +42,8 @@ export function artistOf(/** @type {Data} */ s) {
 		bio: html(s.bio),
 		image: s.image ?? '',
 		imageAlt: s.imageAlt ?? '',
+		/** What the home page shows first: records' or works' slugs, in this order. */
+		featured: list(s.featured),
 		email: s.email ?? '',
 		links: list(s.links).map((url) => link(url)),
 		theme: s.theme ?? {},

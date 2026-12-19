@@ -20,15 +20,21 @@
 	/** @type {{ data: import('../site.js').LayoutData & import('../site.js').PageData & { head?: import('../site.js').Head } }} */
 	import { page } from '$app/state';
 	import { live, pageAt } from '../live.svelte.js';
+	import { getContext } from 'svelte';
 
 	let { data: built } = $props();
+	// A site's own view for this kind of page (src/theme.js, `views`), instead of the package's.
+	const views = /** @type {() => NonNullable<import('../theme.js').Theme['views']>} */ (getContext('artist:views') ?? (() => ({})));
 	// The page as the site's atproto account is now, when it changed since the build (live.svelte.js).
 	const data = $derived((live.site && /** @type {typeof built | null} */ (pageAt(live.site, page.url.pathname))) || built);
+	const Own = $derived(views()[/** @type {import('../theme.js').View} */ (data.view)]);
 </script>
 
 <Head {data} />
 
-{#if data.view === 'home'}
+{#if Own}
+	<Own {data} />
+{:else if data.view === 'home'}
 	<Home {data} />
 {:else if data.view === 'works'}
 	<Works {data} />

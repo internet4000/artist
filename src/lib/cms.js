@@ -56,7 +56,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 		fields: [
 			{ name: 'title', label: 'Name', widget: 'string' },
 			hasMusic
-				? { name: 'kind', label: 'Kind', widget: 'select', default: 'band', options: [{ label: 'Band', value: 'band' }, { label: 'Line-up of yours (solo, duo, trio)', value: 'lineup' }, { label: 'Alias: another name you release under', value: 'alias' }, ...(hasWorks ? [{ label: 'Series of works', value: 'series' }] : [])] }
+				? { name: 'kind', label: 'Kind', widget: 'select', default: 'band', options: [{ label: 'Band', value: 'band' }, { label: 'Line-up of yours (solo, duo, trio)', value: 'lineup' }, { label: 'Alias: another name you release under', value: 'alias' }, { label: 'Production: a film, a stage piece', value: 'production' }, ...(hasWorks ? [{ label: 'Series of works', value: 'series' }] : [])] }
 				: { name: 'kind', label: 'Kind', widget: 'hidden', default: 'series' },
 			{ name: 'tagline', label: 'In one line', widget: 'string', required: false, i18n: true, hint: 'Optional: under the name, like Hip hop from Berlin.' },
 			...image('image', 'Photo'),
@@ -159,7 +159,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 				fields: [
 					{ name: 'title', label: 'Title', widget: 'string' },
 					date,
-					{ name: 'kind', label: 'Kind', widget: 'select', default: 'album', options: [{ label: 'Album', value: 'album' }, { label: 'EP', value: 'ep' }, { label: 'Single', value: 'single' }, { label: 'Track', value: 'track' }, { label: 'Mix or DJ set', value: 'mix' }] },
+					{ name: 'kind', label: 'Kind', widget: 'select', default: 'album', options: [{ label: 'Album', value: 'album' }, { label: 'EP', value: 'ep' }, { label: 'Single', value: 'single' }, { label: 'Track', value: 'track' }, { label: 'Live recording', value: 'live' }, { label: 'Mix or DJ set', value: 'mix' }] },
 					...image('cover', 'Cover'),
 					links('Where to listen', 'Bandcamp, SoundCloud, Spotify, YouTube, Apple Music… The first one that can play in the page is the player.'),
 					{ name: 'label', label: 'Record label', widget: 'string', required: false, hint: 'Optional.' },
@@ -257,6 +257,9 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 							{ name: 'tagline', label: 'In one line', widget: 'string', required: false, i18n: true, hint: 'Under the name on the home page, and when the site is shared.' },
 							{ name: 'bio', label: 'Biography', widget: 'markdown', required: false, i18n: true },
 							...image('image', 'Photo'),
+							...(hasMusic || hasWorks
+								? [{ name: 'featured', label: 'On the home page', widget: 'relation', collection: hasMusic ? 'records' : 'artworks', value_field: '{{slug}}', search_fields: ['title'], display_fields: ['title'], multiple: true, required: false, hint: `Optional: the ${hasMusic ? 'records' : 'works'} shown first on the home page, in this order. Without them, the newest three.` }]
+								: []),
 							{ name: 'location', label: 'Based in', widget: 'string', required: false, i18n: true, hint: 'Like Berlin, Germany' },
 							{ name: 'email', label: 'Contact e-mail', widget: 'string', required: false, hint: 'For bookings; shown on the contact page.' },
 							links('Profiles', 'Bandcamp, SoundCloud, YouTube, Spotify, Instagram…: their names are recognised from the address.'),

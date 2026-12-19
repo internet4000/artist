@@ -43,6 +43,7 @@ types = [
         'genres': LIST('Styles, genres, techniques.', 20, S('', 60)),
         'image': PICTURE('Their photo.'),
         'imageAlt': ALT(),
+        'featured': LIST('What the home page shows first: the keys of their works or artworks, in order.', 12, S('', 100)),
         'email': S('Where to write to them; shown on the contact page.', 200),
         'links': LINKS(),
         'theme': {'type': 'object', 'description': 'Their colours, as #hex: the page, the text, the accent.', 'properties': {k: S('', 9) for k in ['paper', 'ink', 'accent']}},
@@ -70,7 +71,7 @@ types = [
     record('work', 'Something they made and published: an album, an EP, a track, a mix, a film, a series, a collection.', 'any', ['title'], {
         'title': S('Its title.', 300),
         'date': DATE('When it came out.'),
-        'kind': S('What it is.', 20, knownValues=['album', 'ep', 'single', 'track', 'mix', 'film', 'series', 'collection', 'object']),
+        'kind': S('What it is.', 20, knownValues=['album', 'ep', 'single', 'track', 'live', 'mix', 'film', 'series', 'collection', 'object']),
         'label': S('Who published it.', 100),
         'cover': PICTURE('Its cover.'),
         'coverAlt': ALT(),
@@ -118,7 +119,7 @@ types = [
     }, {'title': S('', 300)}),
     record('project', 'A band, a line-up, an alias, a collective they are part of, or a series of works.', 'any', ['title'], {
         'title': S('Its name.', 100),
-        'kind': S('What it is.', 20, knownValues=['band', 'lineup', 'alias', 'collective', 'series']),
+        'kind': S('What it is.', 20, knownValues=['band', 'lineup', 'alias', 'collective', 'series', 'production']),
         'tagline': S('One line about it.', 200),
         'image': PICTURE('Its photo.'), 'imageAlt': ALT(),
         'about': TEXT('About it.'),

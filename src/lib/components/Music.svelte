@@ -11,7 +11,7 @@
 
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'music' }> }} */
 	let { data } = $props();
-	const plural = /** @type {const} */ ({ album: 'albums', ep: 'eps', single: 'singles', track: 'tracks', mix: 'mixes' });
+	const plural = /** @type {const} */ ({ album: 'albums', ep: 'eps', single: 'singles', track: 'tracks', live: 'lives', mix: 'mixes' });
 
 	const views = /** @type {const} */ ({ list: 'viewList', grid: 'viewGrid', slides: 'viewSlides' });
 	const KEY = 'artist:music-view';

@@ -167,7 +167,12 @@ export function createSite(config, files, own = {}) {
 			const r = s.includes('music') ? releases(locale) : [];
 			// A site without records shows its newest work instead.
 			const w = r.length ? [] : [...artworks(locale)].sort(byDate);
-			return { view: /** @type {const} */ ('home'), path: '', text: texts.home, latest: r[0] ?? null, work: w[0] ?? null, events: split(events(locale), built).upcoming };
+			// What the artist chose for the home page (Settings › Artist › On the home page), else the newest three.
+			const chosen = artist(locale).featured;
+			const pool = [...r, ...(s.includes('works') ? artworks(locale) : [])];
+			const picked = chosen.flatMap((slug) => pool.filter((x) => x.slug === slug));
+			const featured = (picked.length ? picked : [...pool].sort(byDate).slice(0, 3)).map((x) => ('cover' in x ? { type: /** @type {const} */ ('release'), release: x } : { type: /** @type {const} */ ('artwork'), work: x }));
+			return { view: /** @type {const} */ ('home'), path: '', text: texts.home, latest: r[0] ?? null, work: w[0] ?? null, featured, events: split(events(locale), built).upcoming };
 		}
 		if (is('projects')) {
 			// A project without a photo shows the cover of its newest release.

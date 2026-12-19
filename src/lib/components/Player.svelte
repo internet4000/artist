@@ -92,7 +92,7 @@
 	// The bar's own Play works only when the provider takes remote control (not Bandcamp's player).
 	const controls = $derived(player.remote);
 	/** The queue in groups of one kind, as on the music page (it comes in that order). */
-	const plural = /** @type {Record<string, string>} */ ({ album: 'albums', ep: 'eps', single: 'singles', track: 'tracks', mix: 'mixes', video: 'videos' });
+	const plural = /** @type {Record<string, string>} */ ({ album: 'albums', ep: 'eps', single: 'singles', track: 'tracks', live: 'lives', mix: 'mixes', video: 'videos' });
 	const grouped = $derived(
 		player.queue.reduce((/** @type {{ kind: string, items: { item: import('../player.svelte.js').Playing, i: number }[] }[]} */ all, item, i) => {
 			const k = item.kind ?? '';

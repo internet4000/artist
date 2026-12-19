@@ -85,5 +85,9 @@
 	"nextWorks": "Lucrările lui {name}",
 	"nextPeople": "Cu {name}",
 	"pictures": "Imagini",
-	"series": "Serie"
+	"series": "Serie",
+	"live": "Înregistrare live",
+	"lives": "Înregistrări live",
+	"production": "Producție",
+	"featured": "Selecție"
 }

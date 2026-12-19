@@ -43,8 +43,13 @@ test('nothing loads from a provider before Play; then it plays, and keeps playin
 	expect(after?.width).toBeLessThan(before?.width ?? 0);
 	expect((after?.x ?? 0) + (after?.width ?? 0)).toBeLessThanOrEqual((await bar.boundingBox())?.x ?? 0);
 	await page.setViewportSize({ width: 400, height: 800 });
-	const small = await main.boundingBox();
-	expect((small?.y ?? 0) + (small?.height ?? 0)).toBeLessThanOrEqual((await bar.boundingBox())?.y ?? 0);
+	// Measured once the layout has followed the new size (it moves with a transition).
+	await expect
+		.poll(async () => {
+			const small = await main.boundingBox();
+			return (small?.y ?? 0) + (small?.height ?? 0) - ((await bar.boundingBox())?.y ?? 0);
+		})
+		.toBeLessThanOrEqual(0);
 	await page.keyboard.press('Escape');
 	await expect(queue).toBeHidden();
 	await expect(bar.getByRole('button', { name: 'Open player' })).toHaveAttribute('aria-expanded', 'false');

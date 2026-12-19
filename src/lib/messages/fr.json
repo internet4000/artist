@@ -85,5 +85,9 @@
 	"nextWorks": "Les œuvres de {name}",
 	"nextPeople": "Avec {name}",
 	"pictures": "Images",
-	"series": "Série"
+	"series": "Série",
+	"live": "Enregistrement live",
+	"lives": "Enregistrements live",
+	"production": "Production",
+	"featured": "Sélection"
 }

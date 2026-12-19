@@ -71,6 +71,17 @@
 						"maxGraphemes": 1000,
 						"description": "What the picture shows, for those who cannot see it."
 					},
+					"featured": {
+						"type": "array",
+						"maxLength": 12,
+						"items": {
+							"type": "string",
+							"maxLength": 1000,
+							"maxGraphemes": 100,
+							"description": ""
+						},
+						"description": "What the home page shows first: the keys of their works or artworks, in order."
+					},
 					"email": {
 						"type": "string",
 						"maxLength": 2000,
@@ -326,7 +337,11 @@
 						"nextWorks",
 						"nextPeople",
 						"pictures",
-						"series"
+						"series",
+						"live",
+						"lives",
+						"production",
+						"featured"
 					]
 				},
 				"text": {

@@ -178,3 +178,18 @@ test('a language the package has no words for is named in itself', async () => {
 	const { languageName } = await import('./i18n.js');
 	expect([languageName('ko'), languageName('de'), languageName('zz')]).toEqual(['한국어', 'Deutsch', 'zz']);
 });
+
+test('the home page shows what the artist chose, in their order, else the newest three', () => {
+	const records = {
+		'./content/records/a.json': { en: { title: 'A', date: '2020-01-01' } },
+		'./content/records/b.json': { en: { title: 'B', date: '2021-01-01', kind: 'live' } },
+		'./content/records/c.json': { en: { title: 'C', date: '2022-01-01' } },
+		'./content/records/d.json': { en: { title: 'D', date: '2023-01-01' } },
+	};
+	const titles = (/** @type {any} */ home) => home.featured.map((/** @type {any} */ f) => f.release.title);
+	expect(titles(createSite(config, records).page('en', ''))).toEqual(['D', 'C', 'B']);
+	const chosen = createSite(config, { ...records, './content/settings/site.json': { en: { name: 'X', featured: ['a', 'gone', 'c'] } } });
+	expect(titles(chosen.page('en', ''))).toEqual(['A', 'C']);
+	const music = chosen.page('en', 'music');
+	expect(music?.view === 'music' && music.groups.map((g) => g.kind)).toEqual(['album', 'live']);
+});

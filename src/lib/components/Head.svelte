@@ -91,7 +91,7 @@
 				const thing =
 					r.embed?.video && r.cover && r.date.length === 10
 						? { '@type': 'VideoObject', ...what, thumbnailUrl: file(r.cover), uploadDate: `${r.date}T00:00:00Z`, embedUrl: r.embed.src.split('?')[0], contributor: by }
-						: { '@type': ['track', 'mix'].includes(r.kind) ? 'MusicRecording' : 'MusicAlbum', ...what, ...(r.date ? { datePublished: r.date } : {}), byArtist: by };
+						: { '@type': ['track', 'mix', 'live'].includes(r.kind) ? 'MusicRecording' : 'MusicAlbum', ...what, ...(r.date ? { datePublished: r.date } : {}), byArtist: by };
 				return [thing, trail([ui.music, data.paths.music], [r.title, data.path])];
 			}
 			case 'artwork': {

@@ -85,5 +85,9 @@
 	"nextWorks": "{name}’s works",
 	"nextPeople": "{name}’s people",
 	"pictures": "Pictures",
-	"series": "Series"
+	"series": "Series",
+	"live": "Live recording",
+	"lives": "Live recordings",
+	"production": "Production",
+	"featured": "Selected work"
 }
