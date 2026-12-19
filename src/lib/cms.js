@@ -144,7 +144,8 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 		collections: [
 			...(hasProjects ? [projects] : []),
 			...(hasWorks ? [artworks] : []),
-			people,
+			// Who plays in a project: only where there are projects, or a page of the people.
+			...(hasProjects || config.sections.includes('musicians') ? [people] : []),
 			...(hasMusic ? [{
 				name: 'records',
 				label: 'Records',

@@ -165,12 +165,13 @@ test('an exhibition stays coming until its last day', async () => {
 	expect(eventOf('x', { date: '2026-12-01', end: '2026-11-01' }).end).toBe('');
 });
 
-test("the CMS shows what the site uses, in its words: a painter's has works and people, no records or media", async () => {
+test("the CMS shows what the site uses, in its words: a painter's has works, no records or media; people only with projects", async () => {
 	const { cmsConfig } = await import('./cms.js');
 	const names = (/** @type {import('./config.js').ArtistOptions['sections']} */ sections) =>
 		cmsConfig(defineArtist({ url: 'https://a.example', sections, cms: { repo: 'a/b' } })).collections.map((c) => `${c.name}:${c.label}`);
-	expect(names(['works', 'dates', 'about', 'contact'])).toEqual(['artworks:Works', 'people:People', 'events:Dates', 'pages:Pages', 'settings:Settings']);
-	expect(names(['music', 'dates', 'about', 'contact'])).toEqual(['people:Musicians', 'records:Records', 'events:Dates', 'media:Media', 'pages:Pages', 'settings:Settings']);
+	expect(names(['works', 'dates', 'about', 'contact'])).toEqual(['artworks:Works', 'events:Dates', 'pages:Pages', 'settings:Settings']);
+	expect(names(['music', 'dates', 'about', 'contact'])).toEqual(['records:Records', 'events:Dates', 'media:Media', 'pages:Pages', 'settings:Settings']);
+	expect(names(['projects', 'music'])).toEqual(['projects:Projects', 'people:Musicians', 'records:Records', 'media:Media', 'pages:Pages', 'settings:Settings']);
 	expect(names(['works', 'projects', 'about'])).toEqual(['projects:Series', 'artworks:Works', 'people:People', 'pages:Pages', 'settings:Settings']);
 });
 
@@ -197,5 +198,5 @@ test('the home page shows what the artist chose, in their order, else the newest
 test('a site that names no sections is a musician’s: its CMS has no Works', async () => {
 	const { cmsConfig } = await import('./cms.js');
 	const names = cmsConfig(defineArtist({ url: 'https://a.example', cms: { repo: 'a/b' } })).collections.map((c) => c.name);
-	expect(names).toEqual(['people', 'records', 'events', 'media', 'pages', 'settings']);
+	expect(names).toEqual(['records', 'events', 'media', 'pages', 'settings']);
 });
