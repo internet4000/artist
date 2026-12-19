@@ -206,11 +206,15 @@ function migrate() {
 	}
 	// The site's own code: what still says releases or videos, or reads the dates as split at build (pages now have
 	// `events`, split by `split(events, today)`), to read by hand.
-	const own = fs.readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(js|svelte|css)$/.test(f) && !f.startsWith('content') && fs.statSync(`src/${f}`).isFile());
+	// Its pages, its tests and its scripts (e2e/quality.js is savoir-faire's copy, never edited).
+	const own = ['src', 'e2e', 'scripts']
+		.filter((dir) => fs.existsSync(dir))
+		.flatMap((dir) => fs.readdirSync(dir, { recursive: true, encoding: 'utf8' }).map((f) => `${dir}/${f}`))
+		.filter((f) => /\.(js|ts|svelte|css)$/.test(f) && !f.startsWith('src/content') && !f.endsWith('quality.js') && fs.statSync(f).isFile());
 	for (const file of own) {
-		const lines = fs.readFileSync(`src/${file}`, 'utf8').split('\n');
+		const lines = fs.readFileSync(file, 'utf8').split('\n');
 		lines.forEach((line, i) => {
-			if (/content\/(releases|videos)|media\/(releases|videos)|artist-videos|\.videos\b|view === 'videos'|videoOf|(?<!ui)\.upcoming\b|(?<!ui)\.past\b/.test(line)) say(`to change by hand: src/${file}:${i + 1}: ${line.trim().slice(0, 100)}`);
+			if (/content\/(releases|videos)|media\/(releases|videos)|folder\('(releases|videos)'|artist-videos|\.videos\b|view === 'videos'|videoOf|(?<!ui)\.upcoming\b|(?<!ui)\.past\b/.test(line)) say(`to change by hand: ${file}:${i + 1}: ${line.trim().slice(0, 100)}`);
 		});
 	}
 	say(changed ? `${changed} changes: look at them with git diff.` : 'nothing to change.');
