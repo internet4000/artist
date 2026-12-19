@@ -307,3 +307,19 @@ test('works: each piece at its own proportions, leading to its page, with its fa
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Champ rouge');
 	await expect(page.locator('artist-artwork header p').first()).toContainText('Peinture · Huile sur toile');
 });
+
+test('a work leads to the one before and the one after, by name, and back to all of them; ← → too', async ({ page }) => {
+	await page.goto('/works/');
+	const titles = await page.locator('main [data-works] > li').evaluateAll((l) => l.map((li) => li.querySelector('h2, strong')?.textContent?.trim() ?? ''));
+	await page.locator('main [data-works] > li a').first().click();
+	const way = page.getByRole('navigation', { name: 'Works' });
+	await expect(way.getByRole('link', { name: `1 / ${titles.length}` })).toBeVisible();
+	await expect(way.locator('a[rel=next]')).toContainText(titles[1]);
+	await expect(way.locator('a[rel=prev]')).toContainText(titles.at(-1) ?? '');
+	await page.keyboard.press('ArrowRight');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(titles[1]);
+	await page.keyboard.press('ArrowLeft');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(titles[0]);
+	await way.getByRole('link', { name: `1 / ${titles.length}` }).click();
+	await expect(page).toHaveURL(/\/works\/$/);
+});

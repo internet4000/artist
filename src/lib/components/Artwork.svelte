@@ -1,16 +1,24 @@
 <script>
 	// An artwork: its picture as large as the screen allows, and beside it (under it on phones) what it is, made how,
-	// how large, when, its series and its story; its other pictures after. Then other works, so the page leads on.
+	// how large, when, its series and its story; its other pictures after. Then the way on: the work before and the
+// one after (and the ← → keys), and back to all of them.
 	import Img from './Img.svelte';
-	import ArtworkCard from './ArtworkCard.svelte';
 	import { href, longDate } from '../links.js';
-	import { fill } from '../i18n.js';
 
 	/** @type {{ data: import('../site.js').LayoutData & Extract<import('../site.js').PageData, { view: 'artwork' }> }} */
 	let { data } = $props();
 	const { work, ui } = $derived(data);
+	/** ← and → go to the work before and after, as the links do (not while typing, nor with a modifier). @param {KeyboardEvent} e */
+	const keys = (e) => {
+		if (e.repeat || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+		if (/** @type {HTMLElement} */ (e.target).closest?.('input, textarea, select, [contenteditable]')) return;
+		const rel = { ArrowLeft: 'prev', ArrowRight: 'next' }[e.key];
+		/** @type {HTMLAnchorElement | null} */ (rel && document.querySelector(`[data-sequence] a[rel=${rel}]`))?.click();
+	};
 	const facts = $derived([work.kind ? ui[work.kind] : '', work.technique, work.size].filter(Boolean));
 </script>
+
+<svelte:window onkeydown={keys} />
 
 <artist-artwork>
 	{#if work.image}<Img src={work.image} alt={work.imageAlt} sizes="(min-width: 48rem) 60vw, 100vw" place="artwork" eager />{/if}
@@ -34,10 +42,19 @@
 	</section>
 {/if}
 
-{#if data.others.length}
-	<section aria-label={fill(ui.nextWorks, { name: data.artist.name })}>
-		<ol data-works>
-			{#each data.others as other (other.slug)}<ArtworkCard work={other} where={data} />{/each}
-		</ol>
-	</section>
+{#if data.previous && data.next}
+	<!-- The way through the works: the one before, where this one is among them (back to all), the one after; ← → too. -->
+	<nav data-sequence aria-label={ui.works}>
+		<a href={href(data, `${data.paths.works}/${data.previous.slug}`)} rel="prev">
+			<span aria-hidden="true">←</span>
+			{#if data.previous.image}<Img src={data.previous.image} sizes="4rem" place="sequence" />{/if}
+			<span><small>{ui.previous}</small>{data.previous.title}</span>
+		</a>
+		<a href={href(data, data.paths.works)}>{data.position} / {data.count}</a>
+		<a href={href(data, `${data.paths.works}/${data.next.slug}`)} rel="next">
+			<span><small>{ui.next}</small>{data.next.title}</span>
+			{#if data.next.image}<Img src={data.next.image} sizes="4rem" place="sequence" />{/if}
+			<span aria-hidden="true">→</span>
+		</a>
+	</nav>
 {/if}

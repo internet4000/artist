@@ -208,9 +208,10 @@ export function createSite(config, files, own = {}) {
 			const all = artworks(locale);
 			const i = all.findIndex((w) => w.slug === slug);
 			if (i >= 0) {
-				// The four that follow, from the top again after the last.
+				// The four that follow, from the top again after the last; the one before and the one after, around.
 				const others = [...all.slice(i + 1), ...all.slice(0, i)].slice(0, 4);
-				return { view: /** @type {const} */ ('artwork'), path: clean, text: texts.works, work: all[i], others, by: whose(locale, all[i].projects) };
+				const around = all.length > 1 ? { previous: all[(i - 1 + all.length) % all.length], next: all[(i + 1) % all.length] } : { previous: null, next: null };
+				return { view: /** @type {const} */ ('artwork'), path: clean, text: texts.works, work: all[i], others, ...around, position: i + 1, count: all.length, by: whose(locale, all[i].projects) };
 			}
 		}
 		if (is('musicians')) return { view: /** @type {const} */ ('musicians'), path: clean, text: texts.musicians, musicians: people(locale) };

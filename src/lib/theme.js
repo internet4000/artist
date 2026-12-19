@@ -10,6 +10,6 @@
 // Its stylesheet is imported there too, after the package's, so it can change any token or rule.
 
 /** @typedef {'home' | 'works' | 'artwork' | 'projects' | 'project' | 'musicians' | 'musician' | 'music' | 'release' | 'dates' | 'about' | 'contact' | 'page' | 'notfound'} View */
-/** @typedef {'works' | 'artwork' | 'pictures' | 'projects' | 'project' | 'release' | 'releases' | 'home' | 'about' | 'musician' | 'media'} Place */
+/** @typedef {'works' | 'artwork' | 'pictures' | 'sequence' | 'projects' | 'project' | 'release' | 'releases' | 'home' | 'about' | 'musician' | 'media'} Place */
 /** @typedef {{ sizes?: Partial<Record<Place, string>>, Background?: import('svelte').Component, icons?: Record<string, string>, views?: Partial<Record<View, import('svelte').Component<{ data: any }>>>, previews?: Record<string, import('svelte').Component<{ fields: any, slug: string, data: any }>> }} Theme */
 export {};
