@@ -1,6 +1,6 @@
 {
 	"name": "@hwww/artist",
-	"version": "0.11.4",
+	"version": "1.0.0-next.1",
 	"description": "A website for a musician or a band: releases that play in the page, dates, videos, pages, in several languages, edited in Sveltia CMS, static on GitLab Pages.",
 	"license": "GPL-3.0-only",
 	"type": "module",
