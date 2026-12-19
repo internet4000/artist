@@ -14,6 +14,14 @@ export const media = (/** @type {string} */ src) => (src.startsWith('/') ? /** @
 /** Its year: on cards and in lists of covers, where the day doesn't matter. */
 export const year = (/** @type {string} */ date) => date.slice(0, 4);
 
-/** A date in the page's language. */
-export const longDate = (/** @type {string} */ date, /** @type {string} */ locale) =>
-	date ? new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`)) : '';
+/**
+ * A date in the page's language. A record known only by its year (2013) or its month (2013-03) is written so, never
+ * with a day nobody gave it.
+ */
+export function longDate(/** @type {string} */ date, /** @type {string} */ locale) {
+	if (!date) return '';
+	if (/^\d{4}$/.test(date)) return date;
+	const month = /^\d{4}-\d{2}$/.test(date);
+	const options = /** @type {Intl.DateTimeFormatOptions} */ (month ? { year: 'numeric', month: 'long', timeZone: 'UTC' } : { dateStyle: 'long', timeZone: 'UTC' });
+	return new Intl.DateTimeFormat(locale, options).format(new Date(`${month ? `${date}-01` : date}T00:00:00Z`));
+}
