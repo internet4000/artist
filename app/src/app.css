@@ -1,0 +1,46 @@
+/* The app's own pages: the package's tokens, a narrow column. */
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font); line-height: 1.5; }
+.app { min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
+.bar { display: flex; gap: 1rem; justify-content: space-between; align-items: center; padding: 0.9rem clamp(1rem, 4vw, 2.5rem); }
+.bar nav, footer.bar { display: flex; gap: 1rem; }
+footer.bar { justify-content: flex-start; font-size: var(--text-xs); color: var(--muted); }
+.name { font-family: var(--font-display); font-weight: 700; text-decoration: none; color: inherit; }
+.name span { color: var(--muted); font-weight: 400; }
+main { width: min(46rem, 100% - 2rem); margin: 0 auto; padding-block: 2rem 4rem; }
+a { color: var(--link); text-underline-offset: 0.2em; }
+h1 { font-family: var(--font-display); font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 0 0 1rem; text-wrap: balance; }
+h2 { font-family: var(--font-display); margin: 2rem 0 0.5rem; }
+.hero p { font-size: 1.15rem; max-width: 38rem; }
+.three { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.three h2 { margin-top: 1rem; font-size: 1.1rem; }
+button, .button { font: inherit; padding: 0.55rem 1rem; min-height: 2.5rem; border-radius: 999px; border: 1px solid var(--rule-strong); background: transparent; color: inherit; cursor: pointer; text-decoration: none; display: inline-block; }
+button[type='submit'], .button { background: var(--highlight); color: var(--on-highlight); border-color: var(--highlight); }
+button:disabled { opacity: 0.5; cursor: default; }
+input, select, textarea { font: inherit; width: 100%; box-sizing: border-box; padding: 0.55rem 0.7rem; min-height: 2.5rem; border-radius: 0.4rem; border: 1px solid var(--rule-strong); background: var(--paper); color: var(--ink); }
+input[type='checkbox'] { width: auto; min-height: 0; }
+.see, .login { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: end; margin: 2rem 0; }
+.see label, .login label { grid-column: 1 / -1; }
+.hint { color: var(--muted); font-size: var(--text-xs); margin: 0.25rem 0 0; }
+.problem { color: var(--accent); }
+.message { padding: 0.6rem 0.9rem; border-radius: 0.4rem; background: color-mix(in srgb, var(--highlight) 14%, transparent); }
+.editor { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.editor h1 { font-size: 1.6rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1rem 0; }
+.tabs button[aria-current='page'] { background: var(--ink); color: var(--paper); }
+.records { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
+.records button { border-radius: 0.4rem; text-align: left; }
+.records small { color: var(--muted); }
+.record { display: grid; gap: 1rem; }
+.field { display: grid; gap: 0.3rem; }
+.field label { font-weight: 600; }
+.field img { max-width: 10rem; border-radius: 0.4rem; }
+fieldset { border: 1px solid var(--rule); border-radius: 0.6rem; padding: 0.8rem 1rem 1rem; display: grid; gap: 0.8rem; margin: 0; }
+legend { font-weight: 600; padding: 0 0.3rem; }
+.entry { display: grid; gap: 0.4rem; border-left: 2px solid var(--rule); padding-left: 0.8rem; }
+.tools, .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.danger { color: var(--accent); }
+.feed { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+.feed a { display: grid; grid-template-columns: 4rem 1fr; gap: 0.8rem; align-items: center; text-decoration: none; color: inherit; }
+.feed img, .feed .blank { width: 4rem; height: 4rem; object-fit: cover; border-radius: 0.4rem; background: var(--rule); display: block; }
+.feed strong { display: block; }
+.feed small { color: var(--muted); }

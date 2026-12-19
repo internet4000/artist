@@ -62,3 +62,7 @@ export function artist(config, own = {}) {
 	});
 	return [images(), kit];
 }
+
+// For an app that serves profiles itself (app/): the images' module the pages use, and the players' scripts.
+export { images } from './images.js';
+export { SCRIPTS } from './controllers.js';

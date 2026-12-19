@@ -1,0 +1,30 @@
+{
+	"name": "@internet4000/artist-app",
+	"private": true,
+	"type": "module",
+	"description": "artist.internet4000.com: profiles read from atproto accounts, their editor and their feed, on a Cloudflare Worker.",
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"test:e2e": "playwright test",
+		"deploy": "vite build && wrangler deploy"
+	},
+	"dependencies": {
+		"@atproto/api": "~0.34.0",
+		"@atproto/lexicon": "*",
+		"@atproto/oauth-client-browser": "~0.6.0",
+		"@internet4000/artist": "workspace:*"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-cloudflare": "^10.0.0",
+		"@sveltejs/kit": "^3.1.1",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"typescript": "^6",
+		"vite": "^8.3.6",
+		"wrangler": "^4"
+	}
+}

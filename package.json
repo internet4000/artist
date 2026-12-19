@@ -82,5 +82,8 @@
 	"homepage": "https://artist.internet4000.com",
 	"bugs": {
 		"url": "https://github.com/internet4000/artist/issues"
-	}
+	},
+	"workspaces": [
+		"app"
+	]
 }
