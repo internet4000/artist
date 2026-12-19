@@ -16,7 +16,7 @@
 		"README.md"
 	],
 	"bin": {
-		"artist": "./bin/artist.js"
+		"artist": "bin/artist.js"
 	},
 	"svelte": "./src/lib/index.js",
 	"exports": {
@@ -42,8 +42,7 @@
 		"./records": "./src/lib/records.js"
 	},
 	"publishConfig": {
-		"access": "public",
-		"provenance": true
+		"access": "public"
 	},
 	"scripts": {
 		"dev": "vite dev",
