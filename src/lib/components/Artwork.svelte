@@ -48,11 +48,11 @@
 		<a href={href(data, `${data.paths.works}/${data.previous.slug}`)} rel="prev">
 			<span aria-hidden="true">←</span>
 			{#if data.previous.image}<Img src={data.previous.image} sizes="4rem" place="sequence" />{/if}
-			<span><small>{ui.previous}</small>{data.previous.title}</span>
+			<span><small>{ui.previous}</small><span>{data.previous.title}</span></span>
 		</a>
 		<a href={href(data, data.paths.works)}>{data.position} / {data.count}</a>
 		<a href={href(data, `${data.paths.works}/${data.next.slug}`)} rel="next">
-			<span><small>{ui.next}</small>{data.next.title}</span>
+			<span><small>{ui.next}</small><span>{data.next.title}</span></span>
 			{#if data.next.image}<Img src={data.next.image} sizes="4rem" place="sequence" />{/if}
 			<span aria-hidden="true">→</span>
 		</a>
