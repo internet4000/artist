@@ -6,23 +6,22 @@ import { cleanHandle, readAccount, siteOf } from '@internet4000/artist/atproto';
 import { DEMO, demoAccount } from './demo.js';
 
 const TTL = 60_000;
-/** @type {Map<string, { at: number, value: Promise<{ account: import('@internet4000/artist/atproto').Account, site: import('@internet4000/artist/site').Site }> }>} */
+/** Profiles read lately, kept as values: a Worker may not share a promise between requests (one that is still
+ * waiting when its request ends can never settle in another). Two visits at once may each read the account. */
+/** @type {Map<string, { at: number, value: { account: import('@internet4000/artist/atproto').Account, site: import('@internet4000/artist/site').Site } }>} */
 const kept = new Map();
 
 /** Someone's profile, as a site served under /@handle. @param {string} handle @param {string} origin */
-export function profile(handle, origin) {
+export async function profile(handle, origin) {
 	const key = cleanHandle(handle);
-	const now = Date.now();
 	const hit = kept.get(key);
-	if (hit && now - hit.at < TTL) return hit.value;
-	const value = (key === DEMO ? Promise.resolve(demoAccount()) : readAccount(key)).then((account) => {
-		const prefix = `/@${account.handle}`;
-		const { files, config } = siteOf(account, { url: `${origin}${prefix}`, prefix });
-		return { account, site: createSite(defineArtist(config), files) };
-	});
-	kept.set(key, { at: now, value });
-	// A handle that isn't found is asked again next time, not kept.
-	value.catch(() => kept.delete(key));
+	if (hit && Date.now() - hit.at < TTL) return hit.value;
+	const account = key === DEMO ? demoAccount() : await readAccount(key);
+	const prefix = `/@${account.handle}`;
+	const { files, config } = siteOf(account, { url: `${origin}${prefix}`, prefix });
+	const value = { account, site: createSite(defineArtist(config), files) };
+	// A handle that isn't found isn't kept: it is asked again next time.
+	kept.set(key, { at: Date.now(), value });
 	if (kept.size > 500) kept.delete(/** @type {string} */ (kept.keys().next().value));
 	return value;
 }
