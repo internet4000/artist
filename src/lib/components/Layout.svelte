@@ -11,15 +11,21 @@
 	import Player from './Player.svelte';
 	import Icon from './Icon.svelte';
 	import Theme from './Theme.svelte';
+	import { follow, live } from '../live.svelte.js';
 
 	/** @type {{ data: import('../site.js').LayoutData, theme?: import('../theme.js').Theme, path?: string, children: import('svelte').Snippet }} */
 	let { data, theme = {}, path: given, children } = $props();
 	setContext('artist:icons', () => theme.icons ?? {});
 
+	// A site linked to an atproto account: its visitors' browsers read the account again, and show what changed since the build.
+	$effect(() => follow(data.live));
+	/** @type {import('../site.js').LayoutData} */
+	const shown = $derived(live.site ? { ...data, ...live.site.layout(data.locale) } : data);
+
 	const path = $derived(given ?? /** @type {string} */ (page.data.path ?? ''));
 	const current = (/** @type {string} */ item) => (item === '' ? path === '' : path === item || path.startsWith(`${item}/`));
 	const Background = $derived(theme.Background);
-	const { artist, ui } = $derived(data);
+	const { artist, ui } = $derived(shown);
 	// The page's language, also after moving to another one without reloading (the server wrote the first).
 	$effect(() => {
 		document.documentElement.lang = data.locale;
@@ -45,17 +51,17 @@
 
 <Theme theme={artist.theme} />
 <!-- Visitor numbers, only when the site turns them on (analytics in artist.config.js). -->
-<svelte:head>{#if data.analytics}{@html data.analytics}{/if}</svelte:head>
+<svelte:head>{#if shown.analytics}{@html shown.analytics}{/if}</svelte:head>
 
 <a href="#content" data-skip>{ui.skipToContent}</a>
 {#if Background}<Background />{/if}
 
 <artist-frame>
 	<header>
-		<a href={href(data)} data-wordmark>{artist.name}</a>
+		<a href={href(shown)} data-wordmark>{artist.name}</a>
 		<nav aria-label={ui.menu}>
-			{#each data.nav as item (item.path)}
-				<a href={href(data, item.path)} aria-current={current(item.path) ? 'page' : undefined}>{item.label}</a>
+			{#each shown.nav as item (item.path)}
+				<a href={href(shown, item.path)} aria-current={current(item.path) ? 'page' : undefined}>{item.label}</a>
 			{/each}
 		</nav>
 	</header>
@@ -67,13 +73,13 @@
 		{#key path}{@render children()}{/key}
 	</main>
 
-	<Player {ui} queue={data.queue} name={artist.name} />
+	<Player {ui} queue={shown.queue} name={artist.name} />
 
 	<footer>
-		{#if data.locales.length > 1}
+		{#if shown.locales.length > 1}
 			<nav aria-label={ui.language}>
-				{#each data.locales as { code, name } (code)}
-					<a href={href(data, path, code)} hreflang={code} lang={code} aria-label={name} aria-current={code === data.locale ? 'page' : undefined}>{code.toUpperCase()}</a>
+				{#each shown.locales as { code, name } (code)}
+					<a href={href(shown, path, code)} hreflang={code} lang={code} aria-label={name} aria-current={code === shown.locale ? 'page' : undefined}>{code.toUpperCase()}</a>
 				{/each}
 			</nav>
 		{/if}
@@ -84,9 +90,9 @@
 				{/each}
 			</nav>
 		{/if}
-		{#if data.legal.length}
+		{#if shown.legal.length}
 			<ul data-legal>
-				{#each data.legal as item (item.path)}<li><a href={href(data, item.path)} aria-current={current(item.path) ? 'page' : undefined}>{item.label}</a></li>{/each}
+				{#each shown.legal as item (item.path)}<li><a href={href(shown, item.path)} aria-current={current(item.path) ? 'page' : undefined}>{item.label}</a></li>{/each}
 			</ul>
 		{/if}
 		<p>© {new Date().getUTCFullYear()} {artist.name}</p>

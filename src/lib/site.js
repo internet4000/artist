@@ -17,6 +17,11 @@ import { artistOf, byDate, eventOf, groups, localDay, localize, pageOf, plain, p
  * @param {{ paths?: () => string[] }} [own] The addresses of the site's own pages, in no language: for the sitemap and prerendering.
  */
 export function createSite(config, files, own = {}) {
+	// A site linked to an atproto account (`atproto` in artist.config.js): its menu is the account's, and its pages tell
+	// visitors' browsers where to look for what changed since the build (live.svelte.js).
+	const linked = config.atproto ? /** @type {Data | undefined} */ (files['./content/settings/atproto.json']) : undefined;
+	const live = linked ? { did: linked.did, handle: linked.handle, pds: linked.pds, fingerprint: linked.fingerprint, pictures: linked.pictures ?? [], thumbnails: linked.thumbnails ?? [], config } : null;
+	if (linked?.layout) config = { ...config, ...linked.layout };
 	const { defaultLocale } = config;
 
 	/** The entries of a folder, each with its file name as slug. */
@@ -133,6 +138,8 @@ export function createSite(config, files, own = {}) {
 			legal: pages(locale).filter((p) => p.place === 'footer').map((p) => ({ path: p.slug, label: p.title })),
 			next: config.next,
 			musicView: config.musicView,
+			/** Where the site's account is, for visitors' browsers to show what changed since the build (null without one). */
+			live,
 			paths: { projects: at('projects'), musicians: at('musicians'), music: at('music'), dates: at('dates'), about: at('about'), contact: at('contact') },
 			queue: [
 				// An EP of separate videos: each of its tracks.

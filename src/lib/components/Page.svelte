@@ -16,7 +16,12 @@
 	import Next from './Next.svelte';
 
 	/** @type {{ data: import('../site.js').LayoutData & import('../site.js').PageData & { head?: import('../site.js').Head } }} */
-	let { data } = $props();
+	import { page } from '$app/state';
+	import { live, pageAt } from '../live.svelte.js';
+
+	let { data: built } = $props();
+	// The page as the site's atproto account is now, when it changed since the build (live.svelte.js).
+	const data = $derived((live.site && /** @type {typeof built | null} */ (pageAt(live.site, page.url.pathname))) || built);
 </script>
 
 <Head {data} />

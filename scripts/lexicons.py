@@ -25,6 +25,7 @@ def record(name, desc, key, required, props, translated=None, extra_defs=None):
     defs.update(extra_defs or {})
     return {'lexicon': 1, 'id': f'{NS}.{name}', 'defs': defs}
 
+WORDS = ["skipToContent", "menu", "language", "home", "projects", "musicians", "music", "videos", "media", "dates", "about", "contact", "player", "play", "pause", "playVideo", "nowPlaying", "openPlayer", "closePlayer", "previous", "next", "shuffle", "queue", "duration", "unavailable", "playerPrivacy", "listenOn", "tracklist", "label", "album", "ep", "single", "track", "mix", "albums", "eps", "singles", "tracks", "mixes", "band", "lineup", "alias", "by", "view", "viewList", "viewGrid", "viewSlides", "latestRelease", "upcoming", "past", "noUpcoming", "noUpcomingText", "followDates", "tickets", "forOrganisers", "follow", "bookingVia", "book", "notFound", "backHome", "nextLabel", "nextHome", "nextProjects", "nextMusicians", "playsIn", "nextMusic", "nextDates", "nextAbout", "nextContact", "nothingYet"]
 SECTIONS = ['home', 'projects', 'musicians', 'music', 'dates', 'about', 'contact']
 section_texts = {
     'intro': TEXT('Its introduction, at the top of its page.'),
@@ -48,10 +49,16 @@ types = [
         'sections': LIST('The menu, in order: the sections shown, each with its address and texts. Without it: music, dates, about, contact.', 10, {'type': 'ref', 'ref': '#section'}),
         'next': {'type': 'boolean', 'description': 'Each page ends with a link to the next one in the menu.'},
         'view': S('How lists of works show: grid, list or slides. Without it, visitors choose.', 10, knownValues=['grid', 'list', 'slides']),
+        'words': LIST('Words of the pages said their own way: "Artists" for projects, on a label\'s profile.', 100, {'type': 'ref', 'ref': '#word'}),
     }, {
         'role': S('', 100), 'location': S('', 100), 'tagline': S('', 200), 'bio': TEXT(''), 'imageAlt': ALT(),
         'sections': LIST('The sections\' texts in this language.', 10, {'type': 'ref', 'ref': '#sectionText'}),
+        'words': LIST('The same words in this language.', 100, {'type': 'ref', 'ref': '#word'}),
     }, {
+        'word': {'type': 'object', 'required': ['name', 'text'], 'properties': {
+            'name': S('Which word.', 40, knownValues=WORDS),
+            'text': S('How they say it.', 200),
+        }},
         'section': {'type': 'object', 'required': ['name'], 'properties': {
             'name': S('Which section.', 20, knownValues=SECTIONS),
             'path': S('Another address for it: "events" for dates.', 40),

@@ -31,7 +31,11 @@ export const formTargets = (config) => ['self', ...config.forms];
  * language, the same as given to createSite), and files built by its own routes (`/rider.pdf`).
  */
 export function artist(config, own = {}) {
-	const site = createSite(config, readContent(), own);
+	const content = readContent();
+	const site = createSite(config, content, own);
+	// A site linked to an atproto account: visitors' browsers read it again, and show pictures added since from it.
+	const linked = /** @type {{ pds?: string } | undefined} */ (content['./content/settings/atproto.json']);
+	const account = config.atproto && linked?.pds ? [new URL(linked.pds).origin] : [];
 	const base = /** @type {'' | `/${string}`} */ (process.env.BASE_PATH?.replace(/\/$/, '') ?? '');
 	const kit = sveltekit({
 		adapter: adapter({ fallback: '404.html', strict: true }),
@@ -43,9 +47,9 @@ export function artist(config, own = {}) {
 				// The players' remote controls (SoundCloud, YouTube, Spotify), loaded at the first Play.
 				'script-src': ['self', ...SCRIPTS, ...(config.analytics ? [config.analytics.origin] : [])],
 				'style-src': ['self', 'unsafe-inline'],
-				'img-src': ['self', 'data:'],
+				'img-src': ['self', 'data:', ...account],
 				// Visitor numbers, only when the site turns them on (`analytics`).
-				'connect-src': ['self', ...(config.analytics ? [config.analytics.origin] : [])],
+				'connect-src': ['self', ...(config.analytics ? [config.analytics.origin] : []), ...account],
 				// The players, and the site's own pages (a theme's world drawn in a page of its own: 200ok records).
 				'frame-src': ['self', ...PLAYERS],
 				'object-src': ['none'],
@@ -56,7 +60,7 @@ export function artist(config, own = {}) {
 		}),
 		prerender: {
 			crawl: false,
-			entries: /** @type {`/${string}`[]} */ ([...site.entries(), ...(own.files ?? []), '/sitemap.xml', '/robots.txt', '/llms.txt', '/admin/index.html', '/admin/config.js']),
+			entries: /** @type {`/${string}`[]} */ ([...site.entries(), ...(own.files ?? []), '/sitemap.xml', '/robots.txt', '/llms.txt', ...(config.atproto ? [] : ['/admin/index.html', '/admin/config.js'])]),
 			handleUnseenRoutes: 'ignore',
 		},
 	});

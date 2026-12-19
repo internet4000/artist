@@ -23,6 +23,9 @@
  *   attributes: { 'data-website-id': '…' } }`). Its host is the only one added to what the pages may load and send to.
  * @property {string} [prefix] What every address of the site starts with, inside its host: `/@handle` for a profile served
  *   by the app (artist.internet4000.com/@handle/…). A static site under a prefix uses BASE_PATH instead.
+ * @property {string} [atproto] An atproto account whose records are this site's content (its handle or DID), instead of
+ *   files: read at each build, and again by visitors' browsers, which show what changed since. It is edited where the
+ *   account is (artist.internet4000.com/edit/); the CMS is then not built. Its languages stay here.
  * @property {{ repo: string, branch?: string, appId?: string, host?: string }} [cms] Where Sveltia CMS saves:
  *   the GitLab project (group/project), its branch, the OAuth application's id, and the GitLab host (gitlab.com by default).
  */

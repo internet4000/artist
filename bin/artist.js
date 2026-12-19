@@ -18,7 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { playerOf } from '../src/lib/providers/bandcamp.js';
 import { youtubeId } from '../src/lib/providers/youtube.js';
 import { writeImages } from '../src/lib/images.js';
-import { blobPath, didDocument, NS, readAccount, resolveHandle, serviceOf, siteOf } from '../src/lib/atproto.js';
+import { blobUrl, didDocument, fingerprint, layoutOf, linkedSiteOf, NS, readAccount, resolveHandle, serviceOf } from '../src/lib/atproto.js';
 import { recordsOf } from '../src/lib/records.js';
 
 const CONTENT = 'src/content';
@@ -275,47 +275,49 @@ async function push(/** @type {string | undefined} */ handle, dry = false) {
 	say(`${drafts.length} records written. The page: https://artist.internet4000.com/@${handle.replace(/^@/, '')}/`);
 }
 
-/** An account's records, as this site's content files; its pictures in static/media/atproto. */
-async function importAtproto(/** @type {string | undefined} */ handle, force = false) {
+/**
+ * An account's records, as this site's content files; its pictures in static/media/atproto.
+ * `linked`: for a site whose content stays in the account (`atproto` in artist.config.js), at each build: the content
+ * is written anew, and settings/atproto.json says where the account is and what this build had of it, for visitors'
+ * browsers to show what changed since (live.svelte.js).
+ */
+async function importAtproto(/** @type {string | undefined} */ handle, force = false, linked = false) {
 	if (!handle) throw new Error('Usage: artist import-atproto <handle> [--force]');
 	if (!force && fs.existsSync(CONTENT) && fs.globSync(`${CONTENT}/**/*.json`).length) throw new Error(`${CONTENT} has content already: --force writes over it.`);
 	const account = await readAccount(handle);
-	/** @type {Map<string, string>} */
-	const pictures = new Map();
-	const { files, config } = siteOf(account, {
-		url: 'https://example.com',
-		prefix: '',
-		blob: (b) => {
-			const file = blobPath('/media/atproto', b).replace('/blob/', '/');
-			pictures.set(file, b.ref.$link);
-			return file;
-		},
-		thumbnail: () => '',
-	});
-	for (const [name, data] of Object.entries(files)) {
-		const file = path.join(CONTENT, name.replace('./content/', ''));
-		fs.mkdirSync(path.dirname(file), { recursive: true });
-		fs.writeFileSync(file, `${JSON.stringify(data, (_, v) => (v === undefined ? undefined : v), '\t')}\n`);
-	}
-	for (const [file, cid] of pictures) {
+	const { files, config } = linkedSiteOf(account, 'https://example.com');
+	if (linked) fs.rmSync(CONTENT, { recursive: true, force: true });
+	for (const [name, data] of Object.entries(files)) writeJson(path.join(CONTENT, name.replace('./content/', '')), data);
+	/** @type {string[]} */
+	const pictures = [];
+	for (const file of new Set(JSON.stringify(files).match(/\/media\/atproto\/[a-z2-7]+\.\w+/g) ?? [])) {
+		const cid = /** @type {string} */ (path.basename(file).split('.')[0]);
+		pictures.push(cid);
 		if (fs.existsSync(`static${file}`)) continue;
-		const response = await get(`${account.pds}/xrpc/com.atproto.sync.getBlob?did=${account.did}&cid=${cid}`);
+		const response = await get(blobUrl(account, cid));
 		fs.mkdirSync(path.dirname(`static${file}`), { recursive: true });
 		fs.writeFileSync(`static${file}`, Buffer.from(await response.arrayBuffer()));
-		say(`${file}`);
+		say(file);
+	}
+	if (linked) {
+		const thumbnails = [...new Set(JSON.stringify(files).match(/youtube\.com\/watch\?v=[\w-]+|youtu\.be\/[\w-]+/g) ?? [])].map((u) => u.split(/[=/]/).pop());
+		writeJson(`${CONTENT}/settings/atproto.json`, { did: account.did, handle: account.handle, pds: account.pds, fingerprint: fingerprint(account), pictures, thumbnails, layout: layoutOf(config) });
+		say(`@${account.handle}: ${Object.keys(files).length} files, ${pictures.length} pictures.`);
+		return;
 	}
 	say(`${Object.keys(files).length} files written. In artist.config.js: locales: ${JSON.stringify(config.locales)}${config.sections ? `, sections: ${JSON.stringify(config.sections)}` : ''}${Object.keys(config.paths).length ? `, paths: ${JSON.stringify(config.paths)}` : ''}.`);
 }
 
 // ---- build
 
-async function build() {
+async function build(linked = false) {
 	const vite = spawnSync('vite', ['build'], { stdio: 'inherit' });
 	if (vite.status !== 0) process.exit(vite.status ?? 1);
 	// GitLab Pages serves 404.html for addresses that don't exist.
 	fs.copyFileSync('build/not-found/index.html', 'build/404.html');
 	// vite preview serves SvelteKit's output, not build/: what's added to one goes to the other too.
 	say(`${await writeImages(['build', '.svelte-kit/output/client'])} image files.`);
+	if (linked) return say('built in build/.');
 	// The CMS preview: the same components, for Sveltia's preview pane.
 	const preview = spawnSync('vite', ['build', '--config', fileURLToPath(new URL('../src/lib/preview/build.js', import.meta.url))], { stdio: 'inherit' });
 	if (preview.status !== 0) process.exit(preview.status ?? 1);
@@ -332,8 +334,11 @@ const commands = /** @type {Record<string, () => unknown>} */ ({
 	push: () => push(args.find((a) => !a.startsWith('--')), args.includes('--dry-run')),
 	'import-atproto': () => importAtproto(args.find((a) => !a.startsWith('--')), args.includes('--force')),
 	build: async () => {
+		// A site whose content is in an atproto account reads it first.
+		const { atproto } = await siteConfig();
+		if (atproto) await importAtproto(atproto, true, true);
 		await sync();
-		await build();
+		await build(Boolean(atproto));
 	},
 });
 if (!command || !(command in commands)) {

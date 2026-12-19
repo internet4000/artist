@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import fs from 'node:fs';
 import { jsonToLex, Lexicons } from '@atproto/lexicon';
-import { blobPath, cleanHandle, NS, readAccount, siteOf } from './atproto.js';
+import { blobPath, cleanHandle, fingerprint, linkedSiteOf, NS, readAccount, readAgain, siteOf } from './atproto.js';
 import { createSite } from './site.js';
 import { defineArtist } from './config.js';
 
@@ -125,5 +125,47 @@ describe('a site made of files, as records', async () => {
 			expect(strip(after.layout(locale))).toEqual(strip(before.layout(locale)));
 		}
 		expect(after.paths()).toEqual(before.paths());
+	});
+});
+
+describe('a site of its own, linked to an account', () => {
+	test('its own words, in each language, go both ways', async () => {
+		const { recordsOf } = await import('./records.js');
+		const files = { './content/settings/ui.json': { en: { projects: 'Artists' }, de: { projects: 'Künstler' } }, './content/settings/site.json': { en: { name: 'A label' } } };
+		const [p] = recordsOf(files, { locales: ['en', 'de'], sections: ['music', 'projects'], paths: {} });
+		expect(p.value.words).toEqual([{ name: 'projects', text: 'Artists' }]);
+		expect(p.value.translations).toEqual([{ lang: 'de', words: [{ name: 'projects', text: 'Künstler' }] }]);
+		const { files: back } = siteOf({ did, handle: 'x', pds, profile: p.value, records: /** @type {any} */ ({ work: [], media: [], event: [], project: [], person: [], page: [] }) }, { url: 'https://x', prefix: '' });
+		expect(back['./content/settings/ui.json']).toEqual({ en: { projects: 'Artists' }, de: { projects: 'Künstler' } });
+		expect(back['./content/settings/site.json']).toEqual({ en: expect.objectContaining({ name: 'A label' }), de: {} });
+	});
+
+	test('a visitor reading it again finds what the build had, by the same sign', async () => {
+		const built = await readAccount('ana.example.com', /** @type {any} */ (network));
+		const again = await readAgain(built, /** @type {any} */ (network));
+		expect(fingerprint(again)).toBe(fingerprint(built));
+		expect(fingerprint({ ...again, profile: { ...again.profile, name: 'Ana' } })).not.toBe(fingerprint(built));
+	});
+
+	test('pictures the build downloaded are the site’s; one added since comes from the account', async () => {
+		const account = await readAccount('ana.example.com', /** @type {any} */ (network));
+		const atBuild = linkedSiteOf(account, 'https://ana.example.com');
+		expect(JSON.stringify(atBuild.files)).toContain('/media/atproto/bafycover.png');
+		expect(/** @type {any} */ (atBuild.files['./content/media/clay.json']).en.thumbnail).toBe('/media/media/clay/youtube.jpg');
+		const later = linkedSiteOf(account, 'https://ana.example.com', { pictures: ['bafyface'], thumbnails: [] });
+		const text = JSON.stringify(later.files);
+		expect(text).toContain('/media/atproto/bafyface.jpg');
+		expect(text).toContain(`${pds}/xrpc/com.atproto.sync.getBlob?did=${did}&cid=bafycover`);
+		expect(/** @type {any} */ (later.files['./content/media/clay.json']).en.thumbnail).toBe('');
+	});
+
+	test('its pages say where the account is; its menu is the account’s', () => {
+		const files = { './content/settings/atproto.json': { did, handle: 'ana.example.com', pds, fingerprint: 'f', pictures: [], thumbnails: [], layout: { sections: ['music', 'contact'], paths: { music: 'works' }, next: false, musicView: null } } };
+		const site = createSite(defineArtist({ url: 'https://ana.example.com', atproto: 'ana.example.com', sections: ['music', 'dates', 'about', 'contact'] }), files);
+		const layout = site.layout('en');
+		expect(layout.live).toMatchObject({ did, pds, fingerprint: 'f' });
+		expect(layout.paths.music).toBe('works');
+		const unlinked = createSite(defineArtist({ url: 'https://ana.example.com' }), files);
+		expect(unlinked.layout('en').live).toBeNull();
 	});
 });

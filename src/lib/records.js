@@ -69,6 +69,21 @@ export function recordsOf(files, config) {
 		if (t) t.sections = sections;
 		else profile.translations.push({ lang: l, sections });
 	}
+	// The site's own words (settings/ui: "Artists" for projects), in each language.
+	const ui = read('settings/ui');
+	const wordsIn = (/** @type {string} */ l) =>
+		Object.entries((lang in ui ? ui[l] : l === lang ? ui : null) ?? {})
+			.filter(([, text]) => typeof text === 'string' && text)
+			.map(([name, text]) => ({ name, text }));
+	if (wordsIn(lang).length) profile.words = wordsIn(lang);
+	for (const l of others) {
+		const words = wordsIn(l);
+		if (!words.length) continue;
+		profile.translations ??= [];
+		const t = profile.translations.find((/** @type {Data} */ x) => x.lang === l);
+		if (t) t.words = words;
+		else profile.translations.push({ lang: l, words });
+	}
 	if (config.next) profile.next = true;
 	if (config.musicView) profile.view = config.musicView;
 	/** @type {Draft[]} */

@@ -84,13 +84,77 @@ export async function readAccount(handle, get = fetch) {
 	const did = await resolveHandle(handle, get);
 	const { pds, handle: own } = serviceOf(await didDocument(did, get));
 	if (!handle.startsWith('did:') && own !== cleanHandle(handle)) throw new Error(`${handle} is not ${did}'s handle`);
+	return readAgain({ did, handle: own || did, pds }, get);
+}
+
+/**
+ * An account read again where it was found (a site that knows it already, since its build): its records only, no
+ * handle to resolve.
+ * @param {{ did: string, handle: string, pds: string }} where @param {Fetch} [get]
+ * @returns {Promise<Account>}
+ */
+export async function readAgain({ did, handle, pds }, get = fetch) {
 	const [profile, ...lists] = await Promise.all([
 		json(get, `${pds}/xrpc/com.atproto.repo.getRecord?repo=${did}&collection=${NS}.profile&rkey=self`).then((r) => r.value, () => null),
 		...Object.keys(COLLECTIONS).map((type) => listRecords(pds, did, `${NS}.${type}`, get).catch(() => [])),
 	]);
 	const records = /** @type {Account['records']} */ (Object.fromEntries(Object.keys(COLLECTIONS).map((type, i) => [type, lists[i]])));
-	return { did, handle: own || did, pds, profile, records };
+	return { did, handle, pds, profile, records };
 }
+
+/** A short sign of what an account holds: the same records give the same sign, at the build and in a visitor's browser. */
+export function fingerprint(/** @type {Pick<Account, 'profile' | 'records'>} */ account) {
+	const text = JSON.stringify({ profile: account.profile, records: account.records });
+	let hash = 0x811c9dc5;
+	for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+	return `${(hash >>> 0).toString(16).padStart(8, '0')}-${text.length.toString(16)}`;
+}
+
+/** A picture of the account, as a site downloads it at its build: `/media/atproto/<cid>.<ext>`. */
+export const pictureFile = (/** @type {Data} */ blob) => blobPath('/media', blob).replace('/media/blob/', '/media/atproto/');
+
+/** Where a picture is in its owner's account, for one added since the site's build. */
+export const blobUrl = (/** @type {{ pds: string, did: string }} */ account, /** @type {string} */ cid) => `${account.pds}/xrpc/com.atproto.sync.getBlob?did=${account.did}&cid=${cid}`;
+
+/**
+ * The files and config of a site of its own built from an account (the build, then a visitor's browser): the pictures
+ * the build downloaded are the site's (`/media/atproto/…`), and videos' thumbnails are where its build puts them
+ * (`/media/media/<key>/youtube.jpg`). In the browser, `known` lists what the build had: a picture added since is shown
+ * from the account; a video added since has no thumbnail until the next build.
+ * @param {Account} account @param {string} url
+ * @param {{ pictures: string[], thumbnails: string[] }} [known]
+ */
+export function linkedSiteOf(account, url, known) {
+	const pictures = known && new Set(known.pictures);
+	const thumbnails = known && new Set(known.thumbnails);
+	/** @type {Record<string, string>} */
+	const keys = {};
+	for (const { uri, value } of account.records.media ?? []) {
+		const id = youtubeOf(value?.url);
+		if (id) keys[id] = keyOf(uri);
+	}
+	return siteOf(account, {
+		url,
+		prefix: '',
+		blob: (b) => {
+			const cid = b?.ref?.$link ?? '';
+			if (!cid) return '';
+			return !pictures || pictures.has(cid) ? pictureFile(b) : blobUrl(account, cid);
+		},
+		thumbnail: (id) => (keys[id] && (!thumbnails || thumbnails.has(id)) ? `/media/media/${keys[id]}/youtube.jpg` : ''),
+	});
+}
+
+/** A YouTube video's id, from its address. */
+const youtubeOf = (/** @type {unknown} */ url) => (typeof url === 'string' ? url.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{6,})/)?.[1] : undefined);
+
+/** What a profile says about the menu and the music page, over a site's config (its languages stay the site's: they need its build). */
+export const layoutOf = (/** @type {{ sections?: string[], paths?: Record<string, string>, next?: boolean, musicView?: string | null }} */ c) => ({
+	...(c.sections?.length ? { sections: c.sections } : {}),
+	paths: c.paths ?? {},
+	next: Boolean(c.next),
+	musicView: c.musicView ?? null,
+});
 
 /** A record's key: the last part of its address. */
 export const keyOf = (/** @type {string} */ uri) => /** @type {string} */ (uri.split('/').pop());
@@ -125,8 +189,11 @@ export function siteOf(account, where) {
 	const files = {};
 	const put = (/** @type {string} */ path, /** @type {Data} */ data) => (files[`./content/${path}.json`] = data);
 
-	const { translations: _t, sections: _s, locales: _l, next: _n, view: _v, image, ...site } = p;
-	put('settings/site', languages({ ...site, image: picture(image) }, p, ({ sections: _, ...t }) => t));
+	const { translations: _t, sections: _s, locales: _l, next: _n, view: _v, words: _w, image, ...site } = p;
+	put('settings/site', languages({ ...site, image: picture(image) }, p, ({ sections: _, words: __, ...t }) => t));
+	const words = (/** @type {Data[] | undefined} */ list) =>
+		Object.fromEntries((Array.isArray(list) ? list : []).filter((w) => typeof w?.name === 'string' && typeof w.text === 'string').map((w) => [w.name, w.text]));
+	put('settings/ui', languages(words(p.words), p, (t) => words(t.words)));
 	const sections = (Array.isArray(p.sections) ? p.sections : []).filter((/** @type {Data} */ s) => SECTIONS.includes(s.name));
 	const texts = (/** @type {Data[]} */ list) => Object.fromEntries(list.map(({ name, intro, description, searchTitle }) => [name, { intro, description, searchTitle }]));
 	put('settings/sections', languages(texts(sections), p, (t) => texts((t.sections ?? []).filter((/** @type {Data} */ s) => SECTIONS.includes(s.name)))));
@@ -136,7 +203,7 @@ export function siteOf(account, where) {
 			const { translations: _, ...r } = value;
 			if (type === 'work') Object.assign(r, { cover: picture(r.cover), tracks: r.parts ?? [], parts: undefined });
 			if (type === 'media') {
-				const id = r.url?.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{6,})/)?.[1];
+				const id = youtubeOf(r.url);
 				Object.assign(r, { file: picture(r.file), thumbnail: id ? thumbnail(id) : '' });
 			}
 			if (type === 'project' || type === 'person') r.image = picture(r.image);

@@ -144,6 +144,15 @@
 							"slides"
 						]
 					},
+					"words": {
+						"type": "array",
+						"maxLength": 100,
+						"items": {
+							"type": "ref",
+							"ref": "#word"
+						},
+						"description": "Words of the pages said their own way: \"Artists\" for projects, on a label's profile."
+					},
 					"translations": {
 						"type": "array",
 						"maxLength": 20,
@@ -206,6 +215,108 @@
 						"ref": "#sectionText"
 					},
 					"description": "The sections' texts in this language."
+				},
+				"words": {
+					"type": "array",
+					"maxLength": 100,
+					"items": {
+						"type": "ref",
+						"ref": "#word"
+					},
+					"description": "The same words in this language."
+				}
+			}
+		},
+		"word": {
+			"type": "object",
+			"required": [
+				"name",
+				"text"
+			],
+			"properties": {
+				"name": {
+					"type": "string",
+					"maxLength": 400,
+					"maxGraphemes": 40,
+					"description": "Which word.",
+					"knownValues": [
+						"skipToContent",
+						"menu",
+						"language",
+						"home",
+						"projects",
+						"musicians",
+						"music",
+						"videos",
+						"media",
+						"dates",
+						"about",
+						"contact",
+						"player",
+						"play",
+						"pause",
+						"playVideo",
+						"nowPlaying",
+						"openPlayer",
+						"closePlayer",
+						"previous",
+						"next",
+						"shuffle",
+						"queue",
+						"duration",
+						"unavailable",
+						"playerPrivacy",
+						"listenOn",
+						"tracklist",
+						"label",
+						"album",
+						"ep",
+						"single",
+						"track",
+						"mix",
+						"albums",
+						"eps",
+						"singles",
+						"tracks",
+						"mixes",
+						"band",
+						"lineup",
+						"alias",
+						"by",
+						"view",
+						"viewList",
+						"viewGrid",
+						"viewSlides",
+						"latestRelease",
+						"upcoming",
+						"past",
+						"noUpcoming",
+						"noUpcomingText",
+						"followDates",
+						"tickets",
+						"forOrganisers",
+						"follow",
+						"bookingVia",
+						"book",
+						"notFound",
+						"backHome",
+						"nextLabel",
+						"nextHome",
+						"nextProjects",
+						"nextMusicians",
+						"playsIn",
+						"nextMusic",
+						"nextDates",
+						"nextAbout",
+						"nextContact",
+						"nothingYet"
+					]
+				},
+				"text": {
+					"type": "string",
+					"maxLength": 2000,
+					"maxGraphemes": 200,
+					"description": "How they say it."
 				}
 			}
 		},

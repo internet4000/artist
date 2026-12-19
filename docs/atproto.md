@@ -23,8 +23,12 @@ and no copy.
 3. **Following and a feed**: a Follow button on each page writes a `follow` record to the visitor's own account; `/feed/`
    shows what the people they follow published, read from each one's account in the browser.
 4. **Their own domain**, as a paid service: the Worker answers on it too (Cloudflare for SaaS, a domain → handle
-   table). Or, for free, **the npm package in their own site**: `artist import-atproto <handle>` writes their records
-   as content files, and the site builds as any other.
+   table). Or, for free, **the npm package in their own site**, linked to their account (`atproto: '<handle or DID>'` in
+   artist.config.js): each build reads the account (content, pictures, the menu), and each visitor's browser reads it
+   once more and shows what changed since, also a page added since (the host's 404 page draws it): edits show at once,
+   the next build makes them static. A picture added since comes from their account's server until then, and a video
+   added since has no thumbnail. Their languages stay in the site (they need its build). Or `artist import-atproto
+   <handle>` once, to leave: their records as content files, and the site builds as any other.
 5. **AI first**: every profile is also plain text and data (`/@handle/llms.txt`, `/@handle/records.json`); the record
    types are published (`/lexicons/`), and `/llms.txt` tells an agent how to read and write a profile. An agent with
    the person's permission writes records like the editor does (`artist push`, an app password, or OAuth).
