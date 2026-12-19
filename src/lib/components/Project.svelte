@@ -1,8 +1,9 @@
 <script>
-	// A project: its photo and its story, where to find it, then its music, videos and dates: those that name it.
+	// A project: its photo and its story, where to find it, then its records, media and dates: those that name it.
 	import Img from './Img.svelte';
 	import Icon from './Icon.svelte';
 	import EventRow from './EventRow.svelte';
+	import Media from './Media.svelte';
 	import PlayButton from './PlayButton.svelte';
 	import ReleaseRow from './ReleaseRow.svelte';
 
@@ -37,18 +38,10 @@
 		</ol>
 	</section>
 {/if}
-{#if data.videos.length}
+{#if data.media.length}
 	<section>
-		<h2>{ui.videos}</h2>
-		<artist-videos>
-			{#each data.videos as video (video.slug)}
-				<article>
-					{#if video.thumbnail}<Img src={video.thumbnail} sizes="(min-width: 48rem) 24rem, 92vw" />{/if}
-					<h3><a href={video.url}>{video.title}</a></h3>
-					{#if video.embed}<PlayButton item={{ slug: video.slug, title: video.title, kind: 'video', href: video.url, embed: video.embed }} {ui} />{/if}
-				</article>
-			{/each}
-		</artist-videos>
+		<h2>{ui.media}</h2>
+		<Media media={data.media} {ui} level={3} />
 	</section>
 {/if}
 {#if data.upcoming.length}

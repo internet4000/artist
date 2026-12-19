@@ -6,7 +6,6 @@
 	import Project from './Project.svelte';
 	import Music from './Music.svelte';
 	import Release from './Release.svelte';
-	import Videos from './Videos.svelte';
 	import Dates from './Dates.svelte';
 	import About from './About.svelte';
 	import Contact from './Contact.svelte';
@@ -30,8 +29,6 @@
 	<Music {data} />
 {:else if data.view === 'release'}
 	<Release {data} />
-{:else if data.view === 'videos'}
-	<Videos {data} />
 {:else if data.view === 'dates'}
 	<Dates {data} />
 {:else if data.view === 'about'}

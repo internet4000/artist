@@ -5,7 +5,7 @@
 
 	/** @type {{ data: import('../site.js').LayoutData & { path: string } }} */
 	let { data } = $props();
-	const sentences = /** @type {Record<string, keyof import('../i18n.js').Messages>} */ ({ home: 'nextHome', projects: 'nextProjects', music: 'nextMusic', videos: 'nextVideos', dates: 'nextDates', about: 'nextAbout', contact: 'nextContact' });
+	const sentences = /** @type {Record<string, keyof import('../i18n.js').Messages>} */ ({ home: 'nextHome', projects: 'nextProjects', music: 'nextMusic', dates: 'nextDates', about: 'nextAbout', contact: 'nextContact' });
 	const next = $derived.by(() => {
 		const nav = data.nav.some((n) => n.path === '') ? data.nav : [{ section: 'home', path: '', label: data.ui.home }, ...data.nav];
 		const at = nav.findIndex((n) => (n.path === '' ? data.path === '' : data.path === n.path || data.path.startsWith(`${n.path}/`)));

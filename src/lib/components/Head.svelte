@@ -32,8 +32,7 @@
 				const p = data.project;
 				return { title: p.title, description: excerpt(`${p.title}: ${[ui[p.kind], p.tagline].filter(Boolean).join(', ')}. ${p.about || [artist.name, artist.tagline].filter(Boolean).join(': ')}`), image: p.image };
 			}
-			case 'music': return { title: ui.music };
-			case 'videos': return { title: ui.videos };
+			case 'music': return { title: data.groups.length ? ui.music : ui.media };
 			case 'dates': return { title: ui.dates };
 			case 'about': return { title: ui.about };
 			case 'contact': return { title: ui.contact };

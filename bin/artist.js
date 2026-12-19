@@ -3,8 +3,9 @@
 //
 //   artist build                   sync, then build the site (vite build), the images' widths, 404.html and the CMS preview
 //   artist sync                    what the player and the cards need, fetched once and kept in the content:
-//                                  Bandcamp releases' player numbers, YouTube videos' thumbnails
-//   artist import-bandcamp <url>   every release of a Bandcamp page, as entries in src/content/releases
+//                                  Bandcamp records' player numbers, YouTube videos' thumbnails
+//   artist import-bandcamp <url>   every release of a Bandcamp page, as entries in src/content/records
+//   artist migrate                 a site made for 0.x, changed for 1.0 (records and media)
 //
 // Fetching is polite: one request at a time, a pause between them, a name that says who asks.
 import fs from 'node:fs';
@@ -49,7 +50,7 @@ const entries = (/** @type {string} */ folder) =>
 async function sync() {
 	const { defaultLocale } = await siteConfig();
 	let changed = 0;
-	for (const file of entries('releases')) {
+	for (const file of entries('records')) {
 		const data = readJson(file);
 		const fields = data[defaultLocale] ?? data;
 		const bandcamp = (fields.links ?? []).find((/** @type {string} */ u) => /bandcamp\.com\/(album|track)\//.test(u));
@@ -65,18 +66,18 @@ async function sync() {
 			say(`${path.basename(file)}: Bandcamp didn’t answer (${/** @type {Error} */ (e).message}); it will only be linked.`);
 		}
 	}
-	for (const file of entries('videos')) {
+	for (const file of entries('media')) {
 		const data = readJson(file);
 		const fields = data[defaultLocale] ?? data;
 		const id = youtubeId(fields.url ?? '');
 		const slug = path.basename(file, '.json');
-		const target = `${MEDIA}/videos/${slug}/youtube.jpg`;
+		const target = `${MEDIA}/media/${slug}/youtube.jpg`;
 		if (!id || (fields.thumbnail && fs.existsSync(`static${fields.thumbnail}`))) continue;
 		try {
 			const image = Buffer.from(await (await get(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)).arrayBuffer());
 			fs.mkdirSync(path.dirname(target), { recursive: true });
 			fs.writeFileSync(target, image);
-			fields.thumbnail = `/media/videos/${slug}/youtube.jpg`;
+			fields.thumbnail = `/media/media/${slug}/youtube.jpg`;
 			writeJson(file, data);
 			changed++;
 			say(`${slug}: thumbnail`);
@@ -117,7 +118,7 @@ async function importBandcamp(/** @type {string | undefined} */ address) {
 		const t = JSON.parse(unescape(tralbum));
 		const title = t.current?.title ?? releasePath.split('/').pop();
 		const slug = slugOf(title) || slugOf(releasePath.split('/').pop() ?? 'release');
-		const file = `${CONTENT}/releases/${slug}.json`;
+		const file = `${CONTENT}/records/${slug}.json`;
 		if (fs.existsSync(file)) {
 			say(`${slug}: already there, left as it is.`);
 			continue;
@@ -126,8 +127,8 @@ async function importBandcamp(/** @type {string | undefined} */ address) {
 		let cover = '';
 		if (ogImage) {
 			const image = Buffer.from(await (await get(ogImage.replace(/_\d+\.jpg$/, '_16.jpg'))).arrayBuffer());
-			cover = `/media/releases/${slug}/cover.jpg`;
-			fs.mkdirSync(`${MEDIA}/releases/${slug}`, { recursive: true });
+			cover = `/media/records/${slug}/cover.jpg`;
+			fs.mkdirSync(`${MEDIA}/records/${slug}`, { recursive: true });
 			fs.writeFileSync(`static${cover}`, image);
 		}
 		const tracks = (t.trackinfo ?? []).map((/** @type {{ title: string, duration: number }} */ x) => ({ title: x.title, duration: duration(x.duration) }));
@@ -147,6 +148,71 @@ async function importBandcamp(/** @type {string | undefined} */ address) {
 		});
 		say(`${slug}: imported.`);
 	}
+}
+
+// ---- migrate
+
+/**
+ * A 0.x site, changed for 1.0, in place (it's in git: look at the diff): releases become records, videos become
+ * media, with their files; the videos' introduction and the 'videos' section go, as videos are on the music page.
+ * Run it once; a second time finds nothing to do. The site's own code is only listed, to change by hand.
+ */
+function migrate() {
+	let changed = 0;
+	const move = (/** @type {string} */ from, /** @type {string} */ to) => {
+		if (!fs.existsSync(from)) return;
+		if (fs.existsSync(to)) throw new Error(`${from} and ${to} both exist: merge them by hand first.`);
+		fs.renameSync(from, to);
+		changed++;
+		say(`${from} → ${to}`);
+	};
+	move(`${CONTENT}/releases`, `${CONTENT}/records`);
+	move(`${CONTENT}/videos`, `${CONTENT}/media`);
+	move(`${MEDIA}/releases`, `${MEDIA}/records`);
+	move(`${MEDIA}/videos`, `${MEDIA}/media`);
+	// Every content file's addresses of those files.
+	const files = fs.readdirSync(CONTENT, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.json')).map((f) => `${CONTENT}/${f}`);
+	for (const file of files) {
+		const text = fs.readFileSync(file, 'utf8');
+		const next = text.replaceAll('/media/releases/', '/media/records/').replaceAll('/media/videos/', '/media/media/');
+		if (next !== text) {
+			fs.writeFileSync(file, next);
+			changed++;
+			say(`${file}: file addresses`);
+		}
+	}
+	const sections = `${CONTENT}/settings/sections.json`;
+	if (fs.existsSync(sections)) {
+		const data = readJson(sections);
+		let dropped = false;
+		for (const value of [data, ...Object.values(data)]) if (value && typeof value === 'object' && 'videos' in value) (delete value.videos, (dropped = true));
+		if (dropped) {
+			writeJson(sections, data);
+			changed++;
+			say(`${sections}: the videos page's introduction removed (videos are on the music page)`);
+		}
+	}
+	const config = 'artist.config.js';
+	if (fs.existsSync(config)) {
+		const text = fs.readFileSync(config, 'utf8');
+		const next = text.replace(/sections:\s*\[([^\]]*)\]/, (all, list) =>
+			/'videos'/.test(list) ? `sections: [${list.split(',').map((/** @type {string} */ x) => x.trim()).filter((/** @type {string} */ x) => x && x !== "'videos'").join(', ')}]` : all,
+		);
+		if (next !== text) {
+			fs.writeFileSync(config, next);
+			changed++;
+			say(`${config}: 'videos' left the sections (it's part of 'music')`);
+		}
+	}
+	// The site's own code: what still says releases or videos, to read by hand.
+	const own = fs.readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.(js|svelte|css)$/.test(f) && !f.startsWith('content') && fs.statSync(`src/${f}`).isFile());
+	for (const file of own) {
+		const lines = fs.readFileSync(`src/${file}`, 'utf8').split('\n');
+		lines.forEach((line, i) => {
+			if (/content\/(releases|videos)|media\/(releases|videos)|artist-videos|\.videos\b|view === 'videos'|videoOf/.test(line)) say(`to change by hand: src/${file}:${i + 1}: ${line.trim().slice(0, 100)}`);
+		});
+	}
+	say(changed ? `${changed} changes: look at them with git diff.` : 'nothing to change.');
 }
 
 // ---- build
@@ -170,13 +236,14 @@ const [command, ...args] = process.argv.slice(2);
 const commands = /** @type {Record<string, () => unknown>} */ ({
 	sync,
 	'import-bandcamp': () => importBandcamp(args[0]),
+	migrate,
 	build: async () => {
 		await sync();
 		await build();
 	},
 });
 if (!command || !(command in commands)) {
-	console.log('Usage: artist build | artist sync | artist import-bandcamp https://name.bandcamp.com');
+	console.log('Usage: artist build | artist sync | artist import-bandcamp https://name.bandcamp.com | artist migrate');
 	process.exit(command ? 1 : 0);
 }
 try {

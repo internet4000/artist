@@ -5,7 +5,7 @@
 import { error } from '@sveltejs/kit';
 import { messages, languageNames } from './i18n.js';
 import { pathIn } from './paths.js';
-import { artistOf, byDate, eventOf, groups, localize, pageOf, plain, playing as playable, projectOf, releaseOf, sectionsOf, videoOf } from './content.js';
+import { artistOf, byDate, eventOf, groups, localize, pageOf, plain, playing as playable, projectOf, releaseOf, sectionsOf, mediumOf } from './content.js';
 
 /** @typedef {import('./config.js').ArtistConfig} ArtistConfig */
 /** @typedef {import('./content.js').Data} Data */
@@ -31,8 +31,10 @@ export function createSite(config, files, own = {}) {
 
 	const artist = (/** @type {string} */ locale) => artistOf(localize(file('settings/site'), locale, defaultLocale));
 	const sectionTexts = (/** @type {string} */ locale) => sectionsOf(localize(file('settings/sections'), locale, defaultLocale));
-	const releases = (/** @type {string} */ locale) => each('releases', locale).map(({ slug, data }) => releaseOf(slug, data)).sort(byDate);
-	const videos = (/** @type {string} */ locale) => each('videos', locale).map(({ slug, data }) => videoOf(slug, data)).sort(byDate);
+	/** Records: albums, EPs, singles, tracks, mixes (`src/content/records`). */
+	const releases = (/** @type {string} */ locale) => each('records', locale).map(({ slug, data }) => releaseOf(slug, data)).sort(byDate);
+	/** Media: videos, sounds, photos (`src/content/media`), after the records on the music page. */
+	const media = (/** @type {string} */ locale) => each('media', locale).map(({ slug, data }) => mediumOf(slug, data)).sort(byDate);
 	const events = (/** @type {string} */ locale) => {
 		const today = new Date().toISOString().slice(0, 10);
 		const all = each('events', locale).map(({ slug, data }) => eventOf(slug, data)).sort((a, b) => a.date.localeCompare(b.date));
@@ -55,7 +57,7 @@ export function createSite(config, files, own = {}) {
 
 	/** The address of a section, in no language ('' for home). */
 	const at = (/** @type {Section} */ name) => (name === 'home' ? '' : (config.paths[name] ?? name));
-	const reserved = () => [...['projects', 'music', 'videos', 'dates', 'about', 'contact'].map((n) => at(/** @type {Section} */ (n))), 'admin', 'not-found'];
+	const reserved = () => [...['projects', 'music', 'dates', 'about', 'contact'].map((n) => at(/** @type {Section} */ (n))), 'admin', 'not-found'];
 
 	/** @returns {Record<Section, boolean>} */
 	const exists = () => {
@@ -64,8 +66,7 @@ export function createSite(config, files, own = {}) {
 		return {
 			home: true,
 			projects: projects(defaultLocale).length > 0,
-			music: releases(defaultLocale).length > 0,
-			videos: videos(defaultLocale).length > 0,
+			music: releases(defaultLocale).length + media(defaultLocale).length > 0,
 			dates: e.upcoming.length + e.past.length > 0,
 			about: true,
 			contact: Boolean(a.email || a.links.length),
@@ -94,7 +95,9 @@ export function createSite(config, files, own = {}) {
 		// A word changed in one language stays in that language: the others keep their own wording.
 		const words = file('settings/ui');
 		const ui = messages(locale, defaultLocale in words ? (words[locale] ?? {}) : words);
-		const label = /** @type {Record<Section, string>} */ ({ home: ui.home, projects: ui.projects, music: ui.music, videos: ui.videos, dates: ui.dates, about: ui.about, contact: ui.contact });
+		// The music page is « Media » when it has no records.
+		const music = releases(defaultLocale).length ? ui.music : ui.media;
+		const label = /** @type {Record<Section, string>} */ ({ home: ui.home, projects: ui.projects, music, dates: ui.dates, about: ui.about, contact: ui.contact });
 		const nav = [
 			...shown().map((name) => ({ section: name, path: at(name), label: label[name] })),
 			...pages(locale)
@@ -117,12 +120,12 @@ export function createSite(config, files, own = {}) {
 			legal: pages(locale).filter((p) => p.place === 'footer').map((p) => ({ path: p.slug, label: p.title })),
 			next: config.next,
 			musicView: config.musicView,
-			paths: { projects: at('projects'), music: at('music'), videos: at('videos'), dates: at('dates'), about: at('about'), contact: at('contact') },
+			paths: { projects: at('projects'), music: at('music'), dates: at('dates'), about: at('about'), contact: at('contact') },
 			queue: [
 				// An EP of separate videos: each of its tracks.
 				...playing.flatMap((r) => playable(r).map(({ href, ...item }) => item)),
-				// The videos too, after the music, when the site shows them.
-				...(shown().includes('videos') ? videos(locale) : []).flatMap((v) => (v.embed ? [{ slug: v.slug, title: v.title, kind: 'video', cover: v.thumbnail, embed: v.embed }] : [])),
+				// The media that play (videos, sounds), after the records.
+				...(shown().includes('music') ? media(locale) : []).flatMap((m) => (m.embed ? [{ slug: m.slug, title: m.title, kind: m.kind === 'video' ? 'video' : 'track', cover: m.picture, embed: m.embed }] : [])),
 			],
 		};
 	}
@@ -157,13 +160,13 @@ export function createSite(config, files, own = {}) {
 					text: texts.projects,
 					project,
 					groups: s.includes('music') ? groups(releases(locale).filter(its)) : [],
-					videos: s.includes('videos') ? videos(locale).filter(its) : [],
+					media: s.includes('music') ? media(locale).filter(its) : [],
 					upcoming: s.includes('dates') ? e.upcoming.filter(its) : [],
 					past: s.includes('dates') ? e.past.filter(its) : [],
 				};
 			}
 		}
-		if (is('music')) return { view: /** @type {const} */ ('music'), path: clean, text: texts.music, groups: groups(releases(locale)) };
+		if (is('music')) return { view: /** @type {const} */ ('music'), path: clean, text: texts.music, groups: groups(releases(locale)), media: media(locale) };
 		if (s.includes('music') && clean.startsWith(`${at('music')}/`)) {
 			const slug = clean.slice(at('music').length + 1);
 			const all = releases(locale);
@@ -176,7 +179,6 @@ export function createSite(config, files, own = {}) {
 				return { view: /** @type {const} */ ('release'), path: clean, text: texts.music, release, others, by: whose(locale, release.projects) };
 			}
 		}
-		if (is('videos')) return { view: /** @type {const} */ ('videos'), path: clean, text: texts.videos, videos: videos(locale) };
 		if (is('dates')) return { view: /** @type {const} */ ('dates'), path: clean, text: texts.dates, ...events(locale), pages: pages(locale).filter((p) => p.place === 'dates') };
 		if (clean === at('about')) return { view: /** @type {const} */ ('about'), path: clean, text: texts.about };
 		if (is('contact')) return { view: /** @type {const} */ ('contact'), path: clean, text: texts.contact, pages: pages(locale).filter((p) => p.place === 'contact') };
@@ -230,7 +232,7 @@ export function createSite(config, files, own = {}) {
 	/** What the CMS preview needs besides the entry: the layout of each language, as at the last build. */
 	const preview = () => Object.fromEntries(config.locales.map((locale) => [locale, { ...layout(locale), texts: sectionTexts(locale) }]));
 
-	return { config, layout, page, entries, paths, sitemap, llms, robots, preview, releases, videos, events, artist, projects };
+	return { config, layout, page, entries, paths, sitemap, llms, robots, preview, releases, media, events, artist, projects };
 }
 
 /** What a page may say of itself to search engines, over what the package says. @typedef {{ title?: string, description?: string, image?: string, things?: Record<string, unknown>[] }} Head */
@@ -238,7 +240,7 @@ export function createSite(config, files, own = {}) {
 /** @typedef {ReturnType<Site['layout']>} LayoutData */
 /** @typedef {NonNullable<ReturnType<Site['page']>>} PageData */
 /** @typedef {import('./content.js').Release} Release */
-/** @typedef {import('./content.js').Video} Video */
+/** @typedef {import('./content.js').Medium} Medium */
 /** @typedef {import('./content.js').Project} Project */
 /** @typedef {import('./content.js').Event} Event */
 /** @typedef {import('./content.js').FreePage} FreePage */

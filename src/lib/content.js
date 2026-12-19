@@ -52,7 +52,7 @@ export function artistOf(/** @type {Data} */ s) {
 export function sectionsOf(/** @type {Data} */ s) {
 	/** @type {Record<string, { intro: string, description: string, searchTitle: string }>} */
 	const out = {};
-	for (const name of ['home', 'projects', 'music', 'videos', 'dates', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '', searchTitle: s[name]?.searchTitle ?? '' };
+	for (const name of ['home', 'projects', 'music', 'dates', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '', searchTitle: s[name]?.searchTitle ?? '' };
 	return out;
 }
 
@@ -104,9 +104,31 @@ export function projectOf(/** @type {string} */ slug, /** @type {Data} */ p) {
 	};
 }
 
-export function videoOf(/** @type {string} */ slug, /** @type {Data} */ v) {
-	return { slug, title: v.title ?? slug, date: day(v.date), url: v.url ?? '', thumbnail: v.thumbnail ?? '', embed: playable([v.url ?? '']), youtube: youtubeId(v.url ?? ''), projects: list(v.projects) };
+const PICTURE = /\.(jpe?g|png|webp|avif|gif)$/i;
+/**
+ * A medium: what one watches or listens to besides the records: a video (YouTube…), a sound that plays in the page
+ * (SoundCloud…), a photo (an uploaded file), or a link. Its kind is worked out from its address or its file, never asked.
+ */
+export function mediumOf(/** @type {string} */ slug, /** @type {Data} */ m) {
+	const url = m.url ?? '';
+	const file = m.file ?? '';
+	const embed = url ? playable([url]) : undefined;
+	const kind = /** @type {typeof MEDIA_KINDS[number]} */ (PICTURE.test(file) ? 'photo' : embed?.video ? 'video' : embed ? 'sound' : 'link');
+	return {
+		slug,
+		title: m.title ?? slug,
+		date: day(m.date),
+		kind,
+		url: url || file,
+		/** What shows it in a list: the photo itself, or a video's thumbnail (kept on the site by artist sync). */
+		picture: kind === 'photo' ? file : (m.thumbnail ?? ''),
+		pictureAlt: m.fileAlt ?? '',
+		embed,
+		youtube: youtubeId(url),
+		projects: list(m.projects),
+	};
 }
+export const MEDIA_KINDS = /** @type {const} */ (['video', 'sound', 'photo', 'link']);
 
 export function eventOf(/** @type {string} */ slug, /** @type {Data} */ e) {
 	return { slug, title: e.title ?? '', date: day(e.date), venue: e.venue ?? '', city: e.city ?? '', country: e.country ?? '', url: e.url ?? '', projects: list(e.projects) };
@@ -131,7 +153,7 @@ export function groups(/** @type {ReturnType<typeof releaseOf>[]} */ releases) {
 
 /** @typedef {ReturnType<typeof artistOf>} Artist */
 /** @typedef {ReturnType<typeof releaseOf>} Release */
-/** @typedef {ReturnType<typeof videoOf>} Video */
+/** @typedef {ReturnType<typeof mediumOf>} Medium */
 /** @typedef {ReturnType<typeof projectOf>} Project */
 /** @typedef {ReturnType<typeof eventOf>} Event */
 /** @typedef {ReturnType<typeof pageOf>} FreePage */

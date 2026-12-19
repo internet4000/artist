@@ -158,8 +158,8 @@
 	button[data-play] { position: relative; z-index: 2; display: inline-grid; flex: none; width: var(--touch); height: var(--touch); padding: 0; place-items: center; align-self: center; border: 1px solid var(--rule-strong); border-radius: 50%; background: var(--paper); color: var(--ink); box-shadow: 0.35rem 0 0 var(--hr-patch), -0.35rem 0 0 var(--hr-patch); cursor: pointer; }
 	button[data-play]:is(:hover, :focus-visible), button[data-play][aria-pressed='true'] { border-color: var(--highlight); background: var(--highlight); color: var(--on-highlight); }
 	/* On a picture: a plain disc, without the gap it makes in a row's line. */
-	:is(artist-cover, artist-latest[data-cover], artist-videos article) button[data-play], [data-releases]:is([data-view='grid'], [data-view='slides']) button[data-play] { box-shadow: none; }
-	:is(artist-cover, artist-latest[data-cover], artist-videos article) button[data-play]:not(:hover, :focus-visible, [aria-pressed='true']) { border-color: transparent; }
+	:is(artist-cover, artist-latest[data-cover], artist-media article) button[data-play], [data-releases]:is([data-view='grid'], [data-view='slides']) button[data-play] { box-shadow: none; }
+	:is(artist-cover, artist-latest[data-cover], artist-media article) button[data-play]:not(:hover, :focus-visible, [aria-pressed='true']) { border-color: transparent; }
 	button[data-play]:active { transform: scale(0.94); }
 	button[data-play] svg { width: 1.05rem; height: 1.05rem; fill: currentColor; }
 }
@@ -208,13 +208,13 @@
 	}
 	:is([data-releases], artist-latest) a { display: grid; min-width: 0; min-height: var(--touch); gap: 0.2rem; align-items: center; text-decoration: none; }
 	/* A card is clicked as a whole: its link covers it (layer 2); its play button and its other links stay above (layer 3). */
-	:is([data-releases] > li, artist-latest, artist-videos article) { position: relative; }
-	:is([data-releases] > li > a, artist-latest > a, artist-videos article h2 a)::after { content: ''; position: absolute; inset: 0; z-index: 2; }
+	:is([data-releases] > li, artist-latest, artist-media article) { position: relative; }
+	:is([data-releases] > li > a, artist-latest > a, artist-media article :is(h2, h3) a)::after { content: ''; position: absolute; inset: 0; z-index: 2; }
 	/* The cover above the link too (a theme may make it a layer of its own), but clicks pass through it, except on its Play. */
 	[data-releases] > li > artist-cover { justify-self: start; max-width: 100%; background-color: var(--hr-patch); box-shadow: 0.35rem 0 0 var(--hr-patch), -0.35rem 0 0 var(--hr-patch); }
 	:is([data-releases] > li, artist-latest) > artist-cover { position: relative; z-index: 3; pointer-events: none; }
 	:is([data-releases] > li, artist-latest) > artist-cover button[data-play] { pointer-events: auto; }
-	:is([data-releases] > li, artist-latest, artist-videos article) button[data-play], [data-releases] > li > [data-tracks] { z-index: 3; }
+	:is([data-releases] > li, artist-latest, artist-media article) button[data-play], [data-releases] > li > [data-tracks] { z-index: 3; }
 	:is([data-releases] h3, [data-releases] strong, [data-events] strong) { font-size: clamp(1rem, 3.4vw, 1.15rem); font-weight: 600; letter-spacing: -0.01em; }
 	:is([data-releases] time, [data-events] time, [data-events] span, [data-releases] small) { color: var(--muted); font-size: 0.85rem; }
 
@@ -374,11 +374,11 @@
 		}
 	}
 
-	artist-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-l); }
-	artist-videos article { position: relative; display: grid; gap: var(--space-s); }
-	artist-videos img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-s); }
-	artist-videos h2 { font-size: var(--text-m); font-weight: 600; }
-	artist-videos [data-play] { position: absolute; top: var(--space-s); left: var(--space-s); }
+	artist-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-l); }
+	artist-media article { position: relative; display: grid; gap: var(--space-s); }
+	artist-media img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius-s); }
+	artist-media :is(h2, h3) { font-size: var(--text-m); font-weight: 600; }
+	artist-media [data-play] { position: absolute; top: var(--space-s); left: var(--space-s); }
 
 	/* Contact: a column of buttons, in the middle of the page. */
 	artist-contact { display: grid; gap: 0.75rem; width: 100%; max-width: 28rem; margin: auto; }

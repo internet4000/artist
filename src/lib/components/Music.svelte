@@ -1,8 +1,9 @@
 <script>
-	// Music: the releases in groups of one kind (albums, tracks, mixes…), newest group first; as a grid
+	// Music: the records in groups of one kind (albums, tracks, mixes…), newest group first, then the media; as a grid
 	// of covers, a list or a slideshow. It opens as a grid when at least half of them have a cover. The view is in the address (?view=grid), and remembered,
 	// unless the site's config sets one (musicView).
 	import { page } from '$app/state';
+	import Media from './Media.svelte';
 	import PageHead from './PageHead.svelte';
 	import PlayButton from './PlayButton.svelte';
 	import ReleaseRow from './ReleaseRow.svelte';
@@ -37,9 +38,9 @@
 	});
 </script>
 
-<PageHead section title={data.ui.music} intro={data.text.intro}>
+<PageHead section title={data.groups.length ? data.ui.music : data.ui.media} intro={data.text.intro}>
 	{#snippet after()}
-		{#if !data.musicView}<nav aria-label={data.ui.view} data-views data-sveltekit-replacestate data-sveltekit-noscroll data-sveltekit-keepfocus>
+		{#if !data.musicView && data.groups.length}<nav aria-label={data.ui.view} data-views data-sveltekit-replacestate data-sveltekit-noscroll data-sveltekit-keepfocus>
 			{#each Object.entries(views) as [id, word] (id)}
 				<a href="?view={id}" aria-current={view === id ? 'true' : undefined}>{data.ui[word]}</a>
 			{/each}
@@ -55,6 +56,16 @@
 		{#if view === 'slides'}<Slides list={lists[g]} ui={data.ui} />{/if}
 	</section>
 {/each}
+{#if data.media.length}
+	{#if data.groups.length}
+		<section>
+			<h2>{data.ui.media}</h2>
+			<Media media={data.media} ui={data.ui} level={3} />
+		</section>
+	{:else}
+		<Media media={data.media} ui={data.ui} />
+	{/if}
+{/if}
 {#if profiles.length}
 	<section>
 		<h2>{data.ui.listenOn}</h2>

@@ -163,7 +163,7 @@ test('the CMS opens without errors, and previews an entry as the site shows it',
 	page.on('pageerror', (e) => problems.push(e.message));
 	await page.goto('/admin/?test=true');
 	await page.getByRole('button', { name: 'Work with Test Repository' }).click();
-	await page.goto('/admin/?test=true#/collections/releases/new');
+	await page.goto('/admin/?test=true#/collections/records/new');
 	await page.getByRole('textbox', { name: 'Title' }).fill('Night Songs');
 	const preview = page.frameLocator('iframe.preview');
 	await expect(preview.getByRole('heading', { level: 1 })).toHaveText('Night Songs');

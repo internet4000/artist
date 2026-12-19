@@ -7,7 +7,7 @@ import { mount, unmount } from 'svelte';
 import theme from 'virtual:artist-theme';
 import { assets } from './paths.js';
 import View from './View.svelte';
-import { artistOf, eventOf, pageOf, projectOf, releaseOf, videoOf } from '../content.js';
+import { artistOf, eventOf, mediumOf, pageOf, projectOf, releaseOf } from '../content.js';
 
 /** @typedef {import('../site.js').LayoutData & { texts: Record<string, { intro: string, description: string }>, home: any }} Layout */
 const layouts = /** @type {Record<string, Layout>} */ (__ARTIST_PREVIEW__);
@@ -48,7 +48,7 @@ const slugOf = (/** @type {any} */ entry) => entry.get('slug') || 'new';
 
 /** What each collection's entry looks like on the site. */
 const pages = {
-	releases: (/** @type {any} */ entry) => {
+	records: (/** @type {any} */ entry) => {
 		const release = releaseOf(slugOf(entry), fieldsOf(entry));
 		return { view: 'release', path: `${layout.paths.music}/${release.slug}`, text: layout.texts.music, release, others: [] };
 	},
@@ -57,8 +57,8 @@ const pages = {
 		const upcoming = event.date >= new Date().toISOString().slice(0, 10);
 		return { view: 'dates', path: layout.paths.dates, text: layout.texts.dates, upcoming: upcoming ? [event] : [], past: upcoming ? [] : [event], pages: [] };
 	},
-	projects: (/** @type {any} */ entry) => ({ view: 'project', path: `${layout.paths.projects}/${slugOf(entry)}`, text: layout.texts.projects, project: projectOf(slugOf(entry), fieldsOf(entry)), groups: [], videos: [], upcoming: [], past: [] }),
-	videos: (/** @type {any} */ entry) => ({ view: 'videos', path: layout.paths.videos, text: layout.texts.videos, videos: [videoOf(slugOf(entry), fieldsOf(entry))] }),
+	projects: (/** @type {any} */ entry) => ({ view: 'project', path: `${layout.paths.projects}/${slugOf(entry)}`, text: layout.texts.projects, project: projectOf(slugOf(entry), fieldsOf(entry)), groups: [], media: [], upcoming: [], past: [] }),
+	media: (/** @type {any} */ entry) => ({ view: 'music', path: layout.paths.music, text: layout.texts.music, groups: [], media: [mediumOf(slugOf(entry), fieldsOf(entry))] }),
 	pages: (/** @type {any} */ entry) => ({ view: 'page', path: slugOf(entry), text: { intro: '', description: '' }, page: pageOf(slugOf(entry), fieldsOf(entry)) }),
 	site: (/** @type {any} */ entry) => ({ ...layout.home, artist: artistOf(fieldsOf(entry)) }),
 };

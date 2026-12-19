@@ -1,7 +1,7 @@
 // The few settings that are code, not content: the site's address, its languages, its sections,
 // where the CMS saves. Everything else (name, bio, colours, releases…) is content, edited in the CMS.
 
-/** @typedef {'home' | 'projects' | 'music' | 'videos' | 'dates' | 'about' | 'contact'} Section */
+/** @typedef {'home' | 'projects' | 'music' | 'dates' | 'about' | 'contact'} Section */
 
 /**
  * @typedef {object} ArtistOptions
@@ -9,7 +9,7 @@
  * @property {string[]} [locales] Its languages; the first is the default, served at `/`, the others at `/<code>/`.
  * @property {Section[]} [sections] The menu, in order. A section without content (no dates yet) is left out until it has some.
  *   `home` puts the home page in the menu too. `projects` gives the artist's bands, line-ups and aliases a page each
- *   (Projects in the CMS), and lets releases, dates and videos say whose they are; without it, the site is one artist.
+ *   (Projects in the CMS), and lets records, media and dates say whose they are; without it, the site is one artist.
  * @property {Partial<Record<Exclude<Section, 'home'>, string>>} [paths] Another address for a section: `{ dates: 'events' }`.
  * @property {boolean} [next] Ends each page with a link to the next one in the menu.
  * @property {'grid' | 'list' | 'slides'} [musicView] The music page in this view only; without it, visitors choose.
@@ -32,12 +32,14 @@ function origin(/** @type {string} */ address) {
 /** @param {ArtistOptions} options */
 export function defineArtist(options) {
 	const locales = options.locales?.length ? options.locales : ['en'];
+	// 1.0: videos are media, on the music page. `artist migrate` changes this file too.
+	if (/** @type {string[]} */ (options.sections ?? []).includes('videos')) throw new Error("artist.config.js, sections: 'videos' is part of 'music' since 1.0 (run artist migrate)");
 	return {
 		...options,
 		url: options.url.replace(/\/$/, ''),
 		locales,
 		defaultLocale: locales[0],
-		sections: options.sections ?? /** @type {Section[]} */ (['music', 'videos', 'dates', 'about', 'contact']),
+		sections: options.sections ?? /** @type {Section[]} */ (['music', 'dates', 'about', 'contact']),
 		/** @type {Partial<Record<Exclude<Section, 'home'>, string>>} */
 		paths: options.paths ?? {},
 		next: options.next ?? false,
