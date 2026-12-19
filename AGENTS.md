@@ -1,4 +1,4 @@
-# @hwww/artist
+# @internet4000/artist
 
 ## Brief
 

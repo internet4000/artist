@@ -1,8 +1,8 @@
 {
 	"en": {
 		"name": "Example Artist",
-		"tagline": "The demo of @hwww/artist: a site for musicians",
-		"bio": "This is the demo site of **@hwww/artist**. Everything here is example content: replace it in the CMS, at /admin/.",
+		"tagline": "The demo of @internet4000/artist: a site for musicians",
+		"bio": "This is the demo site of **@internet4000/artist**. Everything here is example content: replace it in the CMS, at /admin/.",
 		"location": "Somewhere, Earth",
 		"email": "hello@example.org",
 		"links": [
@@ -17,13 +17,13 @@
 		]
 	},
 	"es": {
-		"tagline": "La demo de @hwww/artist: un sitio para músicos"
+		"tagline": "La demo de @internet4000/artist: un sitio para músicos"
 	},
 	"fr": {
-		"tagline": "La démo de @hwww/artist : un site pour musiciens",
+		"tagline": "La démo de @internet4000/artist : un site pour musiciens",
 		"role": "Autrice-compositrice & groupe"
 	},
 	"de": {
-		"tagline": "Die Demo von @hwww/artist: eine Website für Musiker"
+		"tagline": "Die Demo von @internet4000/artist: eine Website für Musiker"
 	}
 }

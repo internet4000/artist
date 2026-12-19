@@ -1,5 +1,5 @@
 // This site's settings that are code. Everything else is content: src/content, edited at /admin/.
-import { defineArtist } from '@hwww/artist/config';
+import { defineArtist } from '@internet4000/artist/config';
 
 export default defineArtist({
 	url: 'https://hwww.gitlab.io/artist',

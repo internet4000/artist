@@ -1,4 +1,4 @@
-# @hwww/artist 1.0: the brief (draft, for 4www to decide)
+# @internet4000/artist 1.0: the brief (draft, for 4www to decide)
 
 The best portfolio for a musician, and every site the same features. Written December 2026 from the five sites in the making: ketupec, nina gaia, Romeo Natur (Open Hands Drums), Shangl Hangl, Zico (Zicomobile). None of them is live yet, so 1.0 changes freely what 0.x did: no compatibility code, each site converted by a script.
 

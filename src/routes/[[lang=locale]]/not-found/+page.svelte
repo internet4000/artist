@@ -1,5 +1,5 @@
 <script>
-	import { Page } from '@hwww/artist';
+	import { Page } from '@internet4000/artist';
 
 	let { data } = $props();
 </script>

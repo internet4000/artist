@@ -1,4 +1,4 @@
-# @hwww/artist
+# @internet4000/artist
 
 A website for a musician or a band: records that play in the page, media (videos, sounds, photos), dates, a biography and free pages, in several languages, edited in [Sveltia CMS](https://github.com/sveltia/sveltia-cms) and published as a static site on GitLab Pages, for €0 a month. Visitors are not tracked, and no player (Bandcamp, SoundCloud, Spotify, YouTube) is contacted before they press play.
 
@@ -16,7 +16,7 @@ It's a package: each artist's site installs it, holds only its own content, and 
 - **Languages**: English, Spanish, French, German and Romanian interface out of the box; any other can be added and translated in the CMS. The first language lives at `/`, the others at `/es/`, `/fr/`…
 - **For search engines and agents**: canonical and hreflang links, sitemap.xml, robots.txt, llms.txt.
 - **Small movements**: the frame closes around the page at the first load, each page's parts rise into place, a site's background changes colour from page to page; none of it for visitors who ask for less motion (`--enter`, `--stagger`, `--veil-duration`).
-- **Light images**: artists upload photos as they are; the build makes each in several widths (WebP), so a phone downloads a small one, and a blurred stand-in shows until it's there, then sharpens into it. A site's own components can use it: `import Img from '@hwww/artist/Img.svelte'`. What's on screen first loads first, the rest when scrolled to.
+- **Light images**: artists upload photos as they are; the build makes each in several widths (WebP), so a phone downloads a small one, and a blurred stand-in shows until it's there, then sharpens into it. A site's own components can use it: `import Img from '@internet4000/artist/Img.svelte'`. What's on screen first loads first, the rest when scrolled to.
 - **The CMS** at `/admin/`, generated from the site's languages: Music, Dates, Videos, Pages, Settings (the artist, their profiles, colours, each page's introduction, and every interface word). Its preview pane shows the entry as the site will: the same components, in the site's frame and theme.
 
 ## Make a site
@@ -27,17 +27,17 @@ It's a package: each artist's site installs it, holds only its own content, and 
    ```toml
    [install]
    minimumReleaseAge = 604800
-   minimumReleaseAgeExcludes = ["@hwww/artist"]
+   minimumReleaseAgeExcludes = ["@internet4000/artist"]
 
    [install.scopes]
    hwww = "https://gitlab.com/api/v4/projects/90079481/packages/npm/"
    ```
 
-3. `bun add @hwww/artist` and `bun add -d @sveltejs/kit @sveltejs/adapter-static @sveltejs/vite-plugin-svelte svelte vite svelte-check typescript`, then in `package.json`: `"dev": "vite dev"`, `"build": "artist build"`, `"check": "svelte-kit sync && svelte-check"`.
+3. `bun add @internet4000/artist` and `bun add -d @sveltejs/kit @sveltejs/adapter-static @sveltejs/vite-plugin-svelte svelte vite svelte-check typescript`, then in `package.json`: `"dev": "vite dev"`, `"build": "artist build"`, `"check": "svelte-kit sync && svelte-check"`.
 4. Write `artist.config.js`:
 
    ```js
-   import { defineArtist } from '@hwww/artist/config';
+   import { defineArtist } from '@internet4000/artist/config';
 
    export default defineArtist({
    	url: 'https://name.gitlab.io',
@@ -65,7 +65,7 @@ Every site has the same features; its look is its own. Colours (background, text
 import './theme.css'; // fonts, tokens (--link, --font-display…), any rule: it wins over the package's (layered) CSS
 import Garden from './Garden.svelte';
 
-/** @type {import('@hwww/artist/theme').Theme} */
+/** @type {import('@internet4000/artist/theme').Theme} */
 export default {
 	Background: Garden, // drawn behind the frame
 	icons: { residentadvisor: '<svg viewBox="0 0 24 24">…</svg>' }, // icons Simple Icons doesn't have
@@ -99,7 +99,7 @@ Every page has a title, a description, its other languages, a picture for sharin
 
 
 From 0.x to 1.0: `bunx artist migrate` moves `releases/` to `records/` and `videos/` to `media/` (with their files in `static/media/`), takes `'videos'` out of the sections (videos are on the music page, which is « Media » when there are no records), and lists what the site's own code still says about them.
-`bun update @hwww/artist`, then `bun run build` and look at the site before pushing. Versions follow semver: a minor version never asks a site to change its files; a major one says what to change in its release notes.
+`bun update @internet4000/artist`, then `bun run build` and look at the site before pushing. Versions follow semver: a minor version never asks a site to change its files; a major one says what to change in its release notes.
 
 ## Content
 

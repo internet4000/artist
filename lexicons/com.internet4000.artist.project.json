@@ -1,0 +1,134 @@
+{
+	"lexicon": 1,
+	"id": "com.internet4000.artist.project",
+	"defs": {
+		"main": {
+			"type": "record",
+			"key": "any",
+			"description": "A band, a line-up, an alias, a collective they are part of.",
+			"record": {
+				"type": "object",
+				"required": [
+					"title"
+				],
+				"properties": {
+					"title": {
+						"type": "string",
+						"maxLength": 1000,
+						"maxGraphemes": 100,
+						"description": "Its name."
+					},
+					"kind": {
+						"type": "string",
+						"maxLength": 200,
+						"maxGraphemes": 20,
+						"description": "What it is.",
+						"knownValues": [
+							"band",
+							"lineup",
+							"alias",
+							"collective"
+						]
+					},
+					"tagline": {
+						"type": "string",
+						"maxLength": 2000,
+						"maxGraphemes": 200,
+						"description": "One line about it."
+					},
+					"image": {
+						"type": "blob",
+						"accept": [
+							"image/png",
+							"image/jpeg",
+							"image/webp",
+							"image/gif",
+							"image/avif"
+						],
+						"maxSize": 5000000,
+						"description": "Its photo."
+					},
+					"imageAlt": {
+						"type": "string",
+						"maxLength": 10000,
+						"maxGraphemes": 1000,
+						"description": "What the picture shows, for those who cannot see it."
+					},
+					"about": {
+						"type": "string",
+						"maxLength": 300000,
+						"maxGraphemes": 30000,
+						"description": "About it. Markdown."
+					},
+					"links": {
+						"type": "array",
+						"maxLength": 50,
+						"items": {
+							"type": "string",
+							"format": "uri"
+						},
+						"description": "Addresses elsewhere: a shop, a stream, a social profile. The site shows each with its name and icon."
+					},
+					"people": {
+						"type": "array",
+						"maxLength": 50,
+						"items": {
+							"type": "string",
+							"maxLength": 1000,
+							"maxGraphemes": 100,
+							"description": ""
+						},
+						"description": "The keys of the people in it, in order of this profile."
+					},
+					"order": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 10000,
+						"description": "Its place in lists: lower first."
+					},
+					"translations": {
+						"type": "array",
+						"maxLength": 20,
+						"items": {
+							"type": "ref",
+							"ref": "#translation"
+						},
+						"description": "The same record in the profile's other languages."
+					}
+				}
+			}
+		},
+		"translation": {
+			"type": "object",
+			"required": [
+				"lang"
+			],
+			"description": "The fields it translates, in one more language.",
+			"properties": {
+				"lang": {
+					"type": "string",
+					"format": "language",
+					"description": "The language of these fields."
+				},
+				"tagline": {
+					"type": "string",
+					"maxLength": 2000,
+					"maxGraphemes": 200,
+					"description": ""
+				},
+				"imageAlt": {
+					"type": "string",
+					"maxLength": 10000,
+					"maxGraphemes": 1000,
+					"description": "What the picture shows, for those who cannot see it."
+				},
+				"about": {
+					"type": "string",
+					"maxLength": 300000,
+					"maxGraphemes": 30000,
+					"description": " Markdown."
+				}
+			}
+		}
+	}
+}

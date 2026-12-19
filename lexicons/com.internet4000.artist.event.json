@@ -1,0 +1,93 @@
+{
+	"lexicon": 1,
+	"id": "com.internet4000.artist.event",
+	"defs": {
+		"main": {
+			"type": "record",
+			"key": "any",
+			"description": "A date: a concert, an exhibition, a workshop.",
+			"record": {
+				"type": "object",
+				"required": [
+					"date"
+				],
+				"properties": {
+					"title": {
+						"type": "string",
+						"maxLength": 3000,
+						"maxGraphemes": 300,
+						"description": "What it is."
+					},
+					"date": {
+						"type": "string",
+						"maxLength": 10,
+						"description": "Its day. YYYY, YYYY-MM or YYYY-MM-DD: only what is known."
+					},
+					"venue": {
+						"type": "string",
+						"maxLength": 2000,
+						"maxGraphemes": 200,
+						"description": "Where."
+					},
+					"city": {
+						"type": "string",
+						"maxLength": 1000,
+						"maxGraphemes": 100,
+						"description": ""
+					},
+					"country": {
+						"type": "string",
+						"maxLength": 1000,
+						"maxGraphemes": 100,
+						"description": ""
+					},
+					"url": {
+						"type": "string",
+						"format": "uri",
+						"description": "Its page, or where to get tickets."
+					},
+					"projects": {
+						"type": "array",
+						"maxLength": 50,
+						"items": {
+							"type": "string",
+							"maxLength": 1000,
+							"maxGraphemes": 100,
+							"description": ""
+						},
+						"description": "The keys of the projects playing of this profile."
+					},
+					"translations": {
+						"type": "array",
+						"maxLength": 20,
+						"items": {
+							"type": "ref",
+							"ref": "#translation"
+						},
+						"description": "The same record in the profile's other languages."
+					}
+				}
+			}
+		},
+		"translation": {
+			"type": "object",
+			"required": [
+				"lang"
+			],
+			"description": "The fields it translates, in one more language.",
+			"properties": {
+				"lang": {
+					"type": "string",
+					"format": "language",
+					"description": "The language of these fields."
+				},
+				"title": {
+					"type": "string",
+					"maxLength": 3000,
+					"maxGraphemes": 300,
+					"description": ""
+				}
+			}
+		}
+	}
+}

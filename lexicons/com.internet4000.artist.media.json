@@ -1,0 +1,99 @@
+{
+	"lexicon": 1,
+	"id": "com.internet4000.artist.media",
+	"defs": {
+		"main": {
+			"type": "record",
+			"key": "any",
+			"description": "A video, a sound, a photo or a link, besides the works.",
+			"record": {
+				"type": "object",
+				"required": [
+					"title"
+				],
+				"properties": {
+					"title": {
+						"type": "string",
+						"maxLength": 3000,
+						"maxGraphemes": 300,
+						"description": "Its title."
+					},
+					"url": {
+						"type": "string",
+						"format": "uri",
+						"description": "A video or a sound elsewhere (YouTube, SoundCloud…), which plays in the page."
+					},
+					"file": {
+						"type": "blob",
+						"accept": [
+							"image/png",
+							"image/jpeg",
+							"image/webp",
+							"image/gif",
+							"image/avif"
+						],
+						"maxSize": 5000000,
+						"description": "A photo."
+					},
+					"fileAlt": {
+						"type": "string",
+						"maxLength": 10000,
+						"maxGraphemes": 1000,
+						"description": "What the picture shows, for those who cannot see it."
+					},
+					"date": {
+						"type": "string",
+						"maxLength": 10,
+						"description": "When it was made or published. YYYY, YYYY-MM or YYYY-MM-DD: only what is known."
+					},
+					"projects": {
+						"type": "array",
+						"maxLength": 50,
+						"items": {
+							"type": "string",
+							"maxLength": 1000,
+							"maxGraphemes": 100,
+							"description": ""
+						},
+						"description": "The keys of the projects it is by of this profile."
+					},
+					"translations": {
+						"type": "array",
+						"maxLength": 20,
+						"items": {
+							"type": "ref",
+							"ref": "#translation"
+						},
+						"description": "The same record in the profile's other languages."
+					}
+				}
+			}
+		},
+		"translation": {
+			"type": "object",
+			"required": [
+				"lang"
+			],
+			"description": "The fields it translates, in one more language.",
+			"properties": {
+				"lang": {
+					"type": "string",
+					"format": "language",
+					"description": "The language of these fields."
+				},
+				"title": {
+					"type": "string",
+					"maxLength": 3000,
+					"maxGraphemes": 300,
+					"description": ""
+				},
+				"fileAlt": {
+					"type": "string",
+					"maxLength": 10000,
+					"maxGraphemes": 1000,
+					"description": "What the picture shows, for those who cannot see it."
+				}
+			}
+		}
+	}
+}

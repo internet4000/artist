@@ -1,0 +1,111 @@
+{
+	"lexicon": 1,
+	"id": "com.internet4000.artist.person",
+	"defs": {
+		"main": {
+			"type": "record",
+			"key": "any",
+			"description": "Someone in their projects.",
+			"record": {
+				"type": "object",
+				"required": [
+					"title"
+				],
+				"properties": {
+					"title": {
+						"type": "string",
+						"maxLength": 1000,
+						"maxGraphemes": 100,
+						"description": "Their name."
+					},
+					"instrument": {
+						"type": "string",
+						"maxLength": 1000,
+						"maxGraphemes": 100,
+						"description": "What they play or do."
+					},
+					"image": {
+						"type": "blob",
+						"accept": [
+							"image/png",
+							"image/jpeg",
+							"image/webp",
+							"image/gif",
+							"image/avif"
+						],
+						"maxSize": 5000000,
+						"description": "Their photo."
+					},
+					"imageAlt": {
+						"type": "string",
+						"maxLength": 10000,
+						"maxGraphemes": 1000,
+						"description": "What the picture shows, for those who cannot see it."
+					},
+					"about": {
+						"type": "string",
+						"maxLength": 300000,
+						"maxGraphemes": 30000,
+						"description": "About them. Markdown."
+					},
+					"links": {
+						"type": "array",
+						"maxLength": 50,
+						"items": {
+							"type": "string",
+							"format": "uri"
+						},
+						"description": "Addresses elsewhere: a shop, a stream, a social profile. The site shows each with its name and icon."
+					},
+					"order": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 10000,
+						"description": "Its place in lists: lower first."
+					},
+					"translations": {
+						"type": "array",
+						"maxLength": 20,
+						"items": {
+							"type": "ref",
+							"ref": "#translation"
+						},
+						"description": "The same record in the profile's other languages."
+					}
+				}
+			}
+		},
+		"translation": {
+			"type": "object",
+			"required": [
+				"lang"
+			],
+			"description": "The fields it translates, in one more language.",
+			"properties": {
+				"lang": {
+					"type": "string",
+					"format": "language",
+					"description": "The language of these fields."
+				},
+				"instrument": {
+					"type": "string",
+					"maxLength": 1000,
+					"maxGraphemes": 100,
+					"description": ""
+				},
+				"imageAlt": {
+					"type": "string",
+					"maxLength": 10000,
+					"maxGraphemes": 1000,
+					"description": "What the picture shows, for those who cannot see it."
+				},
+				"about": {
+					"type": "string",
+					"maxLength": 300000,
+					"maxGraphemes": 30000,
+					"description": " Markdown."
+				}
+			}
+		}
+	}
+}

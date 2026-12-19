@@ -1,4 +1,4 @@
-import { cmsConfig } from '@hwww/artist';
+import { cmsConfig } from '@internet4000/artist';
 import { site } from '../../../site.js';
 
 export const prerender = true;

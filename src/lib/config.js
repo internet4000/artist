@@ -21,6 +21,8 @@
  * @property {{ script: string, attributes?: Record<string, string> }} [analytics] Visitor numbers, when the site wants them
  *   (off by default): the script of a cookieless service, such as Umami (`{ script: 'https://eu.umami.is/script.js',
  *   attributes: { 'data-website-id': '…' } }`). Its host is the only one added to what the pages may load and send to.
+ * @property {string} [prefix] What every address of the site starts with, inside its host: `/@handle` for a profile served
+ *   by the app (artist.internet4000.com/@handle/…). A static site under a prefix uses BASE_PATH instead.
  * @property {{ repo: string, branch?: string, appId?: string, host?: string }} [cms] Where Sveltia CMS saves:
  *   the GitLab project (group/project), its branch, the OAuth application's id, and the GitLab host (gitlab.com by default).
  */
@@ -54,5 +56,6 @@ export function defineArtist(options) {
 		forms: (options.forms ?? []).map((a) => origin(a)),
 		analytics: options.analytics ? { script: options.analytics.script, origin: origin(options.analytics.script, 'analytics'), attributes: options.analytics.attributes ?? {} } : null,
 		cms: { branch: 'main', host: 'https://gitlab.com', appId: '', ...options.cms },
+		prefix: (options.prefix ?? '').replace(/\/$/, ''),
 	};
 }

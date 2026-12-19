@@ -1,0 +1,109 @@
+{
+	"lexicon": 1,
+	"id": "com.internet4000.artist.page",
+	"defs": {
+		"main": {
+			"type": "record",
+			"key": "any",
+			"description": "A page of their own: in the menu, the footer, on the dates or contact page, or only at its address.",
+			"record": {
+				"type": "object",
+				"required": [
+					"title"
+				],
+				"properties": {
+					"title": {
+						"type": "string",
+						"maxLength": 3000,
+						"maxGraphemes": 300,
+						"description": "Its title."
+					},
+					"body": {
+						"type": "string",
+						"maxLength": 300000,
+						"maxGraphemes": 30000,
+						"description": "Its text. Markdown."
+					},
+					"place": {
+						"type": "string",
+						"maxLength": 100,
+						"maxGraphemes": 10,
+						"description": "Where it is linked from.",
+						"knownValues": [
+							"menu",
+							"dates",
+							"contact",
+							"footer",
+							"none"
+						]
+					},
+					"order": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 10000,
+						"description": "Its place in lists: lower first."
+					},
+					"searchTitle": {
+						"type": "string",
+						"maxLength": 700,
+						"maxGraphemes": 70,
+						"description": "Its title for search engines."
+					},
+					"description": {
+						"type": "string",
+						"maxLength": 3000,
+						"maxGraphemes": 300,
+						"description": "Its description for search engines and link previews."
+					},
+					"translations": {
+						"type": "array",
+						"maxLength": 20,
+						"items": {
+							"type": "ref",
+							"ref": "#translation"
+						},
+						"description": "The same record in the profile's other languages."
+					}
+				}
+			}
+		},
+		"translation": {
+			"type": "object",
+			"required": [
+				"lang"
+			],
+			"description": "The fields it translates, in one more language.",
+			"properties": {
+				"lang": {
+					"type": "string",
+					"format": "language",
+					"description": "The language of these fields."
+				},
+				"title": {
+					"type": "string",
+					"maxLength": 3000,
+					"maxGraphemes": 300,
+					"description": ""
+				},
+				"body": {
+					"type": "string",
+					"maxLength": 300000,
+					"maxGraphemes": 30000,
+					"description": " Markdown."
+				},
+				"searchTitle": {
+					"type": "string",
+					"maxLength": 700,
+					"maxGraphemes": 70,
+					"description": ""
+				},
+				"description": {
+					"type": "string",
+					"maxLength": 3000,
+					"maxGraphemes": 300,
+					"description": ""
+				}
+			}
+		}
+	}
+}

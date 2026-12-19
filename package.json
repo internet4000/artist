@@ -1,15 +1,28 @@
 {
-	"name": "@hwww/artist",
+	"name": "@internet4000/artist",
 	"version": "1.0.0-next.5",
-	"description": "A website for a musician or a band: releases that play in the page, dates, videos, pages, in several languages, edited in Sveltia CMS, static on GitLab Pages.",
+	"description": "A website for someone who makes things (music, video, photography, handwork): works that play in the page, dates, media, pages, in several languages. Its content is files edited in Sveltia CMS, or records in the person's own atproto account.",
 	"license": "GPL-3.0-only",
 	"type": "module",
-	"repository": { "type": "git", "url": "https://gitlab.com/hwww/artist.git" },
-	"files": ["src/lib", "bin", "README.md"],
-	"bin": { "artist": "./bin/artist.js" },
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/internet4000/artist.git"
+	},
+	"files": [
+		"src/lib",
+		"bin",
+		"lexicons",
+		"README.md"
+	],
+	"bin": {
+		"artist": "./bin/artist.js"
+	},
 	"svelte": "./src/lib/index.js",
 	"exports": {
-		".": { "svelte": "./src/lib/index.js", "default": "./src/lib/index.js" },
+		".": {
+			"svelte": "./src/lib/index.js",
+			"default": "./src/lib/index.js"
+		},
 		"./config": "./src/lib/config.js",
 		"./paths": "./src/lib/paths.js",
 		"./vite": "./src/lib/vite.js",
@@ -17,11 +30,19 @@
 		"./content": "./src/lib/content.js",
 		"./site": "./src/lib/site.js",
 		"./theme": "./src/lib/theme.js",
-		"./Img.svelte": { "svelte": "./src/lib/components/Img.svelte", "default": "./src/lib/components/Img.svelte" },
+		"./Img.svelte": {
+			"svelte": "./src/lib/components/Img.svelte",
+			"default": "./src/lib/components/Img.svelte"
+		},
 		"./styles/*": "./src/lib/styles/*",
-		"./package.json": "./package.json"
+		"./package.json": "./package.json",
+		"./atproto": "./src/lib/atproto.js",
+		"./lexicons/*": "./lexicons/*"
 	},
-	"publishConfig": { "registry": "https://gitlab.com/api/v4/projects/90079481/packages/npm/" },
+	"publishConfig": {
+		"access": "public",
+		"provenance": true
+	},
 	"scripts": {
 		"dev": "vite dev",
 		"build": "node bin/artist.js build",
@@ -45,6 +66,7 @@
 		"sharp": "^0.35.6"
 	},
 	"devDependencies": {
+		"@atproto/lexicon": "^0.7.24",
 		"@axe-core/playwright": "^4.14.0",
 		"@playwright/test": "1.65.0",
 		"@sveltejs/adapter-static": "^4.0.1",
@@ -56,5 +78,9 @@
 		"typescript": "^6",
 		"vite": "^8.3.6",
 		"vitest": "^5.1.0"
+	},
+	"homepage": "https://artist.internet4000.com",
+	"bugs": {
+		"url": "https://github.com/internet4000/artist/issues"
 	}
 }

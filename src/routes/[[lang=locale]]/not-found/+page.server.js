@@ -1,4 +1,4 @@
-import { localeOf } from '@hwww/artist/paths';
+import { localeOf } from '@internet4000/artist/paths';
 import { site } from '../../../site.js';
 
 // Copied to 404.html, which is served at any unknown address: no client app there, only links.

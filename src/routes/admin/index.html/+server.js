@@ -1,4 +1,4 @@
-import { cmsPage } from '@hwww/artist';
+import { cmsPage } from '@internet4000/artist';
 
 export const prerender = true;
 export const trailingSlash = 'never';

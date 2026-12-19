@@ -1,4 +1,4 @@
-// @hwww/artist: a website for a musician or a band. See README.md.
+// @internet4000/artist: a website for a musician or a band. See README.md.
 export { createSite } from './site.js';
 export { defineArtist } from './config.js';
 export { cmsConfig, cmsPage } from './cms.js';

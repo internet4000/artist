@@ -2,11 +2,11 @@
 import { asset, resolve } from '$app/paths';
 import { pathIn } from './paths.js';
 
-/** @typedef {{ locale: string, defaultLocale: string }} Where */
+/** @typedef {{ locale: string, defaultLocale: string, prefix?: string }} Where */
 
-/** A page of the site in a language: `href(data, 'music')`. */
+/** A page of the site in a language: `href(data, 'music')`. A profile's pages start with its prefix (`/@handle`). */
 export const href = (/** @type {Where} */ where, path = '', locale = where.locale) =>
-	/** @type {(p: string) => string} */ (resolve)(pathIn(locale, where.defaultLocale, path));
+	/** @type {(p: string) => string} */ (resolve)(`${where.prefix ?? ''}/${pathIn(locale, where.defaultLocale, path)}`);
 
 /** A file of the site (`/media/...`), or an outside address as it is. */
 export const media = (/** @type {string} */ src) => (src.startsWith('/') ? /** @type {(p: string) => string} */ (asset)(src) : src);

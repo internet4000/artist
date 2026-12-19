@@ -1,5 +1,5 @@
 <script>
-	import { ErrorPage } from '@hwww/artist';
+	import { ErrorPage } from '@internet4000/artist';
 </script>
 
 <ErrorPage />

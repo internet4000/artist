@@ -18,7 +18,7 @@ import { writeImages } from '../src/lib/images.js';
 
 const CONTENT = 'src/content';
 const MEDIA = 'static/media';
-const AGENT = 'hwww-artist (+https://gitlab.com/hwww/artist)';
+const AGENT = 'internet4000-artist (+https://github.com/internet4000/artist)';
 const PAUSE = 1000;
 
 const sleep = (/** @type {number} */ ms) => new Promise((done) => setTimeout(done, ms));

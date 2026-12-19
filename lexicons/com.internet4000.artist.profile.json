@@ -1,0 +1,301 @@
+{
+	"lexicon": 1,
+	"id": "com.internet4000.artist.profile",
+	"defs": {
+		"main": {
+			"type": "record",
+			"key": "literal:self",
+			"description": "Who they are, and how their pages are arranged. One per account.",
+			"record": {
+				"type": "object",
+				"required": [
+					"name"
+				],
+				"properties": {
+					"name": {
+						"type": "string",
+						"maxLength": 640,
+						"maxGraphemes": 64,
+						"description": "Their name, or their project's."
+					},
+					"role": {
+						"type": "string",
+						"maxLength": 1000,
+						"maxGraphemes": 100,
+						"description": "What they do, in a few words: \"Percussionist\", \"Record label\", \"Ceramicist\"."
+					},
+					"location": {
+						"type": "string",
+						"maxLength": 1000,
+						"maxGraphemes": 100,
+						"description": "Where they are."
+					},
+					"tagline": {
+						"type": "string",
+						"maxLength": 2000,
+						"maxGraphemes": 200,
+						"description": "One line under the name."
+					},
+					"bio": {
+						"type": "string",
+						"maxLength": 300000,
+						"maxGraphemes": 30000,
+						"description": "About them. Markdown."
+					},
+					"genres": {
+						"type": "array",
+						"maxLength": 20,
+						"items": {
+							"type": "string",
+							"maxLength": 600,
+							"maxGraphemes": 60,
+							"description": ""
+						},
+						"description": "Styles, genres, techniques."
+					},
+					"image": {
+						"type": "blob",
+						"accept": [
+							"image/png",
+							"image/jpeg",
+							"image/webp",
+							"image/gif",
+							"image/avif"
+						],
+						"maxSize": 5000000,
+						"description": "Their photo."
+					},
+					"imageAlt": {
+						"type": "string",
+						"maxLength": 10000,
+						"maxGraphemes": 1000,
+						"description": "What the picture shows, for those who cannot see it."
+					},
+					"email": {
+						"type": "string",
+						"maxLength": 2000,
+						"maxGraphemes": 200,
+						"description": "Where to write to them; shown on the contact page."
+					},
+					"links": {
+						"type": "array",
+						"maxLength": 50,
+						"items": {
+							"type": "string",
+							"format": "uri"
+						},
+						"description": "Addresses elsewhere: a shop, a stream, a social profile. The site shows each with its name and icon."
+					},
+					"theme": {
+						"type": "object",
+						"description": "Their colours, as #hex: the page, the text, the accent.",
+						"properties": {
+							"paper": {
+								"type": "string",
+								"maxLength": 90,
+								"maxGraphemes": 9,
+								"description": ""
+							},
+							"ink": {
+								"type": "string",
+								"maxLength": 90,
+								"maxGraphemes": 9,
+								"description": ""
+							},
+							"accent": {
+								"type": "string",
+								"maxLength": 90,
+								"maxGraphemes": 9,
+								"description": ""
+							}
+						}
+					},
+					"locales": {
+						"type": "array",
+						"maxLength": 10,
+						"items": {
+							"type": "string",
+							"format": "language",
+							"description": "The language of these fields."
+						},
+						"description": "Their languages, the first being the one these fields are in."
+					},
+					"sections": {
+						"type": "array",
+						"maxLength": 10,
+						"items": {
+							"type": "ref",
+							"ref": "#section"
+						},
+						"description": "The menu, in order: the sections shown, each with its address and texts. Without it: music, dates, about, contact."
+					},
+					"next": {
+						"type": "boolean",
+						"description": "Each page ends with a link to the next one in the menu."
+					},
+					"view": {
+						"type": "string",
+						"maxLength": 100,
+						"maxGraphemes": 10,
+						"description": "How lists of works show: grid, list or slides. Without it, visitors choose.",
+						"knownValues": [
+							"grid",
+							"list",
+							"slides"
+						]
+					},
+					"translations": {
+						"type": "array",
+						"maxLength": 20,
+						"items": {
+							"type": "ref",
+							"ref": "#translation"
+						},
+						"description": "The same record in the profile's other languages."
+					}
+				}
+			}
+		},
+		"translation": {
+			"type": "object",
+			"required": [
+				"lang"
+			],
+			"description": "The fields it translates, in one more language.",
+			"properties": {
+				"lang": {
+					"type": "string",
+					"format": "language",
+					"description": "The language of these fields."
+				},
+				"role": {
+					"type": "string",
+					"maxLength": 1000,
+					"maxGraphemes": 100,
+					"description": ""
+				},
+				"location": {
+					"type": "string",
+					"maxLength": 1000,
+					"maxGraphemes": 100,
+					"description": ""
+				},
+				"tagline": {
+					"type": "string",
+					"maxLength": 2000,
+					"maxGraphemes": 200,
+					"description": ""
+				},
+				"bio": {
+					"type": "string",
+					"maxLength": 300000,
+					"maxGraphemes": 30000,
+					"description": " Markdown."
+				},
+				"imageAlt": {
+					"type": "string",
+					"maxLength": 10000,
+					"maxGraphemes": 1000,
+					"description": "What the picture shows, for those who cannot see it."
+				},
+				"sections": {
+					"type": "array",
+					"maxLength": 10,
+					"items": {
+						"type": "ref",
+						"ref": "#sectionText"
+					},
+					"description": "The sections' texts in this language."
+				}
+			}
+		},
+		"section": {
+			"type": "object",
+			"required": [
+				"name"
+			],
+			"properties": {
+				"name": {
+					"type": "string",
+					"maxLength": 200,
+					"maxGraphemes": 20,
+					"description": "Which section.",
+					"knownValues": [
+						"home",
+						"projects",
+						"musicians",
+						"music",
+						"dates",
+						"about",
+						"contact"
+					]
+				},
+				"path": {
+					"type": "string",
+					"maxLength": 400,
+					"maxGraphemes": 40,
+					"description": "Another address for it: \"events\" for dates."
+				},
+				"intro": {
+					"type": "string",
+					"maxLength": 300000,
+					"maxGraphemes": 30000,
+					"description": "Its introduction, at the top of its page. Markdown."
+				},
+				"searchTitle": {
+					"type": "string",
+					"maxLength": 700,
+					"maxGraphemes": 70,
+					"description": "Its title for search engines."
+				},
+				"description": {
+					"type": "string",
+					"maxLength": 3000,
+					"maxGraphemes": 300,
+					"description": "Its description for search engines and link previews."
+				}
+			}
+		},
+		"sectionText": {
+			"type": "object",
+			"required": [
+				"name"
+			],
+			"properties": {
+				"name": {
+					"type": "string",
+					"maxLength": 200,
+					"maxGraphemes": 20,
+					"description": "",
+					"knownValues": [
+						"home",
+						"projects",
+						"musicians",
+						"music",
+						"dates",
+						"about",
+						"contact"
+					]
+				},
+				"intro": {
+					"type": "string",
+					"maxLength": 300000,
+					"maxGraphemes": 30000,
+					"description": "Its introduction, at the top of its page. Markdown."
+				},
+				"searchTitle": {
+					"type": "string",
+					"maxLength": 700,
+					"maxGraphemes": 70,
+					"description": "Its title for search engines."
+				},
+				"description": {
+					"type": "string",
+					"maxLength": 3000,
+					"maxGraphemes": 300,
+					"description": "Its description for search engines and link previews."
+				}
+			}
+		}
+	}
+}

@@ -122,6 +122,8 @@ export function createSite(config, files, own = {}) {
 			today: built,
 			locales: config.locales.map((code) => ({ code, name: languageNames[code] ?? code })),
 			url: config.url,
+			/** What its addresses start with: `/@handle` for a profile served by the app, '' for a site of its own. */
+			prefix: config.prefix,
 			artist: artist(locale),
 			ui,
 			nav,

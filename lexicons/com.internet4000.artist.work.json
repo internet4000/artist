@@ -1,0 +1,182 @@
+{
+	"lexicon": 1,
+	"id": "com.internet4000.artist.work",
+	"defs": {
+		"main": {
+			"type": "record",
+			"key": "any",
+			"description": "Something they made and published: an album, an EP, a track, a mix, a film, a series, a collection.",
+			"record": {
+				"type": "object",
+				"required": [
+					"title"
+				],
+				"properties": {
+					"title": {
+						"type": "string",
+						"maxLength": 3000,
+						"maxGraphemes": 300,
+						"description": "Its title."
+					},
+					"date": {
+						"type": "string",
+						"maxLength": 10,
+						"description": "When it came out. YYYY, YYYY-MM or YYYY-MM-DD: only what is known."
+					},
+					"kind": {
+						"type": "string",
+						"maxLength": 200,
+						"maxGraphemes": 20,
+						"description": "What it is.",
+						"knownValues": [
+							"album",
+							"ep",
+							"single",
+							"track",
+							"mix",
+							"film",
+							"series",
+							"collection",
+							"object"
+						]
+					},
+					"label": {
+						"type": "string",
+						"maxLength": 1000,
+						"maxGraphemes": 100,
+						"description": "Who published it."
+					},
+					"cover": {
+						"type": "blob",
+						"accept": [
+							"image/png",
+							"image/jpeg",
+							"image/webp",
+							"image/gif",
+							"image/avif"
+						],
+						"maxSize": 5000000,
+						"description": "Its cover."
+					},
+					"coverAlt": {
+						"type": "string",
+						"maxLength": 10000,
+						"maxGraphemes": 1000,
+						"description": "What the picture shows, for those who cannot see it."
+					},
+					"about": {
+						"type": "string",
+						"maxLength": 300000,
+						"maxGraphemes": 30000,
+						"description": "About it: credits, story. Markdown."
+					},
+					"parts": {
+						"type": "array",
+						"maxLength": 200,
+						"items": {
+							"type": "ref",
+							"ref": "#part"
+						},
+						"description": "Its tracks or parts, in order."
+					},
+					"links": {
+						"type": "array",
+						"maxLength": 50,
+						"items": {
+							"type": "string",
+							"format": "uri"
+						},
+						"description": "Addresses elsewhere: a shop, a stream, a social profile. The site shows each with its name and icon."
+					},
+					"player": {
+						"type": "string",
+						"maxLength": 400,
+						"maxGraphemes": 40,
+						"description": "A Bandcamp player's number (album=123), when its page can't say."
+					},
+					"projects": {
+						"type": "array",
+						"maxLength": 50,
+						"items": {
+							"type": "string",
+							"maxLength": 1000,
+							"maxGraphemes": 100,
+							"description": ""
+						},
+						"description": "The keys of the projects it is by of this profile."
+					},
+					"translations": {
+						"type": "array",
+						"maxLength": 20,
+						"items": {
+							"type": "ref",
+							"ref": "#translation"
+						},
+						"description": "The same record in the profile's other languages."
+					}
+				}
+			}
+		},
+		"translation": {
+			"type": "object",
+			"required": [
+				"lang"
+			],
+			"description": "The fields it translates, in one more language.",
+			"properties": {
+				"lang": {
+					"type": "string",
+					"format": "language",
+					"description": "The language of these fields."
+				},
+				"title": {
+					"type": "string",
+					"maxLength": 3000,
+					"maxGraphemes": 300,
+					"description": ""
+				},
+				"coverAlt": {
+					"type": "string",
+					"maxLength": 10000,
+					"maxGraphemes": 1000,
+					"description": "What the picture shows, for those who cannot see it."
+				},
+				"about": {
+					"type": "string",
+					"maxLength": 300000,
+					"maxGraphemes": 30000,
+					"description": " Markdown."
+				}
+			}
+		},
+		"part": {
+			"type": "object",
+			"required": [
+				"title"
+			],
+			"properties": {
+				"title": {
+					"type": "string",
+					"maxLength": 3000,
+					"maxGraphemes": 300,
+					"description": ""
+				},
+				"duration": {
+					"type": "string",
+					"maxLength": 100,
+					"maxGraphemes": 10,
+					"description": "As 3:14."
+				},
+				"links": {
+					"type": "array",
+					"maxLength": 10,
+					"items": {
+						"type": "string",
+						"format": "uri"
+					},
+					"description": "Where this part plays on its own."
+				}
+			}
+		}
+	}
+}
