@@ -11,8 +11,12 @@ for (const l of lexicons) checker.add(/** @type {any} */ (l));
 /** A record type's lexicon, by its short name: `work` → com.internet4000.artist.work. */
 export const lexiconOf = (/** @type {string} */ type) => /** @type {Schema} */ (lexicons.find((l) => l.id === `${NS}.${type}`));
 
-/** What a `ref` points to, inside the type's lexicon. */
-export const refOf = (/** @type {Schema} */ lexicon, /** @type {string} */ ref) => (ref.startsWith('#') ? lexicon.defs[ref.slice(1)] : undefined);
+/** What a `ref` points to, inside the type's lexicon: `#section`, or as the checker rewrites it once loaded,
+ * `lex:com.internet4000.artist.profile#section`. */
+export const refOf = (/** @type {Schema} */ lexicon, /** @type {string} */ ref) => {
+	const [id, name] = ref.replace(/^lex:/, '').split('#');
+	return !id || id === lexicon.id ? lexicon.defs[name || 'main'] : undefined;
+};
 
 /** The fields of a record type, in their order. */
 export const fieldsOf = (/** @type {string} */ type) => lexiconOf(type).defs.main.record;

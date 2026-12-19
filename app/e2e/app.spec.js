@@ -56,7 +56,7 @@ test('the editor and the feed ask to log in; a profile shows Follow', async ({ p
 
 test('logging out forgets the account on this browser at once, even if its server never answers', async ({ page }) => {
 	await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, () => {}); // Every other server: no answer, ever.
-	await page.goto('/');
+	await page.goto('/@demo.test/records.json'); // A plain file of the app: nothing there moves the page.
 	await page.evaluate(() => {
 		localStorage.setItem('artist:did', 'did:plc:someone');
 		localStorage.setItem('artist:handle', 'someone.test');
@@ -66,7 +66,7 @@ test('logging out forgets the account on this browser at once, even if its serve
 	const nav = page.getByRole('navigation', { name: 'App' });
 	await expect(nav.getByRole('link', { name: '@someone.test' })).toBeVisible();
 	await page.getByRole('button', { name: 'Log out' }).click();
-	await expect(page).toHaveURL(/\/$/, { timeout: 5000 });
+	await expect(page).toHaveURL((url) => url.pathname === '/', { timeout: 5000 }); // Home, not /me/.
 	await expect(nav.getByRole('link', { name: 'Log in' })).toBeVisible();
 	expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('artist:') || k.includes('(sub)')))).toEqual([]);
 });
@@ -76,10 +76,17 @@ test('the editor can be tried without an account: the example page, nothing save
 	await page.getByRole('link', { name: /^Works/ }).click();
 	await page.getByRole('link', { name: /First Light/ }).click();
 	await expect(page).toHaveURL(/kind=work&key=first-light/);
-	await page.getByLabel('Title *').fill('Renamed');
+	await page.getByLabel('Title *').first().fill('Renamed'); // The work's own title; then its tracks'.
 	await expect(page.getByText('Not saved yet')).toBeVisible();
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText('Nothing is saved while trying.')).toBeVisible();
+	// A list of parts (the menu's sections) has each part's own fields, not one box.
+	await page.getByRole('link', { name: 'Profile' }).click();
+	const sections = page.getByRole('group', { name: /^Sections/ });
+	await sections.getByRole('button', { name: 'Add' }).click();
+	await expect(sections.getByLabel('Path', { exact: true }).last()).toBeVisible();
+	await expect(sections.getByRole('textbox', { name: /^Sections \d/ })).toHaveCount(0);
+	await page.goBack();
 	// Back to the list, by the address.
 	await page.goBack();
 	await expect(page.getByRole('heading', { level: 1, name: 'Works' })).toBeVisible();
