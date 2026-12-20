@@ -35,8 +35,8 @@ function translate(value, /** @type {Record<string, string>} */ words) {
 	);
 }
 
-/** Pinned: update by hand to a release at least a week old (supply chain). */
-export const SVELTIA = 'https://unpkg.com/@sveltia/cms@5.1.0/dist/sveltia-cms.js';
+/** Pinned, and kept at the latest release (evergreen): update by hand, then run the CMS's tests. */
+export const SVELTIA = 'https://unpkg.com/@sveltia/cms@5.13.0/dist/sveltia-cms.js';
 
 const links = (/** @type {string} */ label, /** @type {string} */ hint) => ({
 	name: 'links',

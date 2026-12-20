@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defineArtist, redirectsFile } from './config.js';
-import { PLAYERS, formTargets, policy } from './vite.js';
+import { PLAYERS, formTargets, playersIn, policy } from './vite.js';
 
 const url = 'https://name.gitlab.io';
 
@@ -42,5 +42,28 @@ describe('redirects', () => {
 		expect(() => defineArtist({ url, redirects: { 'old/': '/new/' } })).toThrow('redirects');
 		expect(() => defineArtist({ url, redirects: { '/old/': '//evil.example/' } })).toThrow('redirects');
 		expect(() => defineArtist({ url, redirects: { '/old/': 'http://x.example/' } })).toThrow('redirects');
+	});
+});
+
+describe('players in the policy', () => {
+	const content = {
+		'./content/records/a.json': { en: { title: 'A', links: ['https://a.bandcamp.com/album/a', 'https://www.youtube.com/watch?v=aaaaaaaaaaa'], player: 'album=1' } },
+		'./content/settings/site.json': { en: { links: ['https://www.facebook.com/someone/', 'https://www.instagram.com/someone/'] } },
+	};
+	it('are the ones the content plays, nothing else', () => {
+		expect(playersIn(content)).toEqual(['bandcamp', 'youtube']);
+		const p = policy(defineArtist({ url }), { players: playersIn(content) });
+		expect(p['frame-src']).toEqual(['self', 'https://bandcamp.com', 'https://www.youtube-nocookie.com', 'https://www.youtube.com']);
+		expect(p['script-src']).toEqual(['self', 'https://www.youtube.com']);
+		expect(p['frame-src'].join(' ')).not.toContain('facebook');
+	});
+	it('a Facebook video lets Facebook’s player in; a Bandcamp page without its player number does not', () => {
+		const players = playersIn({ './content/media/v.json': { en: { url: 'https://www.facebook.com/x/videos/1/' } }, './content/records/b.json': { en: { links: ['https://b.bandcamp.com/album/b'] } } });
+		expect(players).toEqual(['facebook']);
+		expect(policy(defineArtist({ url }), { players })['frame-src']).toEqual(['self', 'https://www.facebook.com']);
+		expect(policy(defineArtist({ url }), { players })['script-src']).toEqual(['self']);
+	});
+	it('without content, nothing plays from elsewhere', () => {
+		expect(policy(defineArtist({ url }), { players: playersIn({}) })['frame-src']).toEqual(['self']);
 	});
 });

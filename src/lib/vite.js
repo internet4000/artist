@@ -7,7 +7,7 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import adapter from '@sveltejs/adapter-static';
 import { createSite } from './site.js';
 import { images } from './images.js';
-import { SCRIPTS } from './controllers.js';
+import { link } from './providers/index.js';
 
 /** The content files, read from disk the way import.meta.glob gives them to the site. */
 export function readContent(root = 'src/content') {
@@ -19,8 +19,40 @@ export function readContent(root = 'src/content') {
 	);
 }
 
-/** The hosts embeds load from, once someone presses play. */
-export const PLAYERS = ['https://bandcamp.com', 'https://w.soundcloud.com', 'https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://open.spotify.com', 'https://www.facebook.com'];
+/** Each player: the hosts its frame loads from once someone presses play, and its remote control's script. */
+export const HOSTS = /** @type {Record<string, { frames: string[], scripts: string[] }>} */ ({
+	bandcamp: { frames: ['https://bandcamp.com'], scripts: [] },
+	soundcloud: { frames: ['https://w.soundcloud.com'], scripts: ['https://w.soundcloud.com'] },
+	youtube: { frames: ['https://www.youtube-nocookie.com', 'https://www.youtube.com'], scripts: ['https://www.youtube.com'] },
+	spotify: { frames: ['https://open.spotify.com'], scripts: [] },
+	facebook: { frames: ['https://www.facebook.com'], scripts: [] },
+	file: { frames: [], scripts: [] },
+});
+/** Every player the package has. */
+export const ALL_PLAYERS = Object.keys(HOSTS);
+/** The hosts embeds load from, once someone presses play: of every player. */
+export const PLAYERS = [...new Set(ALL_PLAYERS.flatMap((p) => HOSTS[p].frames))];
+
+/**
+ * The players a site's content uses: each address in it (a record's, a medium's, a profile's…) that plays in the page,
+ * read with the entry it is in (a Bandcamp release's player number). Whatever the content's shape.
+ * @param {Record<string, unknown>} content As readContent gives it.
+ */
+export function playersIn(content) {
+	/** @type {Set<string>} */
+	const used = new Set();
+	const walk = (/** @type {unknown} */ value, /** @type {Record<string, unknown>} */ entry) => {
+		if (typeof value === 'string') {
+			if (/^https?:\/\//.test(value) || value.startsWith('/')) {
+				const embed = link(value, /** @type {{ player?: string }} */ (entry)).embed;
+				if (embed) used.add(embed.provider);
+			}
+		} else if (Array.isArray(value)) value.forEach((v) => walk(v, entry));
+		else if (value && typeof value === 'object') Object.values(value).forEach((v) => walk(v, /** @type {Record<string, unknown>} */ (value)));
+	};
+	walk(content, {});
+	return ALL_PLAYERS.filter((p) => used.has(p));
+}
 
 /** Where forms may send: the site itself, and what it allows. @param {Pick<import('./config.js').ArtistConfig, 'forms'>} config */
 export const formTargets = (config) => ['self', ...config.forms];
@@ -29,16 +61,19 @@ export const formTargets = (config) => ['self', ...config.forms];
  * The Content Security Policy of the pages: the site itself, the players once someone presses play, visitor numbers
  * when the site turns them on, and what the site adds (`csp` in artist.config.js). Also for a site that configures
  * SvelteKit itself: `csp: { mode: 'hash', directives: policy(config) }`.
+ * Only the players the site's content uses may load: `policy(config, { players: playersIn(readContent()) })`.
  * @param {Pick<import('./config.js').ArtistConfig, 'analytics' | 'forms' | 'csp'>} config
- * @param {string[]} [account] The origin of the site's atproto account, when it has one.
+ * @param {{ account?: string[], players?: string[] }} [options] The origin of the site's atproto account, when it has one;
+ *   the players its content uses (all of them without it).
  */
-export function policy(config, account = []) {
+export function policy(config, { account = [], players = ALL_PLAYERS } = {}) {
 	const counted = config.analytics ? [config.analytics.origin] : [];
+	const hosts = players.flatMap((p) => HOSTS[p] ?? { frames: [], scripts: [] });
 	/** @type {Record<string, string[]>} */
 	const directives = {
 		'default-src': ['self'],
 		// The players' remote controls (SoundCloud, YouTube, Spotify), loaded at the first Play.
-		'script-src': ['self', ...SCRIPTS, ...counted],
+		'script-src': ['self', ...new Set(hosts.flatMap((h) => h.scripts)), ...counted],
 		'style-src': ['self', 'unsafe-inline'],
 		'img-src': ['self', 'data:', ...account],
 		// Sound and video files of the site itself, played in the browser's own player.
@@ -46,7 +81,7 @@ export function policy(config, account = []) {
 		// Visitor numbers, only when the site turns them on (`analytics`).
 		'connect-src': ['self', ...counted, ...account],
 		// The players, and the site's own pages (a theme's world drawn in a page of its own: 200ok records).
-		'frame-src': ['self', ...PLAYERS],
+		'frame-src': ['self', ...new Set(hosts.flatMap((h) => h.frames))],
 		'object-src': ['none'],
 		'base-uri': ['self'],
 		// A form sends only where the site says it may (`forms` in artist.config.js).
@@ -73,7 +108,8 @@ export function artist(config, own = {}) {
 	const kit = sveltekit({
 		adapter: adapter({ fallback: '404.html', strict: true }),
 		paths: { base, relative: false },
-		csp: /** @type {any} */ ({ mode: 'hash', directives: policy(config, account) }),
+		// Only the players the content uses; all of them for a site whose content is also read live from its account.
+		csp: /** @type {any} */ ({ mode: 'hash', directives: policy(config, { account, players: config.atproto ? ALL_PLAYERS : playersIn(content) }) }),
 		prerender: {
 			crawl: false,
 			entries: /** @type {`/${string}`[]} */ ([...site.entries(), ...(own.files ?? []), '/sitemap.xml', '/robots.txt', '/llms.txt', ...(config.atproto ? [] : ['/admin/index.html', '/admin/config.js'])]),
