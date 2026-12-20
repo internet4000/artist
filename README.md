@@ -134,6 +134,7 @@ Files in `src/content/`, one JSON per entry, written by the CMS. Translated fiel
 
 ## Commands (in a site)
 
+- `artist map`: where each kind of content is (its folder, its name in the CMS, its page, how many), and the entries that look misplaced: a band entered as an album, a profile's address as a medium, a date far from today, a translation tool's sentence left in a text. It reads only: what to move is the artist's decision. Start here, person or agent, when the content seems in the wrong place.
 - `artist build`: `artist sync`, the static build in `build/`, `404.html`, and the CMS preview (`build/admin/preview.js`). A site linked to an atproto account (`atproto` in artist.config.js) first reads it into `src/content` and `static/media/atproto` (both then ignored by git), and has no CMS: it is edited at artist.internet4000.com/edit/, and visitors' browsers show what changed since the build (docs/atproto.md).
 - `artist sync`: fetches what the pages need from Bandcamp and YouTube, once, and writes it into the content: Bandcamp's player number for a release that has only its address, a YouTube video's thumbnail (kept on the site, so visitors don't load it from YouTube).
 - `artist import-bandcamp <url>`: every release of a Bandcamp page; existing files are left alone.

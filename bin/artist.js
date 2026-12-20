@@ -9,6 +9,8 @@
 //   artist push <handle>           the site's content, as records in that atproto account (docs/atproto.md); the
 //                                  account's app password in ARTIST_APP_PASSWORD. --dry-run says what it would write
 //   artist import-atproto <handle> an account's records, as this site's content files and pictures
+//   artist map                     where each kind of content is (folder, name in the CMS, page, how many), and the
+//                                  entries that look like they are in the wrong place: for the artist or their agent
 //
 // Fetching is polite: one request at a time, a pause between them, a name that says who asks.
 import fs from 'node:fs';
@@ -21,6 +23,8 @@ import { writeImages } from '../src/lib/images.js';
 import { blobUrl, didDocument, fingerprint, layoutOf, linkedSiteOf, NS, readAccount, resolveHandle, serviceOf } from '../src/lib/atproto.js';
 import { recordsOf } from '../src/lib/records.js';
 import { redirectsFile } from '../src/lib/config.js';
+import { mapText, siteMap } from '../src/lib/map.js';
+import { cmsConfig } from '../src/lib/cms.js';
 
 const CONTENT = 'src/content';
 const MEDIA = 'static/media';
@@ -337,11 +341,24 @@ async function build(linked = false) {
 	say('built in build/.');
 }
 
+// ---- map
+/** The site's content, its CMS (as built, with the site's own words, or the package's), and what looks misplaced. */
+async function map() {
+	const config = await siteConfig();
+	const content = Object.fromEntries(
+		fs.globSync(`${CONTENT}/**/*.json`).map((file) => [`./content/${path.relative(CONTENT, file).split(path.sep).join('/')}`, JSON.parse(fs.readFileSync(file, 'utf8'))]),
+	);
+	const built = path.resolve('build/admin/config.js');
+	const cms = fs.existsSync(built) ? (await import(pathToFileURL(built).href)).default : cmsConfig(config);
+	console.log(mapText(siteMap(config, content, cms.collections)));
+}
+
 const [command, ...args] = process.argv.slice(2);
 const commands = /** @type {Record<string, () => unknown>} */ ({
 	sync,
 	'import-bandcamp': () => importBandcamp(args[0]),
 	migrate,
+	map,
 	push: () => push(args.find((a) => !a.startsWith('--')), args.includes('--dry-run')),
 	'import-atproto': () => importAtproto(args.find((a) => !a.startsWith('--')), args.includes('--force')),
 	build: async () => {
@@ -353,7 +370,7 @@ const commands = /** @type {Record<string, () => unknown>} */ ({
 	},
 });
 if (!command || !(command in commands)) {
-	console.log('Usage: artist build | artist sync | artist import-bandcamp https://name.bandcamp.com | artist migrate | artist push <handle> | artist import-atproto <handle>');
+	console.log('Usage: artist build | artist sync | artist map | artist import-bandcamp https://name.bandcamp.com | artist migrate | artist push <handle> | artist import-atproto <handle>');
 	process.exit(command ? 1 : 0);
 }
 try {
