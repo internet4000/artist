@@ -15,6 +15,7 @@
 		"bin",
 		"types",
 		"lexicons",
+		"ci",
 		"README.md"
 	],
 	"bin": {

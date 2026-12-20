@@ -26,7 +26,7 @@ Its content comes from one of two places, and shows the same:
 
 ## Make a site
 
-1. Create a GitLab project named `<group>.gitlab.io` (the site will be at `https://<group>.gitlab.io/`), and copy into it, from this repository: `src/routes/`, `src/app.html`, `src/hooks.server.js`, `src/params.js`, `src/site.js`, `static/favicon.svg`, `vite.config.js`, `tsconfig.json` (its `maxNodeModuleJsDepth` lets TypeScript read the package, which is JavaScript with JSDoc), `.gitignore`, and the `.gitlab-ci.yml` of [ketupec.gitlab.io](https://gitlab.com/ketupec/ketupec.gitlab.io) (it has no publish job).
+1. Create a GitLab project named `<group>.gitlab.io` (the site will be at `https://<group>.gitlab.io/`), and copy into it, from this repository: `src/routes/`, `src/app.html`, `src/hooks.server.js`, `src/params.js`, `src/site.js`, `static/favicon.svg`, `vite.config.js`, `tsconfig.json` (its `maxNodeModuleJsDepth` lets TypeScript read the package, which is JavaScript with JSDoc), `.gitignore`, and `ci/gitlab-ci.yml` as `.gitlab-ci.yml`: one quick job that builds and publishes, about a minute (images already made are kept between runs). Run `bun run verify` (types, browser tests) yourself before each commit of code.
 2. In `bunfig.toml`, install only versions a week old, except this package's:
 
    ```toml

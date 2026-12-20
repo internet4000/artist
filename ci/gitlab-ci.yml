@@ -1,0 +1,22 @@
+# The CI of a site made with @internet4000/artist, published on GitLab Pages: one quick job that builds
+# the default branch and publishes it. Copy it as .gitlab-ci.yml.
+# - The type check and the browser tests run where code is changed (`bun run verify`, before each
+#   commit), not here: each text saved in the CMS is a push, and a group has 400 CI minutes a month.
+# - The images' widths and sizes are kept between runs (cache): a build makes only those of new photos.
+# - A site under a folder of its group's address builds with BASE_PATH=/folder (the same as `url`).
+pages:
+  image: oven/bun:1.4.4
+  cache:
+    key: artist-images
+    paths:
+      - node_modules/.cache/artist-images
+  script:
+    - bun install --frozen-lockfile
+    - bun run build
+    - rm -rf public
+    - mv build public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
