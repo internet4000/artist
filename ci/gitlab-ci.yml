@@ -15,7 +15,9 @@ pages:
     - bun run build
     - rm -rf public
     - mv build public
+  # Only the time it takes Pages to take the site: no build is kept (4www, December 2026).
   artifacts:
+    expire_in: 1 hour
     paths:
       - public
   rules:
