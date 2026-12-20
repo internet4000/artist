@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defineArtist } from './config.js';
+import { defineArtist, redirectsFile } from './config.js';
 import { PLAYERS, formTargets, policy } from './vite.js';
 
 const url = 'https://name.gitlab.io';
@@ -30,5 +30,17 @@ describe('csp', () => {
 	it('never opens to everyone, nor a kind it doesn’t know', () => {
 		for (const address of ['*', 'https:', 'https://*.example', 'http://x.example', "'unsafe-eval'", 'unsafe-inline']) expect(() => c({ 'script-src': [address] }), address).toThrow('csp');
 		expect(() => c({ 'default-src': ['https://x.example'] })).toThrow('csp');
+	});
+});
+
+describe('redirects', () => {
+	it('lead old addresses to new ones, for good', () => {
+		expect(redirectsFile(defineArtist({ url, redirects: { '/vieille page/': '/nouvelle/', '/same/': '/same/', '/away/': 'https://elsewhere.example/' } }))).toBe('/vieille%20page/ /nouvelle/ 301\n/away/ https://elsewhere.example/ 301\n');
+		expect(redirectsFile(defineArtist({ url }))).toBe('');
+	});
+	it('only from a path of the site, to a path or https', () => {
+		expect(() => defineArtist({ url, redirects: { 'old/': '/new/' } })).toThrow('redirects');
+		expect(() => defineArtist({ url, redirects: { '/old/': '//evil.example/' } })).toThrow('redirects');
+		expect(() => defineArtist({ url, redirects: { '/old/': 'http://x.example/' } })).toThrow('redirects');
 	});
 });

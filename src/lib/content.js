@@ -205,8 +205,11 @@ export const byOrder = (/** @type {{ order: number, date: string }} */ a, /** @t
 
 /** A free page. `place`: in the menu, on the dates page (for organisers), on the contact page, in the footer (legal notice, privacy), or only at its address. */
 export function pageOf(/** @type {string} */ slug, /** @type {Data} */ p) {
+	// Its address, in no language: its file's name, or the one it is given (about/charter), letters, digits, - and /.
+	const given = String(p.path ?? '').trim().toLowerCase().replace(/^\/+|\/+$/g, '');
+	const path = /^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(given) ? given : slug;
 	const place = ['menu', 'dates', 'contact', 'footer', 'none'].includes(p.place) ? p.place : p.menu === false ? 'none' : 'menu';
-	return { slug, title: p.title ?? slug, body: html(p.body), searchTitle: p.searchTitle ?? '', description: p.description ?? '', place: /** @type {'menu' | 'dates' | 'contact' | 'footer' | 'none'} */ (place), order: Number(p.order ?? 100) };
+	return { slug, path, title: p.title ?? slug, body: html(p.body), searchTitle: p.searchTitle ?? '', description: p.description ?? '', place: /** @type {'menu' | 'dates' | 'contact' | 'footer' | 'none'} */ (place), order: Number(p.order ?? 100) };
 }
 
 /** A day as YYYY-MM-DD, in the time zone of whoever runs this (the visitor's browser, or the build). */

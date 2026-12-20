@@ -29,7 +29,7 @@ const FIELDS = /** @type {Record<string, string[]>} */ ({
 	event: ['title', 'kind', 'date', 'end', 'venue', 'city', 'country', 'url', 'projects'],
 	project: ['title', 'kind', 'tagline', 'image', 'imageAlt', 'about', 'links', 'people', 'order'],
 	person: ['title', 'instrument', 'image', 'imageAlt', 'about', 'links', 'order'],
-	page: ['title', 'body', 'place', 'order', 'searchTitle', 'description'],
+	page: ['title', 'body', 'place', 'order', 'path', 'searchTitle', 'description'],
 });
 
 const empty = (/** @type {unknown} */ v) => v === '' || v === null || v === undefined || (Array.isArray(v) && !v.length);

@@ -15,7 +15,7 @@
 	{#if artist.email}<p><a href="mailto:{artist.email}" data-cta>{ui.book}</a></p>{/if}
 	{#if data.pages.length}
 		<section aria-label={ui.forOrganisers}>
-			<ul data-links>{#each data.pages as p (p.slug)}<li><a href={href(data, p.slug)}>{p.title}</a></li>{/each}</ul>
+			<ul data-links>{#each data.pages as p (p.slug)}<li><a href={href(data, p.path)}>{p.title}</a></li>{/each}</ul>
 		</section>
 	{/if}
 	{#if artist.links.length}<section aria-label={ui.follow}><Links links={artist.links} /></section>{/if}

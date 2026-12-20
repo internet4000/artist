@@ -140,6 +140,7 @@ types = [
         'body': TEXT('Its text.'),
         'place': S('Where it is linked from.', 10, knownValues=['menu', 'dates', 'contact', 'footer', 'none']),
         'order': ORDER(),
+        'path': S('Its address, when not made from its title: about/charter.', 200),
         **{k: v for k, v in section_texts.items() if k != 'intro'},
     }, {'title': S('', 300), 'body': TEXT(''), 'searchTitle': S('', 70), 'description': S('', 300)}),
     record('follow', 'Someone whose profile they follow.', 'tid', ['subject', 'createdAt'], {

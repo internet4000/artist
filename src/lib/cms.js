@@ -238,6 +238,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 						],
 					},
 					{ name: 'order', label: 'Position', widget: 'number', value_type: 'int', required: false, hint: 'Optional: smaller comes first.' },
+					{ name: 'path', label: 'Address', widget: 'string', required: false, pattern: ['^[a-z0-9-]+(/[a-z0-9-]+)*$', 'Small letters, digits, - and /, like about/charter'], hint: 'Optional: its address on the site, if not made from its title (about/charter).' },
 					...search('the start of the text'),
 				],
 			},

@@ -23,6 +23,8 @@
  * @property {Partial<Record<CspDirective, string[]>>} [csp] What the pages may load besides what the package allows, by kind:
  *   `{ 'frame-src': ['https://www.facebook.com'], 'worker-src': ['blob:'] }`. Each is a whole https address (its host is
  *   kept), or 'self', 'blob:' or 'data:'. Never a wildcard: the policy is what keeps other sites out of the pages.
+ * @property {Record<string, string>} [redirects] Old addresses that lead to new ones, `{ '/old-page/': '/new/' }`: a
+ *   `_redirects` file (GitLab Pages, Netlify, Cloudflare), written by `artist build`. The new one is a path or https.
  * @property {{ script: string, attributes?: Record<string, string> }} [analytics] Visitor numbers, when the site wants them
  *   (off by default): the script of a cookieless service, such as Umami (`{ script: 'https://eu.umami.is/script.js',
  *   attributes: { 'data-website-id': '…' } }`). Its host is the only one added to what the pages may load and send to.
@@ -65,6 +67,18 @@ function cspOf(csp = {}) {
 	return out;
 }
 
+/** @param {ArtistOptions['redirects']} redirects */
+function redirectsOf(redirects = {}) {
+	return Object.entries(redirects).map(([from, to]) => {
+		if (!from.startsWith('/') || /[\r\n]/.test(from)) throw new Error(`artist.config.js, redirects: "${from}" must be a path of the site, like /old-page/`);
+		if ((!(to.startsWith('/') && !to.startsWith('//')) && !to.startsWith('https://')) || /\s/.test(to)) throw new Error(`artist.config.js, redirects: "${to}" must be a path, or an https address`);
+		return { from, to };
+	});
+}
+
+/** The `_redirects` file: one line per old address, moved for good (301). @param {{ redirects: { from: string, to: string }[] }} config */
+export const redirectsFile = (config) => config.redirects.filter((r) => r.from !== r.to).map((r) => `${encodeURI(r.from)} ${r.to} 301\n`).join('');
+
 /** @param {ArtistOptions} options */
 export function defineArtist(options) {
 	const locales = options.locales?.length ? options.locales : ['en'];
@@ -85,6 +99,7 @@ export function defineArtist(options) {
 		dates: options.dates ?? {},
 		forms: (options.forms ?? []).map((a) => origin(a)),
 		csp: cspOf(options.csp),
+		redirects: redirectsOf(options.redirects),
 		analytics: options.analytics ? { script: options.analytics.script, origin: origin(options.analytics.script, 'analytics'), attributes: options.analytics.attributes ?? {} } : null,
 		cms: { branch: 'main', host: 'https://gitlab.com', appId: '', ...options.cms },
 		prefix: (options.prefix ?? '').replace(/\/$/, ''),

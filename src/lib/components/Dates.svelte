@@ -43,7 +43,7 @@
 	<section>
 		<h2>{ui.forOrganisers}</h2>
 		<ul data-links>
-			{#each data.pages as p (p.slug)}<li><a href={href(data, p.slug)}>{p.title}</a></li>{/each}
+			{#each data.pages as p (p.slug)}<li><a href={href(data, p.path)}>{p.title}</a></li>{/each}
 		</ul>
 	</section>
 {/if}

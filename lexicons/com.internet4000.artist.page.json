@@ -43,6 +43,12 @@
 						"maximum": 10000,
 						"description": "Its place in lists: lower first."
 					},
+					"path": {
+						"type": "string",
+						"maxLength": 2000,
+						"maxGraphemes": 200,
+						"description": "Its address, when not made from its title: about/charter."
+					},
 					"searchTitle": {
 						"type": "string",
 						"maxLength": 700,

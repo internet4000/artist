@@ -200,3 +200,14 @@ test('a site that names no sections is a musician’s: its CMS has no Works', as
 	const names = cmsConfig(defineArtist({ url: 'https://a.example', cms: { repo: 'a/b' } })).collections.map((c) => c.name);
 	expect(names).toEqual(['records', 'events', 'media', 'pages', 'settings']);
 });
+
+test('a page may have an address of its own, in every language', () => {
+	const site = createSite(config, {
+		'./content/pages/charter.json': { en: { title: 'Charter', path: '/about/charter/', place: 'footer' }, de: { title: 'Charta' } },
+		'./content/pages/odd.json': { en: { title: 'Odd', path: '../Up Here' } },
+	});
+	expect(site.page('de', 'about/charter')).toMatchObject({ view: 'page', page: { title: 'Charta', path: 'about/charter' } });
+	expect(site.layout('en').legal).toEqual([{ path: 'about/charter', label: 'Charter' }]);
+	expect(site.entries()).toEqual(expect.arrayContaining(['/about/charter/', '/de/about/charter/', '/odd/']));
+	expect(() => site.page('en', 'charter')).toThrow();
+});

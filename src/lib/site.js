@@ -63,7 +63,7 @@ export function createSite(config, files, own = {}) {
 	const pages = (/** @type {string} */ locale) =>
 		each('pages', locale)
 			.map(({ slug, data }) => pageOf(slug, data))
-			.filter((p) => !reserved().includes(p.slug))
+			.filter((p) => !reserved().includes(p.path))
 			.sort((a, b) => a.order - b.order);
 
 	// ---- Sections: which exist, at which address. An empty section has no page.
@@ -99,7 +99,7 @@ export function createSite(config, files, own = {}) {
 			...(s.includes('projects') ? projects(defaultLocale).map((p) => `${at('projects')}/${p.slug}`) : []),
 			...people(defaultLocale).map((m) => `${at('musicians')}/${m.slug}`),
 			'not-found',
-			...pages(defaultLocale).map((p) => p.slug),
+			...pages(defaultLocale).map((p) => p.path),
 			...(own.paths?.() ?? []),
 		];
 	}
@@ -119,7 +119,7 @@ export function createSite(config, files, own = {}) {
 			...shown().map((name) => ({ section: name, path: at(name), label: label[name] })),
 			...pages(locale)
 				.filter((p) => p.place === 'menu')
-				.map((p) => ({ section: /** @type {const} */ ('page'), path: p.slug, label: p.title })),
+				.map((p) => ({ section: /** @type {const} */ ('page'), path: p.path, label: p.title })),
 		];
 		// In the music page's order: its groups (albums, singles…), newest first in each.
 		const playing = shown().includes('music') ? groups(releases(locale)).flatMap((g) => g.items) : [];
@@ -142,7 +142,7 @@ export function createSite(config, files, own = {}) {
 			/** Visitor numbers' script, when the site turns them on (`analytics` in artist.config.js), as an HTML tag. */
 			analytics: config.analytics ? scriptTag(config.analytics) : '',
 			/** The pages in the footer: legal notice, privacy. */
-			legal: pages(locale).filter((p) => p.place === 'footer').map((p) => ({ path: p.slug, label: p.title })),
+			legal: pages(locale).filter((p) => p.place === 'footer').map((p) => ({ path: p.path, label: p.title })),
 			next: config.next,
 			musicView: config.musicView,
 			/** Where the site's account is, for visitors' browsers to show what changed since the build (null without one). */
@@ -241,7 +241,7 @@ export function createSite(config, files, own = {}) {
 		if (is('contact')) return { view: /** @type {const} */ ('contact'), path: clean, text: texts.contact, pages: pages(locale).filter((p) => p.place === 'contact') };
 		// Built once, then copied to 404.html (artist build), which GitLab Pages serves for unknown addresses.
 		if (clean === 'not-found') return { view: /** @type {const} */ ('notfound'), path: clean, text: { intro: '', description: '', searchTitle: '' } };
-		const free = pages(locale).find((p) => p.slug === clean);
+		const free = pages(locale).find((p) => p.path === clean);
 		if (free) return { view: /** @type {const} */ ('page'), path: clean, text: { intro: '', description: '', searchTitle: '' }, page: free };
 		error(404, 'Not found');
 	}

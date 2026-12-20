@@ -20,6 +20,7 @@ import { youtubeId } from '../src/lib/providers/youtube.js';
 import { writeImages } from '../src/lib/images.js';
 import { blobUrl, didDocument, fingerprint, layoutOf, linkedSiteOf, NS, readAccount, resolveHandle, serviceOf } from '../src/lib/atproto.js';
 import { recordsOf } from '../src/lib/records.js';
+import { redirectsFile } from '../src/lib/config.js';
 
 const CONTENT = 'src/content';
 const MEDIA = 'static/media';
@@ -322,6 +323,9 @@ async function build(linked = false) {
 	if (vite.status !== 0) process.exit(vite.status ?? 1);
 	// GitLab Pages serves 404.html for addresses that don't exist.
 	fs.copyFileSync('build/not-found/index.html', 'build/404.html');
+	// Old addresses that lead to new ones (redirects in artist.config.js).
+	const moved = redirectsFile(await siteConfig());
+	if (moved) for (const dir of ['build', '.svelte-kit/output/client']) fs.writeFileSync(`${dir}/_redirects`, moved);
 	// vite preview serves SvelteKit's output, not build/: what's added to one goes to the other too.
 	say(`${await writeImages(['build', '.svelte-kit/output/client'])} image files.`);
 	if (linked) return say('built in build/.');
