@@ -19,6 +19,7 @@
 	"nowPlaying": "Now playing",
 	"openPlayer": "Open player",
 	"closePlayer": "Close player",
+	"stopPlayer": "Stop and close the player",
 	"previous": "Previous",
 	"next": "Next",
 	"shuffle": "Shuffle",

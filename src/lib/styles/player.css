@@ -5,13 +5,14 @@
 	/* The bar, and the panel it opens into: upward (the frame's row grows, the page above gets shorter),
 	   or on wide screens to the right (the page gets narrower). Nothing covers the page. */
 	artist-player { display: grid; overflow: hidden; }
-	artist-player [data-bar] { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem; align-items: stretch; min-height: 3.5rem; }
+	/* Play, what plays (it opens the panel), open/close, and stop (×): a theme's grid of three columns still gets the fourth. */
+	artist-player [data-bar] { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) 3.5rem 3.5rem; grid-auto-flow: column; grid-auto-columns: 3.5rem; align-items: stretch; min-height: 3.5rem; }
 	artist-player[data-open] [data-bar] { border-top: 1px solid var(--chrome-border); }
 	[data-bar] > button { display: grid; place-items: center; min-width: 0; border: 0; background: none; color: inherit; cursor: pointer; }
 	[data-bar] > button:first-child { border-right: 1px solid var(--chrome-border); }
-	[data-bar] > button[data-open] { border-left: 1px solid var(--chrome-border); }
+	[data-bar] > button:is([data-open], [data-stop]) { border-left: 1px solid var(--chrome-border); }
 	[data-bar] > button svg { width: 1.05rem; fill: currentColor; }
-	[data-bar] > button[data-open] svg { fill: none; stroke: currentColor; stroke-width: 2; }
+	[data-bar] > button:is([data-open], [data-stop]) svg { fill: none; stroke: currentColor; stroke-width: 2; }
 	[data-bar] > [data-summary] { display: flex; justify-content: flex-start; align-items: center; gap: var(--space-m); padding-inline: 0.6rem 1.25rem; text-align: left; }
 	[data-summary] > img { flex: none; width: 2.5rem; height: 2.5rem; border-radius: calc(var(--radius-s) * 0.75); object-fit: cover; }
 	[data-summary] > span { display: flex; flex: 1; justify-content: space-between; align-items: center; gap: var(--space-m); min-width: 0; }

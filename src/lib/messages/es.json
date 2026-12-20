@@ -19,6 +19,7 @@
 	"nowPlaying": "Sonando",
 	"openPlayer": "Abrir el reproductor",
 	"closePlayer": "Cerrar el reproductor",
+	"stopPlayer": "Detener y cerrar el reproductor",
 	"previous": "Anterior",
 	"next": "Siguiente",
 	"shuffle": "Aleatorio",

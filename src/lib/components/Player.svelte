@@ -4,7 +4,7 @@
 	// into a panel with the provider's player on top, the queue (every release that can play, in the music
 	// page's groups), which scrolls between, and shuffle, previous and next at the bottom: upward, or to the right of the page on wide screens (base.css).
 	// The page gets shorter or narrower: nothing covers it.
-	// Nothing is loaded from a provider before the first press of Play. Play buttons written as HTML play it too
+	// Nothing is loaded from a provider before the first press of Play. Its × stops it and takes it away. Play buttons written as HTML play it too
 	// (data-artist-play, player.svelte.js).
 	import Img from './Img.svelte';
 	import { onMount, tick } from 'svelte';
@@ -23,7 +23,13 @@
 	const current = $derived(player.current);
 	const kind = (/** @type {string | undefined} */ k) => (k && k in ui ? ui[/** @type {keyof typeof ui} */ (k)] : (k ?? ''));
 
+	/** What was pressed to play, outside the player: the focus goes back to it when the player is closed. */
+	/** @type {HTMLElement | null} */
+	let opener = null;
+
 	async function load(/** @type {import('../player.svelte.js').Playing} */ item) {
+		const pressed = /** @type {HTMLElement | null} */ (document.activeElement);
+		if (pressed && pressed !== document.body && !pressed.closest('artist-player')) opener = pressed;
 		const ticket = ++loading;
 		controller?.destroy();
 		controller = null;
@@ -90,6 +96,22 @@
 			added.disconnect();
 		};
 	};
+
+	/** Stops what plays, removes its player (nothing keeps loading) and the bar, until the next Play. */
+	async function stop() {
+		loading++;
+		controller?.destroy();
+		controller = null;
+		player.current = null;
+		player.status = 'idle';
+		player.position = 0;
+		player.duration = 0;
+		player.open = false;
+		await tick();
+		const back = opener?.isConnected ? opener : /** @type {HTMLElement | null} */ (document.querySelector('main'));
+		back?.focus({ preventScroll: true });
+		opener = null;
+	}
 
 	const open = () => (player.open = true);
 	const close = () => (player.open = false);
@@ -198,6 +220,9 @@
 			</button>
 			<button type="button" onclick={() => (player.open ? close() : open())} aria-label={player.open ? ui.closePlayer : ui.openPlayer} aria-controls="player-panel" aria-expanded={player.open} data-open>
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d={player.open ? 'm6.5 10 5.5 5.5 5.5-5.5' : 'm6.5 14 5.5-5.5 5.5 5.5'} /></svg>
+			</button>
+			<button type="button" onclick={stop} aria-label={ui.stopPlayer} data-stop>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" /></svg>
 			</button>
 		</div>
 		<span aria-hidden="true" style:--progress={progress}></span>

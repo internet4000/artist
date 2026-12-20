@@ -19,6 +19,7 @@
 	"nowPlaying": "En cours de lecture",
 	"openPlayer": "Ouvrir le lecteur",
 	"closePlayer": "Fermer le lecteur",
+	"stopPlayer": "Arrêter et fermer le lecteur",
 	"previous": "Précédent",
 	"next": "Suivant",
 	"shuffle": "Lecture aléatoire",

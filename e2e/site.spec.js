@@ -226,6 +226,27 @@ test('on a short screen, a player taller than its place can be scrolled from the
 	expect(await qualityProblems(page)).toEqual([]);
 });
 
+test('the player closes with its ×: what played stops and is removed, the focus goes back, and Play brings it again', async ({ page }) => {
+	await page.goto('/music/first-light/');
+	const play = page.getByRole('button', { name: 'Play: First Light' });
+	await play.click();
+	const bar = page.getByRole('region', { name: 'Player' });
+	await expect(page.locator('artist-embed iframe')).toHaveCount(1);
+	await bar.getByRole('button', { name: 'Open player' }).click();
+	await bar.getByRole('button', { name: 'Stop and close the player' }).click();
+	await expect(page.locator('artist-player')).toHaveCount(0);
+	await expect(page.locator('artist-embed iframe')).toHaveCount(0);
+	await expect(play).toBeFocused();
+	await expect(play).toHaveAttribute('aria-pressed', 'false');
+	await play.click();
+	await expect(bar.getByRole('button', { name: 'Pause' }).first()).toBeVisible();
+	await expect(page.locator('artist-embed iframe')).toHaveCount(1);
+	// From the keyboard too.
+	await bar.getByRole('button', { name: 'Stop and close the player' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(page.locator('artist-player')).toHaveCount(0);
+});
+
 test('the music page ends with the profiles that play as a whole, in the same player', async ({ page }) => {
 	await page.goto('/music/');
 	const profile = page.locator('main button[data-wide]').first();
