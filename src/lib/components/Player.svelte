@@ -4,10 +4,11 @@
 	// into a panel with the provider's player on top, the queue (every release that can play, in the music
 	// page's groups), which scrolls between, and shuffle, previous and next at the bottom: upward, or to the right of the page on wide screens (base.css).
 	// The page gets shorter or narrower: nothing covers it.
-	// Nothing is loaded from a provider before the first press of Play.
+	// Nothing is loaded from a provider before the first press of Play. Play buttons written as HTML play it too
+	// (data-artist-play, player.svelte.js).
 	import Img from './Img.svelte';
 	import { onMount, tick } from 'svelte';
-	import { player, attach, toggle, step, clock, isCurrent } from '../player.svelte.js';
+	import { player, attach, toggle, step, clock, isCurrent, playFrom, markButtons } from '../player.svelte.js';
 	import { controllerFor, plain, providerNames } from '../controllers.js';
 
 	/** @type {{ ui: import('../i18n.js').Messages, queue: import('../player.svelte.js').Playing[], name: string }} */
@@ -78,7 +79,30 @@
 	onMount(() => {
 		if (!player.queue.length) player.queue = queue;
 		// Without remote control, the bar's button shows the provider's player, which plays from its own button.
-		return attach({ load, play: () => (player.remote ? controller?.play() : open()), pause: () => controller?.pause() });
+		const press = (/** @type {MouseEvent} */ e) => playFrom(e, queue);
+		document.addEventListener('click', press);
+		// The HTML play buttons of each new page say what plays too.
+		let marking = false;
+		const changed = new MutationObserver(() => {
+			if (marking) return;
+			marking = true;
+			requestAnimationFrame(() => {
+				marking = false;
+				markButtons(document, queue);
+			});
+		});
+		changed.observe(document.body, { childList: true, subtree: true });
+		const detach = attach({ load, play: () => (player.remote ? controller?.play() : open()), pause: () => controller?.pause() });
+		return () => {
+			document.removeEventListener('click', press);
+			changed.disconnect();
+			detach();
+		};
+	});
+	// The HTML play buttons say what plays.
+	$effect(() => {
+		void [player.current, player.status];
+		markButtons(document, queue);
 	});
 
 	const playing = $derived(player.status === 'playing');

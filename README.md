@@ -79,7 +79,7 @@ export default {
 };
 ```
 
-A `Frame` gets `{ data, path, current, page }`: the layout's data (artist, `nav`, `ui`, `queue`…), the page's path, `current(path)` (is this menu entry the page?) and the page to render (`{@render page()}`, in its `<main id="content">`). It may keep the package's player: `import { Player } from '@internet4000/artist'`, `<Player ui={data.ui} queue={data.queue} name={data.artist.name} />`.
+A `Frame` gets `{ data, path, current, page }`: the layout's data (artist, `nav`, `ui`, `queue`…), the page's path, `current(path)` (is this menu entry the page?) and the page to render (`{@render page()}`, in its `<main id="content">`). It may keep the package's player: `import { Player } from '@internet4000/artist'`, `<Player ui={data.ui} queue={data.queue} name={data.artist.name} />`. A site with a layout and pages of its own can use it too: `import '@internet4000/artist/styles/player.css'` (the player's styles alone, which it places and colours with the tokens), and play buttons written as HTML, `<a href="https://www.youtube.com/watch?v=…" role="button" data-artist-play="slug">`: pressed, it plays that entry of `queue`; without JavaScript the link opens it. They get `data-current`, and `aria-pressed` while it plays.
 
 and in `src/routes/[[lang=locale]]/+layout.svelte`: `import theme from '../../theme.js'` and `<Layout {data} {theme}>`.
 

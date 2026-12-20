@@ -189,6 +189,29 @@ test('the player is not there until something plays', async ({ page }) => {
 	await expect(page.locator('artist-player')).toBeVisible();
 });
 
+test('a play button written as HTML plays its entry of the queue, and says when it plays', async ({ page }) => {
+	await page.goto('/music/first-light/');
+	await page.waitForLoadState('networkidle');
+	// As a site whose pages are its own HTML writes it: a link to the release, with the slug of its entry of the queue.
+	await page.evaluate(() => {
+		const a = Object.assign(document.createElement('a'), { href: 'https://soundcloud.com/x/first-light', textContent: 'Écouter' });
+		a.setAttribute('role', 'button');
+		a.setAttribute('data-artist-play', 'first-light');
+		document.querySelector('main')?.append(a);
+	});
+	const button = page.getByRole('button', { name: 'Écouter' });
+	await expect(page.locator('artist-player')).toHaveCount(0);
+	await button.click();
+	await expect(page).toHaveURL(/\/music\/first-light\/$/);
+	const bar = page.getByRole('region', { name: 'Player' });
+	await expect(bar).toContainText('First Light');
+	await expect(button).toHaveAttribute('aria-pressed', 'true');
+	await expect(button).toHaveAttribute('data-current', '');
+	await button.click();
+	await expect(button).toHaveAttribute('aria-pressed', 'false');
+	await expect(bar.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+});
+
 test('the music page ends with the profiles that play as a whole, in the same player', async ({ page }) => {
 	await page.goto('/music/');
 	const profile = page.locator('main button[data-wide]').first();

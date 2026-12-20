@@ -53,3 +53,29 @@ export function step(/** @type {1 | -1} */ delta) {
 /** 0:00 */
 export const clock = (/** @type {number} */ seconds) =>
 	Number.isFinite(seconds) && seconds > 0 ? `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}` : '0:00';
+
+// Play buttons written as HTML, for a site whose pages are HTML of its own: an element with data-artist-play="slug"
+// plays that entry of the queue (the Player listens). A link still opens it where it is without JavaScript, or
+// pressed with a modifier key. Each says what plays: data-current, and aria-pressed when it's a button.
+export const PLAY = 'data-artist-play';
+const find = (/** @type {string | null} */ slug, /** @type {Playing[]} */ also = []) => [...player.queue, ...also].find((q) => q.slug === slug);
+
+/** A click on the page: plays what an HTML play button names. */
+export function playFrom(/** @type {MouseEvent} */ event, /** @type {Playing[]} */ queue = []) {
+	if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+	const button = /** @type {Element | null} */ (event.target)?.closest?.(`[${PLAY}]`);
+	const item = button && find(button.getAttribute(PLAY), queue);
+	if (!item) return;
+	event.preventDefault();
+	toggle(item);
+}
+
+/** Marks the HTML play buttons of the page with what plays. */
+export function markButtons(/** @type {ParentNode} */ root = document, /** @type {Playing[]} */ queue = []) {
+	for (const button of root.querySelectorAll(`[${PLAY}]`)) {
+		const item = find(button.getAttribute(PLAY), queue);
+		const current = Boolean(item && isCurrent(item));
+		button.toggleAttribute('data-current', current);
+		if (button.localName === 'button' || button.getAttribute('role') === 'button') button.setAttribute('aria-pressed', String(current && player.status === 'playing'));
+	}
+}
