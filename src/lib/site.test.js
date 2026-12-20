@@ -50,6 +50,21 @@ test('projects: a page each, with the records, media and dates that name them; n
 	expect(createSite(defineArtist({ url: 'https://a.example' }), content).entries().some((e) => e.includes('projects'))).toBe(false);
 });
 
+test('the music page names the bands it can be narrowed to: those with records or media there, none without projects', () => {
+	const content = {
+		'./content/projects/duo.json': { en: { title: 'Duo' } },
+		'./content/projects/band.json': { en: { title: 'Band', order: 1 } },
+		'./content/projects/quiet.json': { en: { title: 'Quiet' } },
+		'./content/records/a.json': { en: { title: 'A', date: '2024-01-01', projects: ['band'] } },
+		'./content/records/own.json': { en: { title: 'Own', date: '2023-01-01' } },
+		'./content/media/v.json': { en: { title: 'V', url: 'https://www.youtube.com/watch?v=bbbbbbbbbbb', projects: ['duo'] } },
+	};
+	const music = createSite(defineArtist({ url: 'https://a.example', sections: ['projects', 'music'] }), content).page('en', 'music/');
+	expect(music?.view === 'music' && music.bands).toEqual([{ slug: 'band', title: 'Band' }, { slug: 'duo', title: 'Duo' }]);
+	const alone = createSite(defineArtist({ url: 'https://a.example', sections: ['music'] }), content).page('en', 'music/');
+	expect(alone?.view === 'music' && alone.bands).toEqual([]);
+});
+
 test('the CMS has projects only on a site that has them', async () => {
 	const { cmsConfig } = await import('./cms.js');
 	const names = (/** @type {any} */ c) => c.collections.map((/** @type {any} */ x) => x.name);

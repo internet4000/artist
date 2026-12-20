@@ -115,6 +115,10 @@
 	nav[data-views] { display: inline-flex; width: fit-content; border: 1px solid var(--chrome-border); border-radius: var(--radius); overflow: hidden; background: var(--chrome); }
 	nav[data-views] a { display: inline-grid; place-items: center; min-height: var(--touch); padding-inline: 0.9rem; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
 	nav[data-views] a:is(:hover, :focus-visible, [aria-current]) { background: var(--highlight); color: var(--on-highlight); }
+	/* An artist's bands, to narrow the music page to one: under the title, wrapping. */
+	nav[data-bands] { display: flex; flex-wrap: wrap; gap: 0.4rem; flex-basis: 100%; order: 2; }
+	nav[data-bands] a { display: inline-grid; place-items: center; min-height: var(--touch); padding-inline: 0.9rem; border: 1px solid var(--chrome-border); border-radius: var(--radius); background: var(--chrome); font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+	nav[data-bands] a:is(:hover, :focus-visible, [aria-current]) { background: var(--highlight); color: var(--on-highlight); }
 	main > header:has(> nav[data-views]) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem var(--space-m); }
 	main > header:has(> nav[data-views]) > h1 { white-space: nowrap; }
 	main > header:has(> nav[data-views]) > p { order: 1; flex-basis: 100%; max-width: none; padding-right: max(0px, 100% - var(--measure)); }

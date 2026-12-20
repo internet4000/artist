@@ -258,7 +258,13 @@ export function createSite(config, files, own = {}) {
 				return { view: /** @type {const} */ ('musician'), path: clean, text: texts.musicians, musician, projects: theirs };
 			}
 		}
-		if (is('music')) return { view: /** @type {const} */ ('music'), path: clean, text: texts.music, groups: groups(releases(locale)), media: media(locale) };
+		if (is('music')) {
+			const all = releases(locale);
+			const shownMedia = media(locale);
+			// An artist who plays in several bands: the page can be narrowed to one of them (those with something here).
+			const bands = projects(locale).filter((p) => all.some((r) => r.projects.includes(p.slug)) || shownMedia.some((m) => m.projects.includes(p.slug))).map((p) => ({ slug: p.slug, title: p.title }));
+			return { view: /** @type {const} */ ('music'), path: clean, text: texts.music, groups: groups(all), media: shownMedia, bands };
+		}
 		if (s.includes('music') && clean.startsWith(`${at('music')}/`)) {
 			const slug = clean.slice(at('music').length + 1);
 			const all = releases(locale);
