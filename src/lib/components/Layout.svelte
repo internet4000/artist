@@ -1,7 +1,7 @@
 <script>
 	// The frame of every page: the name and the menu on top, the page in between, then the player bar and
 	// the footer (languages, profiles). A site's theme (src/theme.js) can add a background behind the frame
-	// and its own icons.
+	// and its own icons, or bring its own frame (`Frame`: a sidebar, a logo, a menu of its own) around the page.
 	import { page } from '$app/state';
 	import { setContext } from 'svelte';
 	import '../styles/tokens.css';
@@ -27,6 +27,7 @@
 	const path = $derived(given ?? /** @type {string} */ (page.data.path ?? ''));
 	const current = (/** @type {string} */ item) => (item === '' ? path === '' : path === item || path.startsWith(`${item}/`));
 	const Background = $derived(theme.Background);
+	const Frame = $derived(theme.Frame);
 	const { artist, ui } = $derived(shown);
 	// The page's language, also after moving to another one without reloading (the server wrote the first).
 	$effect(() => {
@@ -55,6 +56,10 @@
 <!-- Visitor numbers, only when the site turns them on (analytics in artist.config.js). -->
 <svelte:head>{#if shown.analytics}{@html shown.analytics}{/if}</svelte:head>
 
+{#if Frame}
+	<!-- The site's own frame: the same data, the page's path, whether a menu entry is the current page, and the page. -->
+	<Frame data={shown} {path} {current} page={children} />
+{:else}
 <a href="#content" data-skip>{ui.skipToContent}</a>
 {#if Background}<Background />{/if}
 
@@ -102,3 +107,4 @@
 
 	{#each ['header', 'main', 'player', 'footer'] as of (of)}<artist-line data-of={of} aria-hidden="true"></artist-line>{/each}
 </artist-frame>
+{/if}

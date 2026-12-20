@@ -72,8 +72,11 @@ import Garden from './Garden.svelte';
 export default {
 	Background: Garden, // drawn behind the frame
 	icons: { residentadvisor: '<svg viewBox="0 0 24 24">…</svg>' }, // icons Simple Icons doesn't have
+	// Frame: Sidebar, // a frame of its own instead of the package's name, menu, player and footer
 };
 ```
+
+A `Frame` gets `{ data, path, current, page }`: the layout's data (artist, `nav`, `ui`, `queue`…), the page's path, `current(path)` (is this menu entry the page?) and the page to render (`{@render page()}`, in its `<main id="content">`). It may keep the package's player: `import { Player } from '@internet4000/artist'`, `<Player ui={data.ui} queue={data.queue} name={data.artist.name} />`.
 
 and in `src/routes/[[lang=locale]]/+layout.svelte`: `import theme from '../../theme.js'` and `<Layout {data} {theme}>`.
 
