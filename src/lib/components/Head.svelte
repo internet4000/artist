@@ -46,7 +46,9 @@
 			case 'musicians': return { title: ui.musicians };
 			case 'musician': {
 				const m = data.musician;
-				return { title: m.title, description: describe(`${m.title}${m.instrument ? `, ${m.instrument}` : ''}`, m.about, artist.name), image: m.image };
+				// Without a text of their own, the projects they play in say enough, then whose site it is.
+				const playsIn = data.projects.length ? `${ui.playsIn} ${data.projects.map((p) => p.title).join(', ')}` : '';
+				return { title: m.title, description: describe(`${m.title}${m.instrument ? `, ${m.instrument}` : ''}`, m.about, [playsIn, [artist.name, summary].filter(Boolean).join(', ')].filter(Boolean).join('. ')), image: m.image };
 			}
 			case 'music': return { title: data.groups.length ? ui.music : ui.media };
 			case 'dates': return { title: ui.dates };
