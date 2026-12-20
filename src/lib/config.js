@@ -33,8 +33,10 @@
  * @property {string} [atproto] An atproto account whose records are this site's content (its handle or DID), instead of
  *   files: read at each build, and again by visitors' browsers, which show what changed since. It is edited where the
  *   account is (artist.internet4000.com/edit/); the CMS is then not built. Its languages stay here.
- * @property {{ repo: string, branch?: string, appId?: string, host?: string }} [cms] Where Sveltia CMS saves:
- *   the GitLab project (group/project), its branch, the OAuth application's id, and the GitLab host (gitlab.com by default).
+ * @property {{ repo: string, branch?: string, appId?: string, host?: string, locale?: string, widgets?: string }} [cms] Where Sveltia CMS saves:
+ *   the GitLab project (group/project), its branch, the OAuth application's id, and the GitLab host (gitlab.com by default);
+ *   the language it speaks (en, fr, de, es), by default the site's first one when it is among them, else English;
+ *   and the site's own widgets: a module in static/admin/ (`widgets: 'venue.js'`) whose default export is given `CMS` to register them.
  */
 
 /** @typedef {'script-src' | 'style-src' | 'img-src' | 'media-src' | 'font-src' | 'connect-src' | 'frame-src' | 'worker-src'} CspDirective */

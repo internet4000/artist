@@ -22,7 +22,7 @@ Its content comes from one of two places, and shows the same:
 - **For search engines and agents**: canonical and hreflang links, sitemap.xml, robots.txt, llms.txt.
 - **Small movements**: the frame closes around the page at the first load, each page's parts rise into place, a site's background changes colour from page to page; none of it for visitors who ask for less motion (`--enter`, `--stagger`, `--veil-duration`).
 - **Light images**: artists upload photos as they are; the build makes each in several widths (WebP), so a phone downloads a small one, and a blurred stand-in shows until it's there, then sharpens into it. A site's own components can use it: `import Img from '@internet4000/artist/Img.svelte'`. What's on screen first loads first, the rest when scrolled to.
-- **The CMS** at `/admin/`, generated from the site's languages: Music, Dates, Videos, Pages, Settings (the artist, their profiles, colours, each page's introduction, and every interface word). Its preview pane shows the entry as the site will: the same components, in the site's frame and theme.
+- **The CMS** at `/admin/`, generated from the site's languages: Music, Dates, Videos, Pages, Settings (the artist, their profiles, colours, each page's introduction, and every interface word). Its preview pane shows the entry as the site will: the same components, in the site's frame and theme. It speaks the site's first language when that is English, French, German or Spanish (or `cms.locale`); its thin route passes the config: `cmsPage(config)`.
 
 ## Make a site
 

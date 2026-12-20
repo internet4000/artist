@@ -2,6 +2,38 @@
 // Served at /admin/ (index.html) and /admin/config.js by two thin routes in the site.
 // Fields that are translated say `i18n: true`; the rest are written once, in the default language.
 import { keys, messages } from './i18n.js';
+import fr from './messages/cms/fr.json' with { type: 'json' };
+import de from './messages/cms/de.json' with { type: 'json' };
+import es from './messages/cms/es.json' with { type: 'json' };
+
+/** The languages the CMS speaks: its labels and hints, written in English here, and their translations. */
+const WORDS = /** @type {Record<string, Record<string, string>>} */ ({ en: {}, fr, de, es });
+export const CMS_LOCALES = Object.keys(WORDS);
+
+/** The CMS's language: the one the config says (cms.locale), else the site's first, when the CMS speaks it; else English. */
+export const cmsLocale = (/** @type {Pick<import('./config.js').ArtistConfig, 'cms' | 'defaultLocale'>} */ config) =>
+	[config.cms.locale, config.defaultLocale].find((l) => l && l in WORDS) ?? 'en';
+
+/** A language's CMS words: its own, and the interface's (Projects, Tour…) by their English wording. */
+const wordsOf = (/** @type {string} */ lang) => {
+	const ui = messages(lang);
+	return { ...Object.fromEntries(Object.entries(messages('en')).map(([key, english]) => [english, ui[/** @type {keyof typeof ui} */ (key)]])), ...WORDS[lang] };
+};
+
+/** The config with its labels, hints, descriptions and patterns' messages in a language. @template T @param {T} value @returns {T} */
+function translate(value, /** @type {Record<string, string>} */ words) {
+	if (Array.isArray(value)) return /** @type {T} */ (value.map((v) => translate(v, words)));
+	if (!value || typeof value !== 'object') return value;
+	return /** @type {T} */ (
+		Object.fromEntries(
+			Object.entries(value).map(([key, v]) => {
+				if (['label', 'label_singular', 'hint', 'description'].includes(key) && typeof v === 'string') return [key, words[v] ?? v];
+				if (key === 'pattern' && Array.isArray(v) && typeof v[1] === 'string') return [key, [v[0], words[v[1]] ?? v[1]]];
+				return [key, translate(v, words)];
+			}),
+		)
+	);
+}
 
 /** Pinned: update by hand to a release at least a week old (supply chain). */
 export const SVELTIA = 'https://unpkg.com/@sveltia/cms@5.1.0/dist/sveltia-cms.js';
@@ -28,9 +60,11 @@ const date = { name: 'date', label: 'Date', widget: 'datetime', time_format: fal
 /** The Sveltia config for a site. */
 export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ config) {
 	const { cms, locales, defaultLocale } = config;
+	const lang = cmsLocale(config);
 	const media = (/** @type {string} */ name) => ({ media_folder: `/static/media/${name}/{{filename}}`, public_folder: `/media/${name}/{{filename}}` });
 	const folder = (/** @type {string} */ name) => ({ folder: `src/content/${name}`, extension: 'json', format: 'json', create: true, i18n: true });
-	const en = messages('en');
+	// The interface's words, as the site says them in the CMS's language (their own translations).
+	const en = messages(lang);
 	// Projects (bands, line-ups, aliases), only on a site that has them (sections: 'projects').
 	const hasProjects = config.sections.includes('projects');
 	// A musician's site has records and media; an artist's has works. Each CMS shows only what its site uses, in its words.
@@ -126,7 +160,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 			{ name: 'order', label: 'Position', widget: 'number', value_type: 'int', required: false, hint: 'Optional: smaller comes first; without it, the newest first.' },
 		],
 	};
-	return {
+	return translate({
 		load_config_file: false,
 		backend: {
 			name: 'gitlab',
@@ -332,24 +366,30 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 				],
 			},
 		],
-	};
+	}, lang === 'en' ? {} : wordsOf(lang));
 }
 
-/** /admin/index.html: Sveltia, then the config; ?test=true edits a throwaway copy in the browser. */
-export const cmsPage = () => `<!doctype html>
-<html lang="en">
+const TITLES = /** @type {Record<string, string>} */ ({ en: 'Edit the site', fr: 'Modifier le site', de: 'Website bearbeiten', es: 'Editar el sitio' });
+
+/** /admin/index.html: Sveltia, then the config; ?test=true edits a throwaway copy in the browser. In the CMS's language, given the config. */
+export const cmsPage = (/** @type {Pick<import('./config.js').ArtistConfig, 'cms' | 'defaultLocale'> | undefined} */ config = undefined) => {
+	const lang = config ? cmsLocale(config) : 'en';
+	// The site's own fields' widgets (cms.widgets: a module of static/admin/ that registers them).
+	const widgets = config?.cms.widgets ? `\n\t\t\t(await import(${JSON.stringify(`./${config.cms.widgets.replace(/^\.?\//, '')}`)})).default(CMS);` : '';
+	return `<!doctype html>
+<html lang="${lang}">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="robots" content="noindex" />
-		<title>Edit the site</title>
+		<title>${TITLES[lang]}</title>
 	</head>
 	<body>
 		<script>window.CMS_MANUAL_INIT = true;</script>
 		<script src="${SVELTIA}"></script>
 		<script type="module">
 			import config from './config.js';
-			if (new URLSearchParams(location.search).has('test')) config.backend = { name: 'test-repo' };
+			if (new URLSearchParams(location.search).has('test')) config.backend = { name: 'test-repo' };${widgets}
 			// The preview: the site's own pages, with the entry being edited (built by artist build).
 			await import('./preview.js').catch(() => console.info('No preview: run artist build.'));
 			CMS.init({ config });
@@ -357,3 +397,4 @@ export const cmsPage = () => `<!doctype html>
 	</body>
 </html>
 `;
+};
