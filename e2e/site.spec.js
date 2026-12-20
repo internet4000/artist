@@ -219,6 +219,14 @@ test.describe('with motion', () => {
 		const hidden = await page.locator('artist-frame *').evaluateAll((all) => all.filter((e) => getComputedStyle(e).opacity !== '1' || getComputedStyle(e).translate !== 'none').map((e) => e.outerHTML.slice(0, 120)));
 		expect(hidden).toEqual([]);
 	});
+	test('a photo’s blur is never animated (Firefox draws it with lines and dots), and is gone once it is there', async ({ page }) => {
+		await page.goto('/works/');
+		const imgs = page.locator('main img');
+		await expect(imgs.first()).toBeVisible();
+		const styles = await imgs.evaluateAll((all) => all.map((img) => ({ transition: getComputedStyle(img).transitionProperty, waiting: img.hasAttribute('data-waiting'), filter: getComputedStyle(img).filter })));
+		for (const s of styles) expect(s.transition).not.toMatch(/filter|all/);
+		for (const s of styles.filter((s) => !s.waiting)) expect(s.filter).toBe('none');
+	});
 });
 
 test('two releases with the same address: each plays as itself, and next goes past them', async ({ page }) => {
