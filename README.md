@@ -51,6 +51,7 @@ Its content comes from one of two places, and shows the same:
    	next: true, // each page ends with a link to the next one
    	musicView: 'grid', // the music page in one view only; without it, visitors choose grid, list or slideshow
    	forms: ['https://xxxx.sibforms.com'], // where the site's own forms (a newsletter) may send; without it, only to the site itself
+   	csp: { 'frame-src': ['https://player.vimeo.com'], 'worker-src': ['blob:'] }, // what the pages may load besides the package's: whole https addresses, or 'self', 'blob:', 'data:'
    	dates: { en: 'en-GB' }, // how a language writes dates (16 March 2026)
    	analytics: { script: 'https://eu.umami.is/script.js', attributes: { 'data-website-id': '…' } }, // visitor numbers, off without it: one cookieless script, its host the only one allowed
    });

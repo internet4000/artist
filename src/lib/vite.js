@@ -26,6 +26,39 @@ export const PLAYERS = ['https://bandcamp.com', 'https://w.soundcloud.com', 'htt
 export const formTargets = (config) => ['self', ...config.forms];
 
 /**
+ * The Content Security Policy of the pages: the site itself, the players once someone presses play, visitor numbers
+ * when the site turns them on, and what the site adds (`csp` in artist.config.js). Also for a site that configures
+ * SvelteKit itself: `csp: { mode: 'hash', directives: policy(config) }`.
+ * @param {Pick<import('./config.js').ArtistConfig, 'analytics' | 'forms' | 'csp'>} config
+ * @param {string[]} [account] The origin of the site's atproto account, when it has one.
+ */
+export function policy(config, account = []) {
+	const counted = config.analytics ? [config.analytics.origin] : [];
+	/** @type {Record<string, string[]>} */
+	const directives = {
+		'default-src': ['self'],
+		// The players' remote controls (SoundCloud, YouTube, Spotify), loaded at the first Play.
+		'script-src': ['self', ...SCRIPTS, ...counted],
+		'style-src': ['self', 'unsafe-inline'],
+		'img-src': ['self', 'data:', ...account],
+		// Sound and video files of the site itself, played in the browser's own player.
+		'media-src': ['self'],
+		// Visitor numbers, only when the site turns them on (`analytics`).
+		'connect-src': ['self', ...counted, ...account],
+		// The players, and the site's own pages (a theme's world drawn in a page of its own: 200ok records).
+		'frame-src': ['self', ...PLAYERS],
+		'object-src': ['none'],
+		'base-uri': ['self'],
+		// A form sends only where the site says it may (`forms` in artist.config.js).
+		'form-action': formTargets(config),
+	};
+	for (const [directive, values] of Object.entries(config.csp ?? {})) {
+		directives[directive] = [...new Set([...(directives[directive] ?? ['self']), ...values])];
+	}
+	return directives;
+}
+
+/**
  * @param {import('./config.js').ArtistConfig} config
  * @param {{ paths?: () => string[], files?: string[] }} [own] What the site adds: its own pages (addresses in no
  * language, the same as given to createSite), and files built by its own routes (`/rider.pdf`).
@@ -40,24 +73,7 @@ export function artist(config, own = {}) {
 	const kit = sveltekit({
 		adapter: adapter({ fallback: '404.html', strict: true }),
 		paths: { base, relative: false },
-		csp: /** @type {any} */ ({
-			mode: 'hash',
-			directives: {
-				'default-src': ['self'],
-				// The players' remote controls (SoundCloud, YouTube, Spotify), loaded at the first Play.
-				'script-src': ['self', ...SCRIPTS, ...(config.analytics ? [config.analytics.origin] : [])],
-				'style-src': ['self', 'unsafe-inline'],
-				'img-src': ['self', 'data:', ...account],
-				// Visitor numbers, only when the site turns them on (`analytics`).
-				'connect-src': ['self', ...(config.analytics ? [config.analytics.origin] : []), ...account],
-				// The players, and the site's own pages (a theme's world drawn in a page of its own: 200ok records).
-				'frame-src': ['self', ...PLAYERS],
-				'object-src': ['none'],
-				'base-uri': ['self'],
-				// A form sends only where the site says it may (`forms` in artist.config.js).
-				'form-action': formTargets(config),
-			},
-		}),
+		csp: /** @type {any} */ ({ mode: 'hash', directives: policy(config, account) }),
 		prerender: {
 			crawl: false,
 			entries: /** @type {`/${string}`[]} */ ([...site.entries(), ...(own.files ?? []), '/sitemap.xml', '/robots.txt', '/llms.txt', ...(config.atproto ? [] : ['/admin/index.html', '/admin/config.js'])]),

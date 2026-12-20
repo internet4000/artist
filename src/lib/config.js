@@ -20,6 +20,9 @@
  * @property {Record<string, string>} [dates] How a language writes dates, when its region matters: `{ en: 'en-GB' }` gives 16 March 2026.
  * @property {string[]} [forms] Where this site's own forms may send, besides itself: the address of each service
  *   (`https://xxxx.sibforms.com`). Without it, the browser blocks a form that sends elsewhere.
+ * @property {Partial<Record<CspDirective, string[]>>} [csp] What the pages may load besides what the package allows, by kind:
+ *   `{ 'frame-src': ['https://www.facebook.com'], 'worker-src': ['blob:'] }`. Each is a whole https address (its host is
+ *   kept), or 'self', 'blob:' or 'data:'. Never a wildcard: the policy is what keeps other sites out of the pages.
  * @property {{ script: string, attributes?: Record<string, string> }} [analytics] Visitor numbers, when the site wants them
  *   (off by default): the script of a cookieless service, such as Umami (`{ script: 'https://eu.umami.is/script.js',
  *   attributes: { 'data-website-id': '…' } }`). Its host is the only one added to what the pages may load and send to.
@@ -32,6 +35,10 @@
  *   the GitLab project (group/project), its branch, the OAuth application's id, and the GitLab host (gitlab.com by default).
  */
 
+/** @typedef {'script-src' | 'style-src' | 'img-src' | 'media-src' | 'font-src' | 'connect-src' | 'frame-src' | 'worker-src'} CspDirective */
+/** The kinds of things a site may add hosts for (`csp`). */
+export const CSP_DIRECTIVES = /** @type {CspDirective[]} */ (['script-src', 'style-src', 'img-src', 'media-src', 'font-src', 'connect-src', 'frame-src', 'worker-src']);
+
 /** @typedef {ReturnType<typeof defineArtist>} ArtistConfig */
 
 /** The site a form sends to, from any address on it; only a whole https address, so that no list opens the door to everyone. */
@@ -39,6 +46,23 @@ function origin(/** @type {string} */ address, what = 'forms') {
 	const url = URL.canParse(address) ? new URL(address) : null;
 	if (url?.protocol !== 'https:' || url.hostname.includes('*')) throw new Error(`artist.config.js, ${what}: "${address}" must be an address like https://name.example`);
 	return url.origin;
+}
+
+/** A source a site adds to its policy: a whole https address's origin, or one of the few keywords that open no other site. */
+function source(/** @type {string} */ value, /** @type {string} */ directive) {
+	if (['self', 'blob:', 'data:'].includes(value)) return value;
+	return origin(value, `csp ${directive}`);
+}
+
+/** @param {ArtistOptions['csp']} csp */
+function cspOf(csp = {}) {
+	/** @type {Partial<Record<CspDirective, string[]>>} */
+	const out = {};
+	for (const [directive, values] of Object.entries(csp)) {
+		if (!CSP_DIRECTIVES.includes(/** @type {CspDirective} */ (directive))) throw new Error(`artist.config.js, csp: "${directive}" is not one of ${CSP_DIRECTIVES.join(', ')}`);
+		out[/** @type {CspDirective} */ (directive)] = (values ?? []).map((v) => source(v, directive));
+	}
+	return out;
 }
 
 /** @param {ArtistOptions} options */
@@ -60,6 +84,7 @@ export function defineArtist(options) {
 		/** @type {Record<string, string>} */
 		dates: options.dates ?? {},
 		forms: (options.forms ?? []).map((a) => origin(a)),
+		csp: cspOf(options.csp),
 		analytics: options.analytics ? { script: options.analytics.script, origin: origin(options.analytics.script, 'analytics'), attributes: options.analytics.attributes ?? {} } : null,
 		cms: { branch: 'main', host: 'https://gitlab.com', appId: '', ...options.cms },
 		prefix: (options.prefix ?? '').replace(/\/$/, ''),

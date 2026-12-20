@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defineArtist } from './config.js';
-import { formTargets } from './vite.js';
+import { PLAYERS, formTargets, policy } from './vite.js';
 
 const url = 'https://name.gitlab.io';
 
@@ -13,5 +13,22 @@ describe('forms', () => {
 	});
 	it('never to everyone, nor unencrypted', () => {
 		for (const address of ['*', 'https:', 'https://*.com', 'http://name.example', 'name.example']) expect(() => defineArtist({ url, forms: [address] }), address).toThrow('forms');
+	});
+});
+
+describe('csp', () => {
+	const c = (/** @type {any} */ csp) => policy(defineArtist({ url, csp }));
+	it('is the package’s, unless the site adds to it', () => {
+		expect(c(undefined)['frame-src']).toEqual(['self', ...PLAYERS]);
+		expect(c(undefined)['worker-src']).toBeUndefined();
+	});
+	it('adds the hosts a site names, by kind', () => {
+		const p = c({ 'worker-src': ['blob:'], 'img-src': ['blob:', 'https://tiles.example/x/{z}'] });
+		expect(p['worker-src']).toEqual(['self', 'blob:']);
+		expect(p['img-src']).toEqual(['self', 'data:', 'blob:', 'https://tiles.example']);
+	});
+	it('never opens to everyone, nor a kind it doesn’t know', () => {
+		for (const address of ['*', 'https:', 'https://*.example', 'http://x.example', "'unsafe-eval'", 'unsafe-inline']) expect(() => c({ 'script-src': [address] }), address).toThrow('csp');
+		expect(() => c({ 'default-src': ['https://x.example'] })).toThrow('csp');
 	});
 });
