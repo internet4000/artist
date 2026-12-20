@@ -19,6 +19,10 @@
 - Release: bump `version` in package.json, commit, tag `vX.Y.Z`, push the tag: GitHub Actions publishes it on npm (`release.yml`, trusted publishing: no secret).
 - The app: `cd app`, `bun run dev`, `bun run verify` (types, build for Cloudflare, browser tests on the demo profile `/@demo.test/`); Cloudflare builds and deploys main itself (Workers Builds, root `app`); by hand: `bun run deploy` (cf, logged in to Internet4000's Cloudflare account). Node 22.18 or later (`.nvmrc`): Cloudflare's config loader needs it.
 
+## Issues
+
+People and agents working on the sites that use the package are invited to open issues at <https://github.com/internet4000/artist/issues> (README, "Bugs and ideas"). Read them before working on something they touch; a fix that closes one says `Fixes #n` in its commit.
+
 ## Rules that are easy to get wrong
 
 - **The site's files are an interface.** A site keeps thin copies of `src/routes/**`, `src/site.js`, `src/params.js`, `src/hooks.server.js`, `vite.config.js`. Changing what they must contain is a major version; prefer doing it inside the package (`site.page()` decides views; a new view needs no new route).

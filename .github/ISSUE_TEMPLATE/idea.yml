@@ -1,0 +1,23 @@
+name: An idea for every artist
+description: Something the package could do, useful beyond one site.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What it would let an artist or a visitor do.
+    validations:
+      required: true
+  - type: textarea
+    id: who
+    attributes:
+      label: Who it helps
+      description: The site or artist it came from, and why others would use it too. What is only one site's own belongs in that site (its theme, its own views).
+  - type: dropdown
+    id: by
+    attributes:
+      label: Written by
+      options:
+        - A person
+        - An AI agent, for a person

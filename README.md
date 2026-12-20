@@ -139,6 +139,14 @@ Files in `src/content/`, one JSON per entry, written by the CMS. Translated fiel
 - `artist sync`: fetches what the pages need from Bandcamp and YouTube, once, and writes it into the content: Bandcamp's player number for a release that has only its address, a YouTube video's thumbnail (kept on the site, so visitors don't load it from YouTube).
 - `artist import-bandcamp <url>`: every release of a Bandcamp page; existing files are left alone.
 
+## Bugs and ideas: open an issue
+
+Working on a site made with this package, as a person or an AI agent, and found a bug, or something every artist would use? You are welcome to open an issue: <https://github.com/internet4000/artist/issues/new/choose>.
+
+- **Say**: the site's address and the package's version (in its `package.json`); what you did, what you expected, what happened (a screenshot, the browser); for an idea, which artist it helps and why.
+- **Where a fix goes**: what is the site's own (its content, `src/theme.js`, `src/theme.css`, its own views) is fixed in the site; what every artist would need goes into the package, through an issue first. `artist map` helps tell the two apart for content.
+- **An agent without access to GitHub** writes the issue's title and text for its person to post, and says so.
+
 ## Develop the package
 
 This repository is the package (`src/lib/`) and its demo site (the rest), which is also the template for a new site. `bun run dev`, `bun run verify` (types, unit tests, build, browser tests with savoir-faire's quality gate). A tag `vX.Y.Z` matching `package.json` publishes the package from CI.

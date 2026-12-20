@@ -1,0 +1,32 @@
+name: Something doesn't work
+description: A bug on a site made with @internet4000/artist, in its pages, its player, its CMS or its build.
+labels: [bug]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: The site
+      description: Its address, or the page where it happens.
+      placeholder: https://name.gitlab.io/music/
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: The package's version
+      description: "@internet4000/artist in the site's package.json."
+      placeholder: 1.0.0-next.32
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, what happened instead. A screenshot helps, and the browser (Firefox, Chrome, Safari; phone or computer).
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Written by
+      options:
+        - A person
+        - An AI agent, for a person

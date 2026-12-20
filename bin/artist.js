@@ -371,6 +371,7 @@ const commands = /** @type {Record<string, () => unknown>} */ ({
 });
 if (!command || !(command in commands)) {
 	console.log('Usage: artist build | artist sync | artist map | artist import-bandcamp https://name.bandcamp.com | artist migrate | artist push <handle> | artist import-atproto <handle>');
+	console.log('A bug, or an idea for every artist: https://github.com/internet4000/artist/issues (people and agents welcome).');
 	process.exit(command ? 1 : 0);
 }
 try {
