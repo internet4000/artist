@@ -12,7 +12,7 @@
 //   the site's frame and given the entry's fields in the language being edited ({ offers: OfferPreview }).
 // Its stylesheet is imported there too, after the package's, so it can change any token or rule.
 
-/** @typedef {'home' | 'works' | 'artwork' | 'projects' | 'project' | 'musicians' | 'musician' | 'music' | 'release' | 'dates' | 'about' | 'contact' | 'page' | 'notfound'} View */
+/** @typedef {'home' | 'works' | 'artwork' | 'projects' | 'project' | 'musicians' | 'musician' | 'music' | 'release' | 'dates' | 'press' | 'about' | 'contact' | 'page' | 'notfound'} View */
 /** @typedef {'works' | 'artwork' | 'pictures' | 'sequence' | 'projects' | 'project' | 'release' | 'releases' | 'home' | 'about' | 'musician' | 'media'} Place */
 /** @typedef {{ data: import('./site.js').LayoutData, path: string, current: (path: string) => boolean, page: import('svelte').Snippet }} FrameProps */
 /** @typedef {{ sizes?: Partial<Record<Place, string>>, Background?: import('svelte').Component, Frame?: import('svelte').Component<FrameProps>, icons?: Record<string, string>, views?: Partial<Record<View, import('svelte').Component<{ data: any }>>>, previews?: Record<string, import('svelte').Component<{ fields: any, slug: string, data: any }>> }} Theme */

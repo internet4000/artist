@@ -37,6 +37,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 	const hasMusic = config.sections.includes('music');
 	const hasWorks = config.sections.includes('works');
 	const hasDates = config.sections.includes('dates');
+	const hasPress = config.sections.includes('press');
 	const whose = (/** @type {string} */ what) =>
 		hasProjects
 			? [{ name: 'projects', label: 'Projects', widget: 'relation', collection: 'projects', value_field: '{{slug}}', search_fields: ['title'], display_fields: ['title'], multiple: true, required: false, hint: `Optional: whose ${what} it is. It shows on their page too.` }]
@@ -183,11 +184,14 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 				fields: [
 					{ ...date, label: 'Date', hint: 'The day it is, or opens.' },
 					{ name: 'end', label: 'Until', widget: 'datetime', time_format: false, format: 'YYYY-MM-DD', required: false, hint: 'Optional: the last day, for what lasts (an exhibition). It stays under coming dates until then.' },
-					{ name: 'kind', label: 'Kind', widget: 'select', default: hasMusic ? 'concert' : 'exhibition', options: [{ label: 'Concert', value: 'concert' }, { label: 'Exhibition', value: 'exhibition' }, { label: 'Performance', value: 'performance' }, { label: 'Screening', value: 'screening' }] },
+					{ name: 'kind', label: 'Kind', widget: 'select', default: hasMusic ? 'concert' : 'exhibition', options: [{ label: 'Concert', value: 'concert' }, { label: 'Exhibition', value: 'exhibition' }, { label: 'Performance', value: 'performance' }, { label: 'Screening', value: 'screening' }, { label: 'Tour (its stops are dates too)', value: 'tour' }] },
 					{ name: 'title', label: 'Event', widget: 'string', i18n: true, hint: hasMusic ? 'As announced, like Fête de la musique' : 'As announced, like Ten years of the gallery (group show)' },
 					{ name: 'venue', label: 'Venue', widget: 'string', required: false },
 					{ name: 'city', label: 'City', widget: 'string', required: false },
 					{ name: 'country', label: 'Country', widget: 'string', required: false },
+					{ name: 'lat', label: 'Latitude', widget: 'number', value_type: 'float', min: -90, max: 90, required: false, hint: 'Optional, with the longitude: where the venue is on a map, like 44.4236 (OpenStreetMap: right-click › Show address).' },
+					{ name: 'lng', label: 'Longitude', widget: 'number', value_type: 'float', min: -180, max: 180, required: false, hint: 'Optional, like 2.6156.' },
+					{ name: 'tour', label: 'Tour', widget: 'relation', collection: 'events', value_field: '{{slug}}', search_fields: ['title'], display_fields: ['title'], filters: [{ field: 'kind', values: ['tour'] }], required: false, hint: 'Optional: the tour this date is a stop of.' },
 					{ name: 'url', label: 'Link', widget: 'string', required: false, hint: 'Optional: tickets or the event’s page.' },
 					...whose('date'),
 				],
@@ -210,6 +214,24 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 					{ ...date, required: false, hint: 'Optional: the newest come first.' },
 					...whose('medium'),
 					{ name: 'thumbnail', label: 'Thumbnail', widget: 'hidden' },
+				],
+			}] : []),
+			...(hasPress ? [{
+				name: 'press',
+				label: 'Press',
+				label_singular: 'Article',
+				description: 'What was written about you: the Press page lists it, newest first, each line leading to the article.',
+				...folder('press'),
+				slug: '{{date}}-{{title}}',
+				identifier_field: 'title',
+				summary: '{{date | date(\'YYYY-MM-DD\')}} · {{source}} · {{title}}',
+				sortable_fields: { fields: ['date', 'title'], default: { field: 'date', direction: 'descending' } },
+				fields: [
+					{ name: 'title', label: 'Title', widget: 'string', hint: 'The article’s, as published.' },
+					{ name: 'source', label: 'Published in', widget: 'string', required: false, hint: 'The newspaper, magazine, radio or blog.' },
+					{ ...date, required: false },
+					{ name: 'url', label: 'Address', widget: 'string', required: false, pattern: ['^https?://', 'An address that starts with https://'] },
+					{ name: 'quote', label: 'Quote', widget: 'text', required: false, i18n: true, hint: 'Optional: a few words of it, exactly as written.' },
 				],
 			}] : []),
 			{
@@ -287,7 +309,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 						file: 'src/content/settings/sections.json',
 							i18n: true,
 							editor: { preview: false },
-						fields: /** @type {const} */ (['home', ...(hasWorks ? /** @type {const} */ (['works']) : []), ...(hasProjects ? /** @type {const} */ (['projects']) : []), ...(config.sections.includes('musicians') ? /** @type {const} */ (['musicians']) : []), ...(hasMusic ? /** @type {const} */ (['music']) : []), ...(hasDates ? /** @type {const} */ (['dates']) : []), 'about', 'contact']).map((section) => ({
+						fields: /** @type {const} */ (['home', ...(hasWorks ? /** @type {const} */ (['works']) : []), ...(hasProjects ? /** @type {const} */ (['projects']) : []), ...(config.sections.includes('musicians') ? /** @type {const} */ (['musicians']) : []), ...(hasMusic ? /** @type {const} */ (['music']) : []), ...(hasDates ? /** @type {const} */ (['dates']) : []), ...(hasPress ? /** @type {const} */ (['press']) : []), 'about', 'contact']).map((section) => ({
 							name: section,
 							label: section === 'musicians' && !hasMusic ? en.people : en[section],
 							widget: 'object',

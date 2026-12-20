@@ -1,0 +1,76 @@
+{
+	"lexicon": 1,
+	"id": "com.internet4000.artist.press",
+	"defs": {
+		"main": {
+			"type": "record",
+			"key": "any",
+			"description": "An article about them: in a newspaper, a magazine, on the radio or a blog.",
+			"record": {
+				"type": "object",
+				"required": [
+					"title"
+				],
+				"properties": {
+					"title": {
+						"type": "string",
+						"maxLength": 3000,
+						"maxGraphemes": 300,
+						"description": "The article’s title."
+					},
+					"source": {
+						"type": "string",
+						"maxLength": 2000,
+						"maxGraphemes": 200,
+						"description": "Where it was published."
+					},
+					"date": {
+						"type": "string",
+						"maxLength": 10,
+						"description": "When. YYYY, YYYY-MM or YYYY-MM-DD: only what is known."
+					},
+					"url": {
+						"type": "string",
+						"format": "uri",
+						"description": "The article."
+					},
+					"quote": {
+						"type": "string",
+						"maxLength": 10000,
+						"maxGraphemes": 1000,
+						"description": "A few words of it, as written."
+					},
+					"translations": {
+						"type": "array",
+						"maxLength": 20,
+						"items": {
+							"type": "ref",
+							"ref": "#translation"
+						},
+						"description": "The same record in the profile's other languages."
+					}
+				}
+			}
+		},
+		"translation": {
+			"type": "object",
+			"required": [
+				"lang"
+			],
+			"description": "The fields it translates, in one more language.",
+			"properties": {
+				"lang": {
+					"type": "string",
+					"format": "language",
+					"description": "The language of these fields."
+				},
+				"quote": {
+					"type": "string",
+					"maxLength": 10000,
+					"maxGraphemes": 1000,
+					"description": ""
+				}
+			}
+		}
+	}
+}

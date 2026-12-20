@@ -54,7 +54,7 @@ export function artistOf(/** @type {Data} */ s) {
 export function sectionsOf(/** @type {Data} */ s) {
 	/** @type {Record<string, { intro: string, description: string, searchTitle: string }>} */
 	const out = {};
-	for (const name of ['home', 'works', 'projects', 'musicians', 'music', 'dates', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '', searchTitle: s[name]?.searchTitle ?? '' };
+	for (const name of ['home', 'works', 'projects', 'musicians', 'music', 'dates', 'press', 'about', 'contact']) out[name] = { intro: s[name]?.intro ?? '', description: s[name]?.description ?? '', searchTitle: s[name]?.searchTitle ?? '' };
 	return out;
 }
 
@@ -151,8 +151,14 @@ export function mediumOf(/** @type {string} */ slug, /** @type {Data} */ m) {
 }
 export const MEDIA_KINDS = /** @type {const} */ (['video', 'sound', 'photo', 'link']);
 
-/** What a date is: a concert (the default), an exhibition, a performance, a screening. */
-export const EVENT_KINDS = /** @type {const} */ (['concert', 'exhibition', 'performance', 'screening']);
+/** What a date is: a concert (the default), an exhibition, a performance, a screening, or a tour (its stops say `tour`). */
+export const EVENT_KINDS = /** @type {const} */ (['concert', 'exhibition', 'performance', 'screening', 'tour']);
+
+/** Where a place is on a map, when both are said and make sense. @returns {{ lat: number, lng: number } | null} */
+const positionOf = (/** @type {unknown} */ lat, /** @type {unknown} */ lng) => {
+	const [a, b] = [lat, lng].map((v) => (v === '' || v == null ? NaN : Number(v)));
+	return Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { lat: a, lng: b } : null;
+};
 
 /** A date. One that lasts (an exhibition) has an end, and stays coming until then. */
 export function eventOf(/** @type {string} */ slug, /** @type {Data} */ e) {
@@ -168,9 +174,18 @@ export function eventOf(/** @type {string} */ slug, /** @type {Data} */ e) {
 		venue: e.venue ?? '',
 		city: e.city ?? '',
 		country: e.country ?? '',
+		/** Where the venue is on a map. */
+		position: positionOf(e.lat, e.lng),
+		/** The tour it is a stop of (the tour's slug), or ''. */
+		tour: e.kind === 'tour' ? '' : String(e.tour ?? ''),
 		url: e.url ?? '',
 		projects: list(e.projects),
 	};
+}
+
+/** An article about the artist: its title, where it was published, when, its address, and a few words of it. */
+export function pressOf(/** @type {string} */ slug, /** @type {Data} */ p) {
+	return { slug, title: p.title ?? slug, source: p.source ?? '', date: day(p.date), url: p.url ?? '', quote: p.quote ?? '' };
 }
 
 /** What an artwork is, when it's said. */
@@ -245,5 +260,6 @@ export function groups(/** @type {ReturnType<typeof releaseOf>[]} */ releases) {
 /** @typedef {ReturnType<typeof projectOf>} Project */
 /** @typedef {ReturnType<typeof personOf>} Person */
 /** @typedef {ReturnType<typeof eventOf>} Event */
+/** @typedef {ReturnType<typeof pressOf>} Press */
 /** @typedef {ReturnType<typeof artworkOf>} Artwork */
 /** @typedef {ReturnType<typeof pageOf>} FreePage */

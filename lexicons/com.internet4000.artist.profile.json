@@ -261,6 +261,7 @@
 						"videos",
 						"media",
 						"dates",
+						"press",
 						"about",
 						"contact",
 						"player",
@@ -333,6 +334,7 @@
 						"concert",
 						"exhibition",
 						"performance",
+						"tour",
 						"screening",
 						"nextWorks",
 						"nextPeople",
@@ -370,6 +372,7 @@
 						"musicians",
 						"music",
 						"dates",
+						"press",
 						"about",
 						"contact"
 					]
@@ -418,6 +421,7 @@
 						"musicians",
 						"music",
 						"dates",
+						"press",
 						"about",
 						"contact"
 					]

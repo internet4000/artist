@@ -323,3 +323,14 @@ test('a work leads to the one before and the one after, by name, and back to all
 	await way.getByRole('link', { name: `1 / ${titles.length}` }).click();
 	await expect(page).toHaveURL(/\/works\/$/);
 });
+
+test('press: what was written, newest first, each leading to the article, in the menu', async ({ page }) => {
+	await page.goto('/fr/');
+	await page.getByRole('navigation', { name: 'Navigation principale' }).getByRole('link', { name: 'Presse' }).click();
+	await expect(page).toHaveURL(/\/fr\/reviews\/$/);
+	const items = page.locator('[data-press] li');
+	await expect(items).toHaveCount(2);
+	await expect(items.first()).toContainText('A quiet record that stays with you');
+	await expect(items.first().locator('q')).toHaveText('Des chansons qui prennent leur temps.');
+	await expect(items.first().getByRole('link')).toHaveAttribute('href', 'https://example.org/a-quiet-record');
+});

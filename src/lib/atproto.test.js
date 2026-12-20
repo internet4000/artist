@@ -87,7 +87,7 @@ describe('a profile in an atproto account', () => {
 	});
 
 	test('a profile without its record yet still has a page, by its handle', () => {
-		const { config, files } = siteOf({ did, handle: 'new.example.com', pds, profile: null, records: { work: [], artwork: [], media: [], event: [], project: [], person: [], page: [] } }, { url: 'https://x', prefix: '/@new.example.com' });
+		const { config, files } = siteOf({ did, handle: 'new.example.com', pds, profile: null, records: { work: [], artwork: [], media: [], event: [], project: [], person: [], page: [], press: [] } }, { url: 'https://x', prefix: '/@new.example.com' });
 		expect(createSite(defineArtist(config), files).layout('en').artist.name).toBe('new.example.com');
 		expect(blobPath('/@a', { ref: { $link: 'c' }, mimeType: 'image/webp' })).toBe('/@a/blob/c.webp');
 	});
@@ -115,7 +115,7 @@ describe('a site made of files, as records', async () => {
 			handle: 'demo.example.com',
 			pds,
 			profile: sent(drafts.find((d) => d.type === 'profile')?.value),
-			records: /** @type {any} */ (Object.fromEntries(['work', 'artwork', 'media', 'event', 'project', 'person', 'page'].map((t) => [t, drafts.filter((d) => d.type === t).map((d) => ({ uri: `at://${did}/${NS}.${t}/${d.key}`, cid: 'x', value: sent(d.value) }))]))),
+			records: /** @type {any} */ (Object.fromEntries(['work', 'artwork', 'media', 'event', 'project', 'person', 'page', 'press'].map((t) => [t, drafts.filter((d) => d.type === t).map((d) => ({ uri: `at://${did}/${NS}.${t}/${d.key}`, cid: 'x', value: sent(d.value) }))]))),
 		};
 		const { files, config: again } = siteOf(account, { url: 'https://x/@demo.example.com', prefix: '/@demo.example.com' });
 		const before = createSite(config, readContent());

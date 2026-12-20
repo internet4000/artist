@@ -10,6 +10,7 @@ qualityTests([
 	{ name: 'works', path: '/works/' },
 	{ name: 'artwork', path: '/works/red-field/' },
 	{ name: 'dates', path: '/dates/' },
+	{ name: 'press', path: '/reviews/' },
 	{ name: 'about', path: '/fr/about/' },
 	{ name: 'musician', path: '/musicians/ana/' },
 	{ name: 'contact', path: '/contact/' },

@@ -28,6 +28,7 @@
 				return { title, description: excerpt(`${title} (${facts}). ${about || [artist.name, summary].filter(Boolean).join(', ')}`), image: cover };
 			}
 			case 'works': return { title: ui.works };
+			case 'press': return { title: ui.press };
 			case 'artwork': {
 				const { title, kind, technique, size, date, about, image } = data.work;
 				const facts = [kind ? ui[kind] : '', technique, size, date.slice(0, 4)].filter(Boolean).join(', ');
@@ -131,7 +132,7 @@
 				return split(data.events, data.today).upcoming
 					.filter((e) => e.venue || e.city)
 					.map((e) => ({
-						'@type': ({ concert: 'MusicEvent', exhibition: 'ExhibitionEvent', performance: 'TheaterEvent', screening: 'ScreeningEvent' })[e.kind],
+						'@type': ({ concert: 'MusicEvent', exhibition: 'ExhibitionEvent', performance: 'TheaterEvent', screening: 'ScreeningEvent', tour: 'EventSeries' })[e.kind],
 						name: e.title || artist.name,
 						startDate: e.date,
 						...(e.end ? { endDate: e.end } : {}),
@@ -140,6 +141,7 @@
 							'@type': 'Place',
 							name: e.venue || e.city,
 							address: { '@type': 'PostalAddress', ...(e.city ? { addressLocality: e.city } : {}), ...(e.country ? { addressCountry: e.country } : {}) },
+							...(e.position ? { geo: { '@type': 'GeoCoordinates', latitude: e.position.lat, longitude: e.position.lng } } : {}),
 						},
 						performer: by,
 						...(image ? { image: file(image) } : {}),

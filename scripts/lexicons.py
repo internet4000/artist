@@ -27,7 +27,7 @@ def record(name, desc, key, required, props, translated=None, extra_defs=None):
 
 # Every word of the pages, from the package's English ones.
 WORDS = list(json.load(open('src/lib/messages/en.json')))
-SECTIONS = ['home', 'works', 'projects', 'musicians', 'music', 'dates', 'about', 'contact']
+SECTIONS = ['home', 'works', 'projects', 'musicians', 'music', 'dates', 'press', 'about', 'contact']
 section_texts = {
     'intro': TEXT('Its introduction, at the top of its page.'),
     'searchTitle': S('Its title for search engines.', 70),
@@ -110,10 +110,12 @@ types = [
     }, {'title': S('', 300), 'fileAlt': ALT()}),
     record('event', 'A date: a concert, an exhibition, a workshop.', 'any', ['date'], {
         'title': S('What it is.', 300),
-        'kind': S('A concert (without it), an exhibition, a performance, a screening.', 20, knownValues=['concert', 'exhibition', 'performance', 'screening']),
+        'kind': S('A concert (without it), an exhibition, a performance, a screening, a tour.', 20, knownValues=['concert', 'exhibition', 'performance', 'screening', 'tour']),
         'date': DATE('Its day, or the day it opens.'),
         'end': DATE('Its last day, for what lasts (an exhibition).'),
         'venue': S('Where.', 200), 'city': S('', 100), 'country': S('', 100),
+        'lat': S('Where the venue is on a map: its latitude, in degrees (44.4236).', 20), 'lng': S('Its longitude, in degrees (2.6156).', 20),
+        'tour': S('The tour it is a stop of: that date’s record key.', 200),
         'url': {'type': 'string', 'format': 'uri', 'description': 'Its page, or where to get tickets.'},
         'projects': SLUGS('the projects playing'),
     }, {'title': S('', 300)}),
@@ -143,6 +145,13 @@ types = [
         'path': S('Its address, when not made from its title: about/charter.', 200),
         **{k: v for k, v in section_texts.items() if k != 'intro'},
     }, {'title': S('', 300), 'body': TEXT(''), 'searchTitle': S('', 70), 'description': S('', 300)}),
+    record('press', 'An article about them: in a newspaper, a magazine, on the radio or a blog.', 'any', ['title'], {
+        'title': S('The article’s title.', 300),
+        'source': S('Where it was published.', 200),
+        'date': DATE('When.'),
+        'url': {'type': 'string', 'format': 'uri', 'description': 'The article.'},
+        'quote': S('A few words of it, as written.', 1000),
+    }, {'quote': S('', 1000)}),
     record('follow', 'Someone whose profile they follow.', 'tid', ['subject', 'createdAt'], {
         'subject': {'type': 'string', 'format': 'did', 'description': 'Their account.'},
         'createdAt': {'type': 'string', 'format': 'datetime'},

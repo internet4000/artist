@@ -5,7 +5,7 @@
 import { error } from '@sveltejs/kit';
 import { messages, languageName } from './i18n.js';
 import { pathIn } from './paths.js';
-import { artistOf, artworkOf, byDate, byOrder, eventOf, groups, localDay, localize, pageOf, plain, playing as playable, personOf, projectOf, releaseOf, sectionsOf, mediumOf, split } from './content.js';
+import { artistOf, artworkOf, byDate, byOrder, eventOf, groups, localDay, localize, pageOf, plain, playing as playable, personOf, pressOf, projectOf, releaseOf, sectionsOf, mediumOf, split } from './content.js';
 
 /** @typedef {import('./config.js').ArtistConfig} ArtistConfig */
 /** @typedef {import('./content.js').Data} Data */
@@ -44,6 +44,8 @@ export function createSite(config, files, own = {}) {
 	const artworks = (/** @type {string} */ locale) => (config.sections.includes('works') ? each('artworks', locale).map(({ slug, data }) => artworkOf(slug, data)).sort(byOrder) : []);
 	/** Every date, soonest first. Pages get them all: which are coming is decided on the visitor's day (`split`). */
 	const events = (/** @type {string} */ locale) => each('events', locale).map(({ slug, data }) => eventOf(slug, data)).sort((a, b) => a.date.localeCompare(b.date));
+	/** What was written about the artist, newest first, when the site has a press section. */
+	const press = (/** @type {string} */ locale) => (config.sections.includes('press') ? each('press', locale).map(({ slug, data }) => pressOf(slug, data)).sort(byDate) : []);
 	/** The day of the build. */
 	const built = localDay();
 	/** The artist's projects (bands, line-ups, aliases), when the site has a projects section: in their order, then by name. */
@@ -70,7 +72,7 @@ export function createSite(config, files, own = {}) {
 
 	/** The address of a section, in no language ('' for home). */
 	const at = (/** @type {Section} */ name) => (name === 'home' ? '' : (config.paths[name] ?? name));
-	const reserved = () => [...['works', 'projects', 'musicians', 'music', 'dates', 'about', 'contact'].map((n) => at(/** @type {Section} */ (n))), 'admin', 'not-found'];
+	const reserved = () => [...['works', 'projects', 'musicians', 'music', 'dates', 'press', 'about', 'contact'].map((n) => at(/** @type {Section} */ (n))), 'admin', 'not-found'];
 
 	/** @returns {Record<Section, boolean>} */
 	const exists = () => {
@@ -82,6 +84,7 @@ export function createSite(config, files, own = {}) {
 			musicians: people(defaultLocale).length > 0,
 			music: releases(defaultLocale).length + media(defaultLocale).length > 0,
 			dates: events(defaultLocale).length > 0,
+			press: press(defaultLocale).length > 0,
 			about: true,
 			contact: Boolean(a.email || a.links.length),
 		};
@@ -114,7 +117,7 @@ export function createSite(config, files, own = {}) {
 		// The music page is « Media » when it has no records.
 		const music = releases(defaultLocale).length ? ui.music : ui.media;
 		// Musicians are People on a site without music.
-		const label = /** @type {Record<Section, string>} */ ({ home: ui.home, works: ui.works, projects: ui.projects, musicians: config.sections.includes('music') ? ui.musicians : ui.people, music, dates: ui.dates, about: ui.about, contact: ui.contact });
+		const label = /** @type {Record<Section, string>} */ ({ home: ui.home, works: ui.works, projects: ui.projects, musicians: config.sections.includes('music') ? ui.musicians : ui.people, music, dates: ui.dates, press: ui.press, about: ui.about, contact: ui.contact });
 		const nav = [
 			...shown().map((name) => ({ section: name, path: at(name), label: label[name] })),
 			...pages(locale)
@@ -147,7 +150,7 @@ export function createSite(config, files, own = {}) {
 			musicView: config.musicView,
 			/** Where the site's account is, for visitors' browsers to show what changed since the build (null without one). */
 			live,
-			paths: { works: at('works'), projects: at('projects'), musicians: at('musicians'), music: at('music'), dates: at('dates'), about: at('about'), contact: at('contact') },
+			paths: { works: at('works'), projects: at('projects'), musicians: at('musicians'), music: at('music'), dates: at('dates'), press: at('press'), about: at('about'), contact: at('contact') },
 			queue: [
 				// An EP of separate videos: each of its tracks.
 				...playing.flatMap((r) => playable(r).map(({ href, ...item }) => item)),
@@ -236,6 +239,7 @@ export function createSite(config, files, own = {}) {
 			}
 		}
 		if (is('dates')) return { view: /** @type {const} */ ('dates'), path: clean, text: texts.dates, events: events(locale), pages: pages(locale).filter((p) => p.place === 'dates') };
+		if (is('press')) return { view: /** @type {const} */ ('press'), path: clean, text: texts.press, press: press(locale) };
 		// A site without projects is one band: its musicians are on About.
 		if (clean === at('about')) return { view: /** @type {const} */ ('about'), path: clean, text: texts.about, musicians: config.sections.includes('projects') ? [] : people(locale) };
 		if (is('contact')) return { view: /** @type {const} */ ('contact'), path: clean, text: texts.contact, pages: pages(locale).filter((p) => p.place === 'contact') };
@@ -294,7 +298,7 @@ export function createSite(config, files, own = {}) {
 	// The CMS counts no visitors.
 	const preview = () => Object.fromEntries(config.locales.map((locale) => [locale, { ...layout(locale), analytics: '', texts: sectionTexts(locale) }]));
 
-	return { config, layout, page, entries, paths, sitemap, llms, robots, preview, releases, media, events, artworks, artist, projects, people };
+	return { config, layout, page, entries, paths, sitemap, llms, robots, preview, releases, media, events, press, artworks, artist, projects, people };
 }
 
 const attribute = (/** @type {string} */ value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -314,5 +318,6 @@ const scriptTag = (a) =>
 /** @typedef {import('./content.js').Project} Project */
 /** @typedef {import('./content.js').Person} Person */
 /** @typedef {import('./content.js').Event} Event */
+/** @typedef {import('./content.js').Press} Press */
 /** @typedef {import('./content.js').Artwork} Artwork */
 /** @typedef {import('./content.js').FreePage} FreePage */

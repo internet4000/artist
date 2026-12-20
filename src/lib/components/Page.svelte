@@ -11,6 +11,7 @@
 	import Music from './Music.svelte';
 	import Release from './Release.svelte';
 	import Dates from './Dates.svelte';
+	import Press from './Press.svelte';
 	import About from './About.svelte';
 	import Contact from './Contact.svelte';
 	import Free from './Free.svelte';
@@ -54,6 +55,8 @@
 	<Release {data} />
 {:else if data.view === 'dates'}
 	<Dates {data} />
+{:else if data.view === 'press'}
+	<Press {data} />
 {:else if data.view === 'about'}
 	<About {data} />
 {:else if data.view === 'contact'}

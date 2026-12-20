@@ -5,8 +5,8 @@
 /** The record types, under this name (lexicons/). */
 export const NS = 'com.internet4000.artist';
 /** The record types a profile is made of, and the content folder each one becomes. */
-export const COLLECTIONS = /** @type {const} */ ({ work: 'records', artwork: 'artworks', media: 'media', event: 'events', project: 'projects', person: 'people', page: 'pages' });
-const SECTIONS = ['home', 'works', 'projects', 'musicians', 'music', 'dates', 'about', 'contact'];
+export const COLLECTIONS = /** @type {const} */ ({ work: 'records', artwork: 'artworks', media: 'media', event: 'events', project: 'projects', person: 'people', page: 'pages', press: 'press' });
+const SECTIONS = ['home', 'works', 'projects', 'musicians', 'music', 'dates', 'press', 'about', 'contact'];
 const EXTENSIONS = /** @type {Record<string, string>} */ ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' });
 
 /** @typedef {Record<string, any>} Data */

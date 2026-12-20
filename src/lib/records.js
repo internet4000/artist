@@ -5,7 +5,7 @@ import { COLLECTIONS, NS } from './atproto.js';
 /** @typedef {Record<string, any>} Data */
 /** @typedef {{ type: string, key: string, value: Data }} Draft A record to write: its type, its key, its fields. */
 
-const SECTIONS = ['home', 'works', 'projects', 'musicians', 'music', 'dates', 'about', 'contact'];
+const SECTIONS = ['home', 'works', 'projects', 'musicians', 'music', 'dates', 'press', 'about', 'contact'];
 const FOLDERS = /** @type {Record<string, string>} */ (Object.fromEntries(Object.entries(COLLECTIONS).map(([type, folder]) => [folder, type])));
 /** Fields that hold a picture, by record type. */
 const PICTURES = /** @type {Record<string, string[]>} */ ({ profile: ['image'], work: ['cover'], artwork: ['image'], media: ['file'], project: ['image'], person: ['image'] });
@@ -19,6 +19,7 @@ const TRANSLATED = /** @type {Record<string, string[]>} */ ({
 	project: ['tagline', 'imageAlt', 'about'],
 	person: ['instrument', 'imageAlt', 'about'],
 	page: ['title', 'body', 'searchTitle', 'description'],
+	press: ['quote'],
 });
 /** Each type's fields, so that nothing else (a thumbnail the build fetched, an old field) is sent. */
 const FIELDS = /** @type {Record<string, string[]>} */ ({
@@ -26,10 +27,11 @@ const FIELDS = /** @type {Record<string, string[]>} */ ({
 	work: ['title', 'date', 'kind', 'label', 'cover', 'coverAlt', 'about', 'parts', 'links', 'player', 'projects'],
 	artwork: ['title', 'date', 'kind', 'technique', 'size', 'image', 'imageAlt', 'more', 'about', 'projects', 'order'],
 	media: ['title', 'url', 'file', 'fileAlt', 'date', 'projects'],
-	event: ['title', 'kind', 'date', 'end', 'venue', 'city', 'country', 'url', 'projects'],
+	event: ['title', 'kind', 'date', 'end', 'venue', 'city', 'country', 'lat', 'lng', 'tour', 'url', 'projects'],
 	project: ['title', 'kind', 'tagline', 'image', 'imageAlt', 'about', 'links', 'people', 'order'],
 	person: ['title', 'instrument', 'image', 'imageAlt', 'about', 'links', 'order'],
 	page: ['title', 'body', 'place', 'order', 'path', 'searchTitle', 'description'],
+	press: ['title', 'source', 'date', 'url', 'quote'],
 });
 
 const empty = (/** @type {unknown} */ v) => v === '' || v === null || v === undefined || (Array.isArray(v) && !v.length);
@@ -45,6 +47,8 @@ function record(/** @type {string} */ type, /** @type {Data} */ file, /** @type 
 	if (Array.isArray(value.more)) value.more = value.more.filter((/** @type {Data} */ m) => typeof m?.image === 'string' && m.image.startsWith('/')).map((/** @type {Data} */ m) => only({ image: { $file: m.image }, alt: m.alt }, ['image', 'alt']));
 	if (value.kind === 'concert' && type === 'event') delete value.kind;
 	if (typeof value.order === 'string') value.order = Number(value.order);
+	// atproto has no fractions: a position is written as text.
+	for (const key of ['lat', 'lng']) if (typeof value[key] === 'number') value[key] = String(value[key]);
 	const translations = others.flatMap((l) => {
 		const t = only(file?.[l] ?? {}, TRANSLATED[type] ?? []);
 		return Object.keys(t).length ? [{ lang: l, ...t }] : [];

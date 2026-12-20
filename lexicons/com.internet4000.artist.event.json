@@ -22,12 +22,13 @@
 						"type": "string",
 						"maxLength": 200,
 						"maxGraphemes": 20,
-						"description": "A concert (without it), an exhibition, a performance, a screening.",
+						"description": "A concert (without it), an exhibition, a performance, a screening, a tour.",
 						"knownValues": [
 							"concert",
 							"exhibition",
 							"performance",
-							"screening"
+							"screening",
+							"tour"
 						]
 					},
 					"date": {
@@ -57,6 +58,24 @@
 						"maxLength": 1000,
 						"maxGraphemes": 100,
 						"description": ""
+					},
+					"lat": {
+						"type": "string",
+						"maxLength": 200,
+						"maxGraphemes": 20,
+						"description": "Where the venue is on a map: its latitude, in degrees (44.4236)."
+					},
+					"lng": {
+						"type": "string",
+						"maxLength": 200,
+						"maxGraphemes": 20,
+						"description": "Its longitude, in degrees (2.6156)."
+					},
+					"tour": {
+						"type": "string",
+						"maxLength": 2000,
+						"maxGraphemes": 200,
+						"description": "The tour it is a stop of: that date’s record key."
 					},
 					"url": {
 						"type": "string",

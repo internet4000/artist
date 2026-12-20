@@ -46,7 +46,7 @@ Its content comes from one of two places, and shows the same:
    	locales: ['en', 'es', 'fr', 'de'], // the first one is at /
    	cms: { repo: 'name/name.gitlab.io', appId: '…' },
    	// Optional:
-   	sections: ['home', 'music', 'dates', 'about', 'contact'], // the menu, in order (default: music, dates, about, contact); add 'projects' for bands, line-ups, aliases
+   	sections: ['home', 'music', 'dates', 'about', 'contact'], // the menu, in order (default: music, dates, about, contact); add 'projects' for bands, line-ups, aliases, 'press' for what was written about them
    	paths: { dates: 'events' }, // another address for a section
    	next: true, // each page ends with a link to the next one
    	musicView: 'grid', // the music page in one view only; without it, visitors choose grid, list or slideshow
