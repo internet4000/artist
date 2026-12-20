@@ -18,6 +18,10 @@
 	const file = (/** @type {string} */ src) => new URL(media(src), origin).href;
 
 	const summary = $derived([artist.role, artist.location].filter(Boolean).join(', '));
+	/** What a page is, then its text; a text of a few words ("Flamenco Fusion") is followed by who made it, so that
+	 * the description says enough for search results, whatever the artist wrote. */
+	const describe = (/** @type {string} */ lead, /** @type {string | undefined} */ about, by = [artist.name, summary].filter(Boolean).join(', ')) =>
+		excerpt(/** @type {string[]} */ ([lead, ...(about && about.length >= 60 ? [about] : [about, by])].filter(Boolean)).map((part) => part.trim().replace(/[:;,]$/, '')).map((part) => (/[.!?…]$/.test(part) ? part : `${part}.`)).join(' '));
 
 	/** @type {Head} */
 	const own = $derived.by(() => {
@@ -25,24 +29,24 @@
 			case 'release': {
 				const { title, kind, date, label, about, cover } = data.release;
 				const facts = [ui[kind], date.slice(0, 4), label].filter(Boolean).join(', ');
-				return { title, description: excerpt(`${title} (${facts}). ${about || [artist.name, summary].filter(Boolean).join(', ')}`), image: cover };
+				return { title, description: describe(`${title} (${facts})`, about), image: cover };
 			}
 			case 'works': return { title: ui.works };
 			case 'press': return { title: ui.press };
 			case 'artwork': {
 				const { title, kind, technique, size, date, about, image } = data.work;
 				const facts = [kind ? ui[kind] : '', technique, size, date.slice(0, 4)].filter(Boolean).join(', ');
-				return { title, description: excerpt(`${title}${facts ? ` (${facts})` : ''}. ${about || [artist.name, summary].filter(Boolean).join(', ')}`), image };
+				return { title, description: describe(`${title}${facts ? ` (${facts})` : ''}`, about), image };
 			}
 			case 'projects': return { title: ui.projects };
 			case 'project': {
 				const p = data.project;
-				return { title: p.title, description: excerpt(`${p.title}: ${[ui[p.kind], p.tagline].filter(Boolean).join(', ')}. ${p.about || [artist.name, artist.tagline].filter(Boolean).join(': ')}`), image: p.image };
+				return { title: p.title, description: describe(`${p.title}: ${[ui[p.kind], p.tagline].filter(Boolean).join(', ')}`, p.about, [artist.name, artist.tagline].filter(Boolean).join(': ')), image: p.image };
 			}
 			case 'musicians': return { title: ui.musicians };
 			case 'musician': {
 				const m = data.musician;
-				return { title: m.title, description: excerpt(`${m.title}${m.instrument ? `, ${m.instrument}` : ''}. ${m.about || artist.name}`), image: m.image };
+				return { title: m.title, description: describe(`${m.title}${m.instrument ? `, ${m.instrument}` : ''}`, m.about, artist.name), image: m.image };
 			}
 			case 'music': return { title: data.groups.length ? ui.music : ui.media };
 			case 'dates': return { title: ui.dates };
