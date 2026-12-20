@@ -54,6 +54,7 @@ Its content comes from one of two places, and shows the same:
    	csp: { 'frame-src': ['https://player.vimeo.com'], 'worker-src': ['blob:'] }, // what the pages may load besides the package's: whole https addresses, or 'self', 'blob:', 'data:'
    	// (the players' hosts are added for the players the content uses, and only those: no Facebook frame on a site without a Facebook video)
    	redirects: { '/old-page/': '/new/' }, // old addresses that lead to new ones: a _redirects file, written by artist build
+   	offers: { concert: 'live', workshop: 'workshop' }, // what can be booked or joined (Offers in the CMS), by kind: each a poster on that page (a page of the CMS), the first of each on the home page; a theme draws its own with views.offers
    	dates: { en: 'en-GB' }, // how a language writes dates (16 March 2026)
    	analytics: { script: 'https://eu.umami.is/script.js', attributes: { 'data-website-id': '…' } }, // visitor numbers, off without it: one cookieless script, its host the only one allowed
    });

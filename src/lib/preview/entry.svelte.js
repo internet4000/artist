@@ -8,9 +8,9 @@ import { mount, unmount } from 'svelte';
 import theme from 'virtual:artist-theme';
 import { assets } from './paths.js';
 import View from './View.svelte';
-import { artistOf, eventOf, localize, mediumOf, pageOf, personOf, projectOf, releaseOf, artworkOf } from '../content.js';
+import { artistOf, eventOf, localize, mediumOf, offerOf, pageOf, personOf, projectOf, releaseOf, artworkOf } from '../content.js';
 
-/** @typedef {import('../site.js').LayoutData & { texts: Record<string, { intro: string, description: string }>, home: any }} Layout */
+/** @typedef {import('../site.js').LayoutData & { texts: Record<string, { intro: string, description: string }>, home: any, kinds: import('../config.js').OfferKind[] }} Layout */
 const layouts = /** @type {Record<string, Layout>} */ (__ARTIST_PREVIEW__);
 const locales = Object.keys(layouts);
 
@@ -68,6 +68,11 @@ const pages = /** @type {Record<string, ToPage>} */ ({
 	projects: (slug, fields, layout) => ({ view: 'project', path: `${layout.paths.projects}/${slug}`, text: layout.texts.projects, project: projectOf(slug, fields), musicians: [], works: [], groups: [], media: [], events: [] }),
 	people: (slug, fields, layout) => ({ view: 'musician', path: `${layout.paths.musicians}/${slug}`, text: layout.texts.musicians, musician: personOf(slug, fields), projects: [] }),
 	media: (slug, fields, layout) => ({ view: 'music', path: layout.paths.music, text: layout.texts.music, groups: [], media: [mediumOf(slug, fields)] }),
+	// An offer: its poster, as on its page (its dates are entries of their own).
+	offers: (slug, fields, layout) => {
+		const offer = offerOf(slug, fields, layout.kinds ?? []);
+		return { view: 'offer', path: offer.page, text: { intro: '', description: '' }, offers: [{ ...offer, dates: [], who: [] }] };
+	},
 	pages: (slug, fields) => ({ view: 'page', path: slug, text: { intro: '', description: '' }, page: pageOf(slug, fields) }),
 	site: (slug, fields, layout) => ({ ...layout.home, artist: artistOf(fields) }),
 	// A site's own collections: its component, in the frame, given the entry's fields (theme.previews).

@@ -25,6 +25,10 @@
  *   kept), or 'self', 'blob:' or 'data:'. Never a wildcard: the policy is what keeps other sites out of the pages.
  * @property {Record<string, string>} [redirects] Old addresses that lead to new ones, `{ '/old-page/': '/new/' }`: a
  *   `_redirects` file (GitLab Pages, Netlify, Cloudflare), written by `artist build`. The new one is a path or https.
+ * @property {Record<string, string | { page: string, type?: string }>} [offers] What people can book or join (Offers in the CMS),
+ *   by kind, each shown as a poster on its page: `{ concert: 'live', workshop: 'workshop' }` puts a concert on the page
+ *   src/content/pages/live.json, and a workshop on workshop.json; the first of each kind, in this order, is also on the
+ *   home page. `type` says what it is for search engines (`'Percussion workshop'`; by default the kind, as a word).
  * @property {{ script: string, attributes?: Record<string, string> }} [analytics] Visitor numbers, when the site wants them
  *   (off by default): the script of a cookieless service, such as Umami (`{ script: 'https://eu.umami.is/script.js',
  *   attributes: { 'data-website-id': '…' } }`). Its host is the only one added to what the pages may load and send to.
@@ -69,6 +73,17 @@ function cspOf(csp = {}) {
 	return out;
 }
 
+/** @typedef {{ kind: string, page: string, type: string }} OfferKind */
+/** The kinds of offers, in their order, each with its page. @param {ArtistOptions['offers']} offers @returns {OfferKind[]} */
+function offersOf(offers = {}) {
+	return Object.entries(offers).map(([kind, value]) => {
+		const { page, type } = typeof value === 'string' ? { page: value, type: undefined } : (value ?? {});
+		if (!/^[a-z0-9-]+$/.test(kind)) throw new Error(`artist.config.js, offers: "${kind}" must be a word in small letters, like workshop`);
+		if (typeof page !== 'string' || !/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(page)) throw new Error(`artist.config.js, offers: the page of "${kind}" must be a page's address, like live`);
+		return { kind, page, type: type || kind[0].toUpperCase() + kind.slice(1).replace(/-/g, ' ') };
+	});
+}
+
 /** @param {ArtistOptions['redirects']} redirects */
 function redirectsOf(redirects = {}) {
 	return Object.entries(redirects).map(([from, to]) => {
@@ -102,6 +117,7 @@ export function defineArtist(options) {
 		forms: (options.forms ?? []).map((a) => origin(a)),
 		csp: cspOf(options.csp),
 		redirects: redirectsOf(options.redirects),
+		offers: offersOf(options.offers),
 		analytics: options.analytics ? { script: options.analytics.script, origin: origin(options.analytics.script, 'analytics'), attributes: options.analytics.attributes ?? {} } : null,
 		cms: { branch: 'main', host: 'https://gitlab.com', appId: '', ...options.cms },
 		prefix: (options.prefix ?? '').replace(/\/$/, ''),

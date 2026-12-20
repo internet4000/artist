@@ -5,7 +5,7 @@ import { messages } from './i18n.js';
 
 const SECTIONS = /** @type {const} */ ([[], ['music'], ['works'], ['projects', 'music'], ['projects', 'works'], ['musicians', 'music'], ['music', 'dates', 'press'], ['works', 'dates'], ['projects', 'musicians', 'music', 'dates', 'press', 'works']]);
 const config = (/** @type {any} */ sections, /** @type {string[]} */ locales = ['en'], /** @type {string | undefined} */ locale = undefined) =>
-	defineArtist({ url: 'https://a.example', locales, sections, cms: { repo: 'a/a', ...(locale ? { locale } : {}) } });
+	defineArtist({ url: 'https://a.example', locales, sections, cms: { repo: 'a/a', ...(locale ? { locale } : {}) }, ...(sections.includes('dates') ? { offers: { concert: 'live' } } : {}) });
 
 /** Every label, hint, description and pattern message of a CMS config. */
 const texts = (/** @type {unknown} */ value, /** @type {string[]} */ out = []) => {

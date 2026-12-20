@@ -5,7 +5,7 @@
 import { error } from '@sveltejs/kit';
 import { messages, languageName } from './i18n.js';
 import { pathIn } from './paths.js';
-import { artistOf, artworkOf, byDate, byOrder, eventOf, groups, localDay, localize, pageOf, plain, playing as playable, personOf, pressOf, projectOf, releaseOf, sectionsOf, mediumOf, split } from './content.js';
+import { artistOf, artworkOf, byDate, byOrder, eventOf, excerpt, groups, localDay, localize, offerOf, pageOf, plain, playing as playable, personOf, pressOf, projectOf, releaseOf, sectionsOf, mediumOf, split } from './content.js';
 
 /** @typedef {import('./config.js').ArtistConfig} ArtistConfig */
 /** @typedef {import('./content.js').Data} Data */
@@ -48,6 +48,35 @@ export function createSite(config, files, own = {}) {
 	const press = (/** @type {string} */ locale) => (config.sections.includes('press') ? each('press', locale).map(({ slug, data }) => pressOf(slug, data)).sort(byDate) : []);
 	/** The day of the build. */
 	const built = localDay();
+	/**
+	 * What people can book or join (`offers` in artist.config.js), in their order: each with its dates (all of them; the
+	 * poster shows those still to come on the visitor's day) and who plays it, by name and page.
+	 */
+	const offers = (/** @type {string} */ locale) => {
+		if (!config.offers.length) return [];
+		const dates = events(locale);
+		const who = [
+			...projects(locale).map((p) => ({ slug: p.slug, title: p.title, path: `${at('projects')}/${p.slug}` })),
+			...people(locale).map((m) => ({ slug: m.slug, title: m.title, path: `${at('musicians')}/${m.slug}` })),
+		];
+		return each('offers', locale)
+			.map(({ slug, data }) => {
+				const offer = offerOf(slug, data, config.offers);
+				return { ...offer, dates: dates.filter((e) => e.offer === slug), who: offer.players.flatMap((s) => who.filter((w) => w.slug === s)) };
+			})
+			.sort((a, b) => a.order - b.order);
+	};
+	/** What the offers of a page are, for search engines. */
+	const services = (/** @type {string} */ locale, /** @type {ReturnType<typeof offers>} */ list) =>
+		list.map((o) => ({
+			'@type': 'Service',
+			name: o.title,
+			serviceType: o.type,
+			description: plain(o.text) || o.summary,
+			url: `${config.url}/${pathIn(locale, defaultLocale, o.page)}#${o.slug}`,
+			...(o.image ? { image: `${config.url}${o.image}` } : {}),
+			provider: { '@type': 'Person', '@id': `${config.url}/#artist`, name: artist(locale).name },
+		}));
 	/** The artist's projects (bands, line-ups, aliases), when the site has a projects section: in their order, then by name. */
 	const projects = (/** @type {string} */ locale) =>
 		config.sections.includes('projects')
@@ -176,7 +205,10 @@ export function createSite(config, files, own = {}) {
 			const pool = [...r, ...(s.includes('works') ? artworks(locale) : [])];
 			const picked = chosen.flatMap((slug) => pool.filter((x) => x.slug === slug));
 			const featured = (picked.length ? picked : [...pool].sort(byDate).slice(0, 3)).map((x) => ('cover' in x ? { type: /** @type {const} */ ('release'), release: x } : { type: /** @type {const} */ ('artwork'), work: x }));
-			return { view: /** @type {const} */ ('home'), path: '', text: texts.home, latest: r[0] ?? null, work: w[0] ?? null, featured, events: split(events(locale), built).upcoming };
+			// The first offer of each kind, in the order of artist.config.js.
+			const all = offers(locale);
+			const firsts = config.offers.flatMap((k) => all.filter((o) => o.kind === k.kind).slice(0, 1));
+			return { view: /** @type {const} */ ('home'), path: '', text: texts.home, latest: r[0] ?? null, work: w[0] ?? null, featured, events: split(events(locale), built).upcoming, offers: firsts };
 		}
 		if (is('projects')) {
 			// A project without a photo shows the cover of its newest release.
@@ -247,7 +279,12 @@ export function createSite(config, files, own = {}) {
 		// Built once, then copied to 404.html (artist build), which GitLab Pages serves for unknown addresses.
 		if (clean === 'not-found') return { view: /** @type {const} */ ('notfound'), path: clean, text: { intro: '', description: '', searchTitle: '' } };
 		const free = pages(locale).find((p) => p.path === clean);
-		if (free) return { view: /** @type {const} */ ('page'), path: clean, text: { intro: '', description: '', searchTitle: '' }, page: free };
+		if (free) {
+			// The page of a kind of offers shows them, after its own text.
+			const here = offers(locale).filter((o) => o.page === clean);
+			const description = here.length ? excerpt(here.map((o) => `${o.title}: ${plain(o.text) || o.summary}`).join(' ')) : '';
+			return { view: /** @type {const} */ ('page'), path: clean, text: { intro: '', description, searchTitle: '' }, page: free, offers: here, head: { things: services(locale, here) } };
+		}
 		error(404, 'Not found');
 	}
 
@@ -297,9 +334,9 @@ export function createSite(config, files, own = {}) {
 
 	/** What the CMS preview needs besides the entry: the layout of each language, as at the last build. */
 	// The CMS counts no visitors.
-	const preview = () => Object.fromEntries(config.locales.map((locale) => [locale, { ...layout(locale), analytics: '', texts: sectionTexts(locale) }]));
+	const preview = () => Object.fromEntries(config.locales.map((locale) => [locale, { ...layout(locale), analytics: '', texts: sectionTexts(locale), kinds: config.offers }]));
 
-	return { config, layout, page, entries, paths, sitemap, llms, robots, preview, releases, media, events, press, artworks, artist, projects, people };
+	return { config, layout, page, entries, paths, sitemap, llms, robots, preview, releases, media, events, press, offers, artworks, artist, projects, people };
 }
 
 const attribute = (/** @type {string} */ value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');

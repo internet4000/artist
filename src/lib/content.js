@@ -180,6 +180,42 @@ export function eventOf(/** @type {string} */ slug, /** @type {Data} */ e) {
 		tour: e.kind === 'tour' ? '' : String(e.tour ?? ''),
 		url: e.url ?? '',
 		projects: list(e.projects),
+		/** The offer it is a date of (its slug), shown on its poster too; or ''. */
+		offer: String(e.offer ?? ''),
+	};
+}
+
+/**
+ * An offer: what people can book or join, a concert, a workshop, a show (`src/content/offers`, Offers in the CMS). Its
+ * kind says on which page it is (`offers` in artist.config.js). What it is in a few words and in a text, a picture, one
+ * video or sound to play, who plays it (projects or musicians, by slug), what is good to know, and its button: the
+ * words of an e-mail to the artist, with its title as subject.
+ * @param {string} slug @param {Data} o @param {import('./config.js').OfferKind[]} kinds
+ */
+export function offerOf(slug, o, kinds) {
+	const kind = kinds.find((k) => k.kind === o.kind) ?? kinds[0];
+	const medium = o.medium ? mediumOf(`${slug}-medium`, { url: o.medium, title: o.title ?? slug }) : null;
+	return {
+		slug,
+		title: /** @type {string} */ (o.title ?? slug),
+		kind: kind?.kind ?? '',
+		/** The page it is on (a page's address). */
+		page: kind?.page ?? '',
+		/** What it is for search engines. */
+		type: kind?.type ?? '',
+		summary: /** @type {string} */ (o.summary ?? ''),
+		text: html(o.text),
+		tags: list(o.tags),
+		facts: (Array.isArray(o.facts) ? o.facts : []).filter((/** @type {Data} */ f) => f?.label && f?.value).map((/** @type {Data} */ f) => ({ label: String(f.label), value: String(f.value) })),
+		action: /** @type {string} */ (o.action ?? ''),
+		image: /** @type {string} */ (o.image ?? ''),
+		imageAlt: /** @type {string} */ (o.imageAlt ?? ''),
+		credit: /** @type {string} */ (o.credit ?? ''),
+		/** One video or sound to play, when it has one. */
+		medium: medium?.embed ? medium : null,
+		/** Who plays it: projects or musicians, by slug (the site gives their names and pages, `who`). */
+		players: list(o.players),
+		order: Number(o.order ?? 100),
 	};
 }
 

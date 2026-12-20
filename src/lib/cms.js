@@ -72,6 +72,9 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 	const hasWorks = config.sections.includes('works');
 	const hasDates = config.sections.includes('dates');
 	const hasPress = config.sections.includes('press');
+	// What can be booked or joined, by kind, each on its page (offers in artist.config.js).
+	const hasOffers = config.offers.length > 0;
+	const hasPeople = hasProjects || config.sections.includes('musicians');
 	const whose = (/** @type {string} */ what) =>
 		hasProjects
 			? [{ name: 'projects', label: 'Projects', widget: 'relation', collection: 'projects', value_field: '{{slug}}', search_fields: ['title'], display_fields: ['title'], multiple: true, required: false, hint: `Optional: whose ${what} it is. It shows on their page too.` }]
@@ -228,6 +231,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 					{ name: 'tour', label: 'Tour', widget: 'relation', collection: 'events', value_field: '{{slug}}', search_fields: ['title'], display_fields: ['title'], filters: [{ field: 'kind', values: ['tour'] }], required: false, hint: 'Optional: the tour this date is a stop of.' },
 					{ name: 'url', label: 'Link', widget: 'string', required: false, hint: 'Optional: tickets or the event’s page.' },
 					...whose('date'),
+					...(hasOffers ? [{ name: 'offer', label: 'Offer', widget: 'relation', collection: 'offers', value_field: '{{slug}}', search_fields: ['title'], display_fields: ['title'], required: false, hint: 'Optional: what it is a date of. It shows on its poster too.' }] : []),
 				],
 			}] : []),
 			...(hasMusic ? [{
@@ -248,6 +252,45 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 					{ ...date, required: false, hint: 'Optional: the newest come first.' },
 					...whose('medium'),
 					{ name: 'thumbnail', label: 'Thumbnail', widget: 'hidden' },
+				],
+			}] : []),
+			...(hasOffers ? [{
+				name: 'offers',
+				label: 'Offers',
+				label_singular: 'Offer',
+				description: 'What people can book or join: a concert, a workshop, a show. Each one fills a screen on the page of its kind; the first of each kind is also on the home page.',
+				...folder('offers'),
+				...media('offers'),
+				slug: '{{title}}',
+				identifier_field: 'title',
+				summary: '{{title}} · {{kind}}',
+				sortable_fields: { fields: ['order', 'title'], default: { field: 'order', direction: 'ascending' } },
+				fields: [
+					// A name, like a record's: the same in every language.
+					{ name: 'title', label: 'Title', widget: 'string' },
+					{ name: 'kind', label: 'Kind', widget: 'select', default: config.offers[0].kind, options: config.offers.map((k) => ({ label: k.type, value: k.kind })), hint: 'Which page it is on.' },
+					{ name: 'summary', label: 'In one line', widget: 'string', required: false, i18n: true, hint: 'Optional: under the title.' },
+					{ name: 'text', label: 'Text', widget: 'markdown', i18n: true, hint: 'Two or three sentences: what it is, for whom.' },
+					{ name: 'tags', label: 'Keywords', widget: 'list', required: false, i18n: true, hint: 'Optional: one or two words each, like an instrument or a theme.' },
+					...(hasPeople ? [{ name: 'players', label: 'Who plays', widget: 'relation', collection: hasProjects ? 'projects' : 'people', value_field: '{{slug}}', search_fields: ['title'], display_fields: ['title'], multiple: true, required: false, hint: 'Optional: each one leads to their page.' }] : []),
+					{
+						name: 'facts',
+						label: 'Good to know',
+						widget: 'list',
+						required: false,
+						i18n: true,
+						summary: '{{fields.label}}: {{fields.value}}',
+						hint: 'Optional: one line each, like Duration: 90 minutes; Language: English.',
+						fields: [
+							{ name: 'label', label: 'What', widget: 'string', i18n: true },
+							{ name: 'value', label: 'Answer', widget: 'string', i18n: true },
+						],
+					},
+					{ name: 'action', label: 'Button', widget: 'string', required: false, i18n: true, hint: 'Opens an e-mail to you with the title as subject. Empty: no button.' },
+					...image('image', 'Photo'),
+					{ name: 'credit', label: 'Photographer', widget: 'string', required: false },
+					{ name: 'medium', label: 'Video or sound', widget: 'string', required: false, pattern: ['^https?://', 'An address that starts with https://'], hint: 'Optional: a YouTube, SoundCloud or Bandcamp address, played from the poster.' },
+					{ name: 'order', label: 'Position', widget: 'number', value_type: 'int', required: false, hint: 'Optional: smaller comes first.' },
 				],
 			}] : []),
 			...(hasPress ? [{

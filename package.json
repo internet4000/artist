@@ -1,6 +1,6 @@
 {
 	"name": "@internet4000/artist",
-	"version": "1.0.0-next.22",
+	"version": "1.0.0-next.23",
 	"description": "A website for someone who makes things (music, video, photography, handwork): works that play in the page, dates, media, pages, in several languages. Its content is files edited in Sveltia CMS, or records in the person's own atproto account.",
 	"license": "GPL-3.0-only",
 	"type": "module",
@@ -61,7 +61,7 @@
 		"types": "tsc --ignoreConfig --declaration --emitDeclarationOnly --allowJs --module nodenext --moduleResolution nodenext --skipLibCheck --types node --outDir types src/lib/config.js src/lib/vite.js src/lib/paths.js",
 		"prepack": "bun run types",
 		"preview": "vite preview",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check": "bun run types && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest run",
 		"test:e2e": "playwright test",
 		"verify": "bun run check && bun run test && bun run build && bun run test:e2e",

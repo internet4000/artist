@@ -17,6 +17,7 @@
 	import Free from './Free.svelte';
 	import NotFound from './NotFound.svelte';
 	import Next from './Next.svelte';
+	import Offers from './Offers.svelte';
 
 	/** @type {{ data: import('../site.js').LayoutData & import('../site.js').PageData & { head?: import('../site.js').Head } }} */
 	import { page } from '$app/state';
@@ -29,6 +30,8 @@
 	// The page as the site's atproto account is now, when it changed since the build (live.svelte.js).
 	const data = $derived((live.site && /** @type {typeof built | null} */ (pageAt(live.site, page.url.pathname))) || built);
 	const Own = $derived(views()[/** @type {import('../theme.js').View} */ (data.view)]);
+	// What can be booked or joined, after the home page or its own page: the package's posters, or the site's (views.offers).
+	const OwnOffers = $derived(views().offers ?? Offers);
 </script>
 
 <Head {data} />
@@ -66,5 +69,7 @@
 {:else if data.view === 'notfound'}
 	<NotFound {data} />
 {/if}
+
+{#if 'offers' in data && data.offers.length}<OwnOffers {data} />{/if}
 
 {#if data.wayOn && data.view !== 'notfound' && data.view !== 'release' && data.view !== 'artwork'}<Next {data} />{/if}
