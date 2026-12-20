@@ -73,6 +73,24 @@
 		}
 	}
 
+	/** A player taller than its place (a short screen, Bandcamp's tracklist) scrolls: then it can be reached and
+	 *  scrolled from the keyboard too. @param {HTMLElement} embed */
+	const scrollable = (embed) => {
+		const check = () => (embed.scrollHeight > embed.clientHeight + 1 ? embed.setAttribute('tabindex', '0') : embed.removeAttribute('tabindex'));
+		const sized = new ResizeObserver(check);
+		const added = new MutationObserver(() => {
+			sized.disconnect();
+			sized.observe(embed);
+			for (const child of embed.children) sized.observe(child);
+		});
+		sized.observe(embed);
+		added.observe(embed, { childList: true });
+		return () => {
+			sized.disconnect();
+			added.disconnect();
+		};
+	};
+
 	const open = () => (player.open = true);
 	const close = () => (player.open = false);
 
@@ -135,7 +153,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions (Escape closes the panel, from anywhere in it) -->
 	<artist-player aria-label={ui.player} role="region" data-open={player.open ? '' : undefined} onkeydown={(/** @type {KeyboardEvent} */ e) => e.key === 'Escape' && player.open && close()}>
 		<div id="player-panel" hidden={!player.open} data-panel>
-			<artist-embed bind:this={mount} data-video={current?.embed.video ? '' : undefined}></artist-embed>
+			<artist-embed bind:this={mount} data-video={current?.embed.video ? '' : undefined} {@attach scrollable}></artist-embed>
 			{#if player.queue.length}
 				<section aria-labelledby="queue-title">
 					<h2 id="queue-title">{ui.queue}</h2>

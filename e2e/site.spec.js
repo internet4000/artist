@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { qualityProblems } from './quality.js';
 
 // No provider is contacted in the tests: their players are answered with an empty page, and
 // SoundCloud's remote control with a fake one that plays at once.
@@ -210,6 +211,19 @@ test('a play button written as HTML plays its entry of the queue, and says when 
 	await button.click();
 	await expect(button).toHaveAttribute('aria-pressed', 'false');
 	await expect(bar.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+});
+
+test('on a short screen, a player taller than its place can be scrolled from the keyboard', async ({ page }) => {
+	await page.setViewportSize({ width: 812, height: 375 });
+	await page.goto('/music/first-light/');
+	await page.getByRole('button', { name: 'Play: First Light' }).click();
+	const bar = page.getByRole('region', { name: 'Player' });
+	await bar.getByRole('button', { name: 'Open player' }).click();
+	const embed = page.locator('artist-embed');
+	await expect(embed.locator('iframe')).toBeVisible();
+	await expect.poll(() => embed.evaluate((e) => e.scrollHeight > e.clientHeight + 1)).toBe(true);
+	await expect(embed).toHaveAttribute('tabindex', '0');
+	expect(await qualityProblems(page)).toEqual([]);
 });
 
 test('the music page ends with the profiles that play as a whole, in the same player', async ({ page }) => {
