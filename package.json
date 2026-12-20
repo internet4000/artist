@@ -1,6 +1,6 @@
 {
 	"name": "@internet4000/artist",
-	"version": "1.0.0-next.15",
+	"version": "1.0.0-next.16",
 	"description": "A website for someone who makes things (music, video, photography, handwork): works that play in the page, dates, media, pages, in several languages. Its content is files edited in Sveltia CMS, or records in the person's own atproto account.",
 	"license": "GPL-3.0-only",
 	"type": "module",

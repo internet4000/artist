@@ -9,7 +9,6 @@ export default [
 	site('tidal', 'Tidal', /(^|\.)tidal\.com$/),
 	site('mixcloud', 'Mixcloud', /(^|\.)mixcloud\.com$/, first),
 	site('instagram', 'Instagram', /(^|\.)instagram\.com$/, (url) => first(url) && `@${first(url)}`),
-	site('facebook', 'Facebook', /(^|\.)(facebook|fb)\.com$/, first),
 	site('tiktok', 'TikTok', /(^|\.)tiktok\.com$/, first),
 	site('bluesky', 'Bluesky', /^bsky\.app$/, (url) => url.pathname.match(/^\/profile\/([^/]+)/)?.[1]),
 	site('mastodon', 'Mastodon', /^(mastodon\.\w+|[\w.-]+\.social)$/, (url) => first(url)?.startsWith('@') ? `${first(url)}@${url.hostname}` : undefined),

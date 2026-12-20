@@ -20,7 +20,7 @@ export function readContent(root = 'src/content') {
 }
 
 /** The hosts embeds load from, once someone presses play. */
-export const PLAYERS = ['https://bandcamp.com', 'https://w.soundcloud.com', 'https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://open.spotify.com'];
+export const PLAYERS = ['https://bandcamp.com', 'https://w.soundcloud.com', 'https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://open.spotify.com', 'https://www.facebook.com'];
 
 /** Where forms may send: the site itself, and what it allows. @param {Pick<import('./config.js').ArtistConfig, 'forms'>} config */
 export const formTargets = (config) => ['self', ...config.forms];

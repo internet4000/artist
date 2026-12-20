@@ -6,13 +6,15 @@ import bandcamp from './bandcamp.js';
 import soundcloud from './soundcloud.js';
 import youtube from './youtube.js';
 import spotify from './spotify.js';
+import facebook from './facebook.js';
+import { fileEmbed } from './file.js';
 import others from './others.js';
 
 /** @typedef {{ src: string, height: number, video?: boolean, provider: string }} Embed */
 /** @typedef {{ id: string, name: string, match: (url: URL) => boolean, handle?: (url: URL) => string | undefined, embed?: (url: URL, entry?: { player?: string }) => Embed | undefined }} Provider */
 
 /** @type {Provider[]} */
-export const providers = [bandcamp, soundcloud, youtube, spotify, ...others];
+export const providers = [bandcamp, soundcloud, youtube, spotify, facebook, ...others];
 
 const parse = (/** @type {string} */ address) => {
 	try {
@@ -24,6 +26,9 @@ const parse = (/** @type {string} */ address) => {
 
 /** What an address is: its provider, a short name for it, and how to play it when it can be. */
 export function link(/** @type {string} */ address, /** @type {{ player?: string }} */ entry = {}) {
+	// A file of the site itself (/media/song.mp3): the browser's own player.
+	const file = fileEmbed(address);
+	if (file) return { url: address, provider: 'file', name: address.split('/').pop() ?? address, handle: undefined, embed: file };
 	const url = parse(address);
 	const provider = (url && providers.find((p) => p.match(url))) || undefined;
 	return {

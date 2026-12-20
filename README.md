@@ -1,6 +1,6 @@
 # @internet4000/artist
 
-A website for someone who makes things (music first; video, photography, handwork next): works that play in the page, media (videos, sounds, photos), dates, a biography and free pages, in several languages. Visitors are not tracked, and no player (Bandcamp, SoundCloud, Spotify, YouTube) is contacted before they press play.
+A website for someone who makes things (music first; video, photography, handwork next): works that play in the page, media (videos, sounds, photos), dates, a biography and free pages, in several languages. Visitors are not tracked, and no player (Bandcamp, SoundCloud, Spotify, YouTube, Facebook) is contacted before they press play.
 
 Its content comes from one of two places, and shows the same:
 

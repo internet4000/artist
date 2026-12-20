@@ -196,7 +196,7 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 				name: 'media',
 				label: 'Media',
 				label_singular: 'Video, sound or photo',
-				description: 'Videos, sounds and photos, after the records on the Music page: a YouTube or SoundCloud address, or a photo.',
+				description: 'Videos, sounds and photos, after the records on the Music page: a YouTube, Facebook or SoundCloud address, a sound file, or a photo.',
 				...folder('media'),
 				...media('media'),
 				slug: '{{title}}',
@@ -204,7 +204,8 @@ export function cmsConfig(/** @type {import('./config.js').ArtistConfig} */ conf
 				sortable_fields: { fields: ['date', 'title'], default: { field: 'date', direction: 'descending' } },
 				fields: [
 					{ name: 'title', label: 'Title', widget: 'string', i18n: true },
-					{ name: 'url', label: 'Address', widget: 'string', required: false, pattern: ['^https?://', 'An address that starts with https://'], hint: 'A video or a sound: its YouTube, SoundCloud or Spotify address. Or leave it empty and add a photo below.' },
+					{ name: 'url', label: 'Address', widget: 'string', required: false, pattern: ['^https?://', 'An address that starts with https://'], hint: 'A video or a sound: its YouTube, Facebook, SoundCloud or Spotify address. Or leave it empty and add a sound file or a photo below.' },
+					{ name: 'audio', label: 'Sound file', widget: 'file', required: false, hint: 'Or a sound of your own: an MP3, played in the page.' },
 					...image('file', 'Photo'),
 					{ ...date, required: false, hint: 'Optional: the newest come first.' },
 					...whose('medium'),

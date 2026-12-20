@@ -131,14 +131,16 @@ const PICTURE = /\.(jpe?g|png|webp|avif|gif)$/i;
 export function mediumOf(/** @type {string} */ slug, /** @type {Data} */ m) {
 	const url = m.url ?? '';
 	const file = m.file ?? '';
-	const embed = url ? playable([url]) : undefined;
+	// A sound file of the site (MP3…) plays in the browser's own player; an address, from where it is.
+	const audio = m.audio ?? '';
+	const embed = audio ? playable([audio]) : url ? playable([url]) : undefined;
 	const kind = /** @type {typeof MEDIA_KINDS[number]} */ (PICTURE.test(file) ? 'photo' : embed?.video ? 'video' : embed ? 'sound' : 'link');
 	return {
 		slug,
 		title: m.title ?? slug,
 		date: day(m.date),
 		kind,
-		url: url || file,
+		url: url || audio || file,
 		/** What shows it in a list: the photo itself, or a video's thumbnail (kept on the site by artist sync). */
 		picture: kind === 'photo' ? file : (m.thumbnail ?? ''),
 		pictureAlt: m.fileAlt ?? '',

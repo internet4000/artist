@@ -44,3 +44,22 @@ describe('paths', () => {
 		expect(match('xx')).toBeUndefined();
 	});
 });
+
+describe('players', () => {
+	it('plays a Facebook video in Facebook’s player, and links to a Facebook page', () => {
+		expect(link('https://www.facebook.com/zico/videos/123456/')).toMatchObject({ provider: 'facebook', embed: { provider: 'facebook', video: true, src: expect.stringContaining('facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fzico%2Fvideos%2F123456%2F') } });
+		expect(link('https://www.facebook.com/reel/987/').embed?.video).toBe(true);
+		expect(link('https://www.facebook.com/shanglhanglberlin/')).toMatchObject({ provider: 'facebook', handle: 'shanglhanglberlin', embed: undefined });
+	});
+	it('plays the site’s own sound and video files in the browser', () => {
+		expect(playable(['/media/song.mp3'])).toEqual({ src: '/media/song.mp3', height: 0, provider: 'file' });
+		expect(playable(['/media/film.mp4'])).toMatchObject({ provider: 'file', video: true });
+		expect(playable(['/media/photo.jpg'])).toBeUndefined();
+		expect(playable(['//elsewhere.example/song.mp3'])).toBeUndefined();
+	});
+	it('a medium with a sound file is a sound, played from the site', async () => {
+		const { mediumOf } = await import('../content.js');
+		expect(mediumOf('s', { title: 'S', audio: '/media/s.mp3' })).toMatchObject({ kind: 'sound', url: '/media/s.mp3', embed: { provider: 'file' } });
+		expect(mediumOf('v', { title: 'V', url: 'https://www.facebook.com/x/videos/1/' })).toMatchObject({ kind: 'video', embed: { provider: 'facebook' } });
+	});
+});

@@ -176,8 +176,30 @@ export async function plain(mount, embed, events) {
 	};
 }
 
+/** A file of the site itself, in the browser's own player: it says everything, and nothing is loaded from elsewhere. */
+/** @type {Create} */
+async function file(mount, embed, events) {
+	const media = document.createElement(embed.video ? 'video' : 'audio');
+	media.controls = true;
+	media.src = embed.src;
+	if (embed.video) media.setAttribute('playsinline', '');
+	media.addEventListener('play', () => events.state('playing'));
+	media.addEventListener('pause', () => !media.ended && events.state('paused'));
+	media.addEventListener('ended', () => events.end());
+	media.addEventListener('timeupdate', () => events.time(media.currentTime, media.duration));
+	mount.replaceChildren(media);
+	return {
+		play: () => void media.play().catch(() => events.state('paused')),
+		pause: () => media.pause(),
+		destroy: () => {
+			media.pause();
+			mount.replaceChildren();
+		},
+	};
+}
+
 /** @type {Record<string, Create>} */
-const controllers = { soundcloud, youtube, spotify };
+const controllers = { soundcloud, youtube, spotify, file };
 
 /** How long a remote control may take to load before the plain player is shown instead. */
 const PATIENCE = 10000;
@@ -193,7 +215,7 @@ export const controllerFor = (/** @type {import('./providers/index.js').Embed} *
 };
 
 /** A provider's name, as the bar says it: Listen on Bandcamp. */
-export const providerNames = /** @type {Record<string, string>} */ ({ bandcamp: 'Bandcamp', soundcloud: 'SoundCloud', spotify: 'Spotify', youtube: 'YouTube' });
+export const providerNames = /** @type {Record<string, string>} */ ({ bandcamp: 'Bandcamp', soundcloud: 'SoundCloud', spotify: 'Spotify', youtube: 'YouTube', facebook: 'Facebook' });
 
 /** The hosts the remote controls' scripts come from, for the Content Security Policy (Spotify needs none). */
 export const SCRIPTS = ['https://w.soundcloud.com', 'https://www.youtube.com'];
