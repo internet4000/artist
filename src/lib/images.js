@@ -14,24 +14,34 @@ const WIDTHS = [96, 192, 320, 480, 640, 960, 1280, 1920];
 
 /** @typedef {{ width: number, height: number, blur: string, sizes: [width: number, url: string][] }} Image */
 
-/** One image: its size, its blurred stand-in, and the addresses of its widths. */
+/** One image: its size, its blurred stand-in, and the addresses of its widths. Read once per content, then kept
+ * beside its widths (node_modules/.cache): a build reads only the images that are new or changed. */
 async function read(/** @type {string} */ src, root = ROOT) {
 	const bytes = fs.readFileSync(root + src);
 	// The content's hash is in the address: a replaced image is never the browser's old one.
 	const hash = crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 10);
-	// autoOrient: phones' photos say in their metadata which way is up.
-	const { info } = await sharp(bytes).autoOrient().toBuffer({ resolveWithObject: true });
+	const name = path.basename(src, path.extname(src)).replace(/[^\w-]+/g, '-');
+	const known = path.join(CACHE, `${name}-${hash}.json`);
+	if (fs.existsSync(known)) return /** @type {Image} */ (JSON.parse(fs.readFileSync(known, 'utf8')));
+	// Phones' photos say in their metadata which way is up: turned a quarter, width and height swap.
+	const meta = await sharp(bytes).metadata();
+	const turned = (meta.orientation ?? 1) >= 5;
+	const width = /** @type {number} */ (turned ? meta.height : meta.width);
+	const height = /** @type {number} */ (turned ? meta.width : meta.height);
 	const { isOpaque } = await sharp(bytes).stats();
 	const tiny = isOpaque ? await sharp(bytes).autoOrient().resize(16).webp({ quality: 40 }).toBuffer() : null;
-	const widths = [...WIDTHS.filter((w) => w < info.width), Math.min(info.width, 2400)];
-	const name = path.basename(src, path.extname(src)).replace(/[^\w-]+/g, '-');
-	return /** @type {Image} */ ({
-		width: info.width,
-		height: info.height,
+	const widths = [...WIDTHS.filter((w) => w < width), Math.min(width, 2400)];
+	const image = /** @type {Image} */ ({
+		width,
+		height,
 		// Behind a see-through image it would stay visible: none there.
 		blur: tiny ? `data:image/webp;base64,${tiny.toString('base64')}` : '',
 		sizes: widths.map((w) => [w, `${FOLDER}/${name}-${hash}-${w}.webp`]),
 	});
+	fs.mkdirSync(CACHE, { recursive: true });
+	fs.writeFileSync(`${known}.part`, JSON.stringify(image));
+	fs.renameSync(`${known}.part`, known);
+	return image;
 }
 
 /** Every image of the site, by its address (/media/…). */
