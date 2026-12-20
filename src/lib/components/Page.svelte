@@ -67,4 +67,4 @@
 	<NotFound {data} />
 {/if}
 
-{#if data.next && data.view !== 'notfound' && data.view !== 'release' && data.view !== 'artwork'}<Next {data} />{/if}
+{#if data.wayOn && data.view !== 'notfound' && data.view !== 'release' && data.view !== 'artwork'}<Next {data} />{/if}

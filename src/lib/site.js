@@ -146,7 +146,8 @@ export function createSite(config, files, own = {}) {
 			analytics: config.analytics ? scriptTag(config.analytics) : '',
 			/** The pages in the footer: legal notice, privacy. */
 			legal: pages(locale).filter((p) => p.place === 'footer').map((p) => ({ path: p.path, label: p.title })),
-			next: config.next,
+			/** Whether each page ends with a link to the next one in the menu (`next` in artist.config.js). Not `next`: a work's page has its next work. */
+			wayOn: config.next,
 			musicView: config.musicView,
 			/** Where the site's account is, for visitors' browsers to show what changed since the build (null without one). */
 			live,
